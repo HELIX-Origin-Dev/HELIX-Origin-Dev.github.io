@@ -20,7 +20,7 @@ export const PORTAL_CONFIG = {
   liveCacheTtlMs: 10 * 60 * 1000,
 
   // Repositories excluded from the public portal & status hub
-  excludedRepos: ['.github'],
+  excludedRepos: ['.github', 'HELIX-Origin-Dev.github.io'],
 
   // Active announcements or maintenance banners (leave empty for none)
   // Example: { level: 'info' | 'warn' | 'err', title: '...', message: '...', url: '...' }

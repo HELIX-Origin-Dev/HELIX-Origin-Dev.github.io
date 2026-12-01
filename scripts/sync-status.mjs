@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const ORG_LOGIN = process.env.HELIX_ORG_LOGIN || 'HELIX-Origin-Dev';
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
 const DOMAIN = 'helix-origin.club';
-const EXCLUDED_REPOS = new Set(['.github']);
+const EXCLUDED_REPOS = new Set(['.github', 'helix-origin-dev.github.io']);
 
 function isExcludedRepo(name) {
   return EXCLUDED_REPOS.has(String(name || '').toLowerCase());

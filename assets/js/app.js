@@ -4,7 +4,6 @@
 
 import { PORTAL_CONFIG } from './config.js';
 import {
-  clearLiveCache,
   fetchGitHubPlatformStatus,
   fetchLiveOrgData,
   fetchRepoReadme,
@@ -15,7 +14,6 @@ import { escapeHtml, renderMarkdown } from './markdown.js';
 import {
   renderActivityStream,
   renderAnnouncements,
-  renderBadgeGeneratorOutput,
   renderEcosystemHub,
   renderHeaderAndTelemetry,
   renderKpis,
@@ -38,7 +36,6 @@ const state = {
   repoSort: 'pushed',
   releaseRepoFilter: 'all',
   activityFilter: 'all',
-  selectedBadgeRepo: '',
   paletteItems: [],
   paletteIndex: 0,
 };
@@ -143,7 +140,7 @@ function renderAll() {
   renderRepoListOnly();
   renderReleasesFeed(state.dataset.allReleases, state.releaseRepoFilter);
   renderActivityStream(state.dataset.events, state.activityFilter);
-  renderEcosystemHub(state.dataset, state.selectedBadgeRepo);
+  renderEcosystemHub(state.dataset);
 }
 
 function renderRepoListOnly() {
@@ -164,32 +161,13 @@ async function copyToClipboard(text, label = 'Copied to clipboard') {
   }
 }
 
-function setRefreshing(active) {
-  const btn = document.getElementById('btn-refresh-live');
-  if (btn) {
-    btn.classList.toggle('is-spinning', active);
-    btn.disabled = active;
-  }
-}
-
-async function syncLive({ notify = false } = {}) {
-  setRefreshing(true);
+async function syncLive() {
   try {
     const liveDataset = await fetchLiveOrgData({ previousDataset: state.dataset });
     state.dataset = liveDataset;
     renderAll();
-    if (notify) {
-      showToast('Live telemetry refreshed from GitHub API', 'ok');
-    }
-  } catch (err) {
-    if (err?.rateLimited) {
-      showToast('GitHub API rate limit reached — serving snapshot data', 'warn');
-    } else if (notify) {
-      showToast('Could not reach GitHub API — showing latest available data', 'warn');
-    }
+  } catch {
     renderHeaderAndTelemetry(state.dataset, getRateLimitState(), state.platformStatus);
-  } finally {
-    setRefreshing(false);
   }
 }
 
@@ -248,15 +226,6 @@ function buildPaletteEntries(query) {
   }
 
   entries.push(
-    {
-      type: 'Action',
-      title: 'Refresh Live Data from GitHub API',
-      subtitle: 'Bypass cache and poll live repository & CI status',
-      run: () => {
-        clearLiveCache();
-        syncLive({ notify: true });
-      },
-    },
     {
       type: 'Action',
       title: 'Toggle Dark / Light Theme',
@@ -368,14 +337,6 @@ function bindEvents() {
     }
   });
 
-  // Live refresh buttons
-  const handleManualRefresh = () => {
-    clearLiveCache();
-    syncLive({ notify: true });
-  };
-  document.getElementById('btn-refresh-live')?.addEventListener('click', handleManualRefresh);
-  document.getElementById('btn-status-refresh')?.addEventListener('click', handleManualRefresh);
-
   // Status Matrix fork toggle
   document.getElementById('status-include-forks')?.addEventListener('change', (e) => {
     state.statusIncludeForks = e.target.checked;
@@ -434,16 +395,6 @@ function bindEvents() {
       .querySelectorAll('#activity-filter-chips .chip')
       .forEach((c) => c.classList.toggle('is-active', c === chip));
     renderActivityStream(state.dataset?.events || [], state.activityFilter);
-  });
-
-  // Badge generator
-  document.getElementById('badge-repo-select')?.addEventListener('change', (e) => {
-    state.selectedBadgeRepo = e.target.value;
-    renderBadgeGeneratorOutput(state.selectedBadgeRepo);
-  });
-  document.getElementById('btn-copy-badges')?.addEventListener('click', () => {
-    const text = document.getElementById('badge-markdown-output')?.textContent || '';
-    if (text) copyToClipboard(text, 'Copied Markdown badges');
   });
 
   // Global delegated clicks (inspect repo, language bar click, copy buttons, release expand, readme load)
@@ -624,7 +575,7 @@ async function init() {
 
   // 2. Background live refresh from GitHub REST API if snapshot is older than cache TTL
   if (needsLiveRefresh) {
-    await syncLive({ notify: false });
+    await syncLive();
     if (location.hash.startsWith('#repo=') && document.getElementById('repo-drawer-backdrop')?.hidden) {
       const repoName = decodeURIComponent(location.hash.slice('#repo='.length));
       if (repoName) openRepoDrawer(repoName);

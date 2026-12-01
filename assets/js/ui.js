@@ -655,10 +655,9 @@ export function renderActivityStream(events, filter = 'all') {
     .join('');
 }
 
-export function renderEcosystemHub(dataset, selectedBadgeRepo) {
+export function renderEcosystemHub(dataset) {
   const docsGrid = document.getElementById('docs-portals-grid');
   const govList = document.getElementById('governance-list');
-  const badgeSelect = document.getElementById('badge-repo-select');
   if (!dataset) return;
 
   if (docsGrid) {
@@ -700,60 +699,6 @@ export function renderEcosystemHub(dataset, selectedBadgeRepo) {
       )
       .join('');
   }
-
-  if (badgeSelect) {
-    const repos = dataset.originalRepos.length ? dataset.originalRepos : dataset.repos;
-    const current = selectedBadgeRepo || repos[0]?.name || '';
-    badgeSelect.innerHTML = repos
-      .map(
-        (r) =>
-          `<option value="${escapeHtml(r.name)}" ${r.name === current ? 'selected' : ''}>${escapeHtml(r.name)}</option>`
-      )
-      .join('');
-    renderBadgeGeneratorOutput(current);
-  }
-}
-
-export function renderBadgeGeneratorOutput(repoName) {
-  const preview = document.getElementById('badge-preview-row');
-  const output = document.getElementById('badge-markdown-output');
-  if (!preview || !output || !repoName) return;
-
-  const org = PORTAL_CONFIG.orgLogin;
-  const encOrg = encodeURIComponent(org);
-  const encRepo = encodeURIComponent(repoName);
-
-  const badges = [
-    {
-      alt: 'Latest Release',
-      img: `https://img.shields.io/github/v/release/${encOrg}/${encRepo}?style=flat-square&color=06b6d4`,
-      href: `https://github.com/${org}/${repoName}/releases`,
-    },
-    {
-      alt: 'License',
-      img: `https://img.shields.io/github/license/${encOrg}/${encRepo}?style=flat-square&color=6366f1`,
-      href: `https://github.com/${org}/${repoName}/blob/main/LICENSE`,
-    },
-    {
-      alt: 'Last Commit',
-      img: `https://img.shields.io/github/last-commit/${encOrg}/${encRepo}?style=flat-square&color=10b981`,
-      href: `https://github.com/${org}/${repoName}/commits`,
-    },
-    {
-      alt: 'HELIX Origin Portal',
-      img: `https://img.shields.io/badge/HELIX%20Origin-Portal-0891b2?style=flat-square`,
-      href: `https://www.helix-origin.club/#repo=${encRepo}`,
-    },
-  ];
-
-  preview.innerHTML = badges
-    .map(
-      (b) =>
-        `<a href="${escapeHtml(b.href)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(b.img)}" alt="${escapeHtml(b.alt)}" loading="lazy"></a>`
-    )
-    .join('');
-
-  output.textContent = badges.map((b) => `[![${b.alt}](${b.img})](${b.href})`).join('\n');
 }
 
 export function renderRepoDrawer(repo) {

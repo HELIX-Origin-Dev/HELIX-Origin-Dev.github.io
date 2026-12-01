@@ -56,10 +56,6 @@
   background: var(--surface-hover);
 }
 
-.icon-btn.is-spinning .icon-spin-target {
-  animation: spin 0.9s linear infinite;
-}
-
 [data-theme="dark"] .icon-moon { display: none; }
 [data-theme="light"] .icon-sun { display: none; }
 

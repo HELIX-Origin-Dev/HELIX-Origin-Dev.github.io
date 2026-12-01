@@ -65,10 +65,6 @@
           <kbd class="kbd">⌘K</kbd>
         </button>
 
-        <button type="button" class="icon-btn" id="btn-refresh-live" title="Refresh public status from GitHub" aria-label="Refresh public status">
-          <svg class="icon-spin-target" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-        </button>
-
         <button type="button" class="icon-btn" id="btn-theme-toggle" title="Toggle dark/light theme" aria-label="Toggle color theme">
           <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
           <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -224,9 +220,6 @@
               <input type="checkbox" id="status-include-forks">
               <span>Include forks</span>
             </label>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-status-refresh">
-              <span>Re-check Now</span>
-            </button>
           </div>
         </div>
 
@@ -391,15 +384,15 @@
       </div>
     </section>
 
-    <!-- DOCS, GOVERNANCE & MAINTAINER UTILITIES -->
+    <!-- DOCS & GOVERNANCE HUB -->
     <section id="ecosystem" class="section">
       <div class="container">
         <div class="section-header">
           <div>
             <span class="section-kicker">Ecosystem Hub</span>
-            <h2 class="section-title">Documentation Portals, Standards &amp; Utilities</h2>
+            <h2 class="section-title">Documentation Portals &amp; Standards</h2>
             <p class="section-subtitle">
-              Direct links to live mdBook documentation sites, organization governance policies, and embeddable Markdown status badges.
+              Direct links to live mdBook documentation sites and organization-wide engineering standards.
             </p>
           </div>
         </div>
@@ -408,27 +401,11 @@
         <h3 class="subsection-title">Live Documentation Portals</h3>
         <div id="docs-portals-grid" class="docs-grid"></div>
 
-        <!-- Governance & Maintainer Badge Generator -->
-        <div class="ecosystem-two-col">
-          <div class="panel">
-            <h3 class="panel-title">Organization Standards &amp; Governance</h3>
-            <p class="panel-desc">Every flagship HELIX Origin repository adheres to consistent security, licensing, and engineering verification standards.</p>
-            <div class="governance-list" id="governance-list"></div>
-          </div>
-
-          <div class="panel">
-            <h3 class="panel-title">README Status Badge Generator</h3>
-            <p class="panel-desc">Generate live Shields.io Markdown badges for any HELIX Origin repository.</p>
-            <div class="badge-gen-controls">
-              <label class="field-label" for="badge-repo-select">Repository</label>
-              <select id="badge-repo-select" class="select-input"></select>
-            </div>
-            <div class="badge-preview-row" id="badge-preview-row"></div>
-            <div class="code-box">
-              <pre><code id="badge-markdown-output"></code></pre>
-              <button type="button" class="btn btn-secondary btn-xs copy-inline-btn" id="btn-copy-badges">Copy Markdown</button>
-            </div>
-          </div>
+        <!-- Organization Standards & Governance -->
+        <div class="panel">
+          <h3 class="panel-title">Organization Standards &amp; Governance</h3>
+          <p class="panel-desc">Every flagship HELIX Origin repository adheres to consistent security, licensing, and engineering verification standards.</p>
+          <div class="governance-list" id="governance-list"></div>
         </div>
       </div>
     </section>
