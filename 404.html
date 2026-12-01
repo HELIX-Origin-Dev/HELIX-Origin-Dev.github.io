@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Page Not Found | HELIX Origin</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('helix_portal_theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+  <main class="not-found-page">
+    <div class="not-found-card">
+      <img src="assets/img/favicon.svg" alt="HELIX Origin" width="56" height="56">
+      <span class="eyebrow-badge mono">HTTP 404</span>
+      <h1>Route Not Found</h1>
+      <p>The requested path does not exist on the HELIX Origin portal. Return to the live hub or browse repositories directly on GitHub.</p>
+      <div class="hero-cta-row" style="justify-content: center;">
+        <a href="./" class="btn btn-primary">Return to Portal</a>
+        <a href="https://github.com/HELIX-Origin-Dev" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Open GitHub Org</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

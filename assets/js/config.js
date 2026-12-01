@@ -1,0 +1,119 @@
+/**
+ * HELIX Origin — Portal Configuration
+ * Single source of truth for branding, curated repository metadata,
+ * announcements, governance highlights, and language colors.
+ */
+
+export const PORTAL_CONFIG = {
+  // Brand identity displayed across the UI
+  displayName: 'HELIX Origin',
+  tagline:
+    'Self-contained portable developer toolchains, cross-agent AI workflow infrastructure, and open-source utilities engineered for zero-bloat reliability.',
+  domain: 'helix-origin.club',
+
+  // GitHub organization handle used for API calls & links
+  orgLogin: 'HELIX-Origin-Dev',
+  orgUrl: 'https://github.com/HELIX-Origin-Dev',
+  snapshotUrl: './data/status.json',
+
+  // Live API cache TTL (ms) — protects unauthenticated 60 req/hr quota
+  liveCacheTtlMs: 10 * 60 * 1000,
+  autoRefreshIntervalMs: 5 * 60 * 1000,
+
+  // Active announcements or maintenance banners (leave empty for none)
+  // Example: { level: 'info' | 'warn' | 'err', title: '...', message: '...', url: '...' }
+  announcements: [],
+
+  // Curated metadata layered onto live GitHub repository data
+  repoMeta: {
+    'agents-ecosystem': {
+      featured: true,
+      category: 'AI Agent Infrastructure',
+      fallbackDescription:
+        'Portable source-of-truth repository and native OS installers synchronizing rules, skills, subagents, commands, and plugins across Claude Code, Codex, Cursor, Google Antigravity, GitHub Copilot, and OpenCode.',
+      docsTitle: 'Portable Agent Ecosystem',
+      docsUrl: 'https://agents-ecosystem.helix-origin.club/',
+      topics: ['ai-agents', 'cli', 'powershell', 'bash', 'cross-platform', 'mdbook'],
+    },
+    'portable-vscode-manager': {
+      featured: true,
+      category: 'Portable Toolchain',
+      docsTitle: 'Portable VS Code & VSCodium Manager',
+      docsUrl: 'https://vscode-portable-manager.helix-origin.club/',
+      topics: ['vscode', 'vscodium', 'windows', 'portable', 'powershell'],
+    },
+    'portable-node-manager': {
+      featured: true,
+      category: 'Portable Toolchain',
+      docsTitle: 'Portable Node.js Manager',
+      docsUrl: 'https://portable-node-manager.helix-origin.club/',
+      topics: ['nodejs', 'windows', 'portable', 'powershell', 'toolchain'],
+    },
+    'portable-python-manager': {
+      featured: true,
+      category: 'Portable Toolchain',
+      docsTitle: 'Portable Python Manager',
+      docsUrl: 'https://portable-python-manager.helix-origin.club/',
+      topics: ['python', 'windows', 'portable', 'powershell', 'venv'],
+    },
+    Playnite: {
+      featured: false,
+      category: 'Upstream Fork',
+      topics: ['gaming', 'csharp', 'windows', 'fork'],
+    },
+  },
+
+  // Organization engineering standards & governance cards
+  governance: [
+    {
+      title: 'SHA-256 Verified Releases',
+      description:
+        'Automated release packaging workflows publish deterministic archives paired with SHA-256 checksums and allowlist audits.',
+      badge: 'Verified',
+      badgeTone: 'ok',
+    },
+    {
+      title: 'Continuous Validation & Rulesets',
+      description:
+        'Repositories enforce branch protection, AST/lint checks, behavioral tests, and automated CI validation on pull requests and pushes.',
+      badge: 'CI Enforced',
+      badgeTone: 'info',
+    },
+    {
+      title: 'MIT Open-Source Licensing',
+      description:
+        'Permissive MIT licensing across flagship repositories with standardized SECURITY, CONTRIBUTING, CODE_OF_CONDUCT, and SUPPORT guides.',
+      badge: 'MIT',
+      badgeTone: 'accent',
+    },
+    {
+      title: 'Zero-Admin Portable Design',
+      description:
+        'Windows portable managers operate strictly within user-scoped paths and HKCU boundaries with clean reversible uninstallation.',
+      badge: 'Portable',
+      badgeTone: 'indigo',
+    },
+  ],
+
+  // GitHub Linguist language palette
+  languageColors: {
+    PowerShell: '#012456',
+    TypeScript: '#3178c6',
+    JavaScript: '#f1e05a',
+    Shell: '#89e051',
+    'C#': '#178600',
+    HTML: '#e34c26',
+    CSS: '#563d7c',
+    Python: '#3572a5',
+    Batchfile: '#c1f12e',
+    Rust: '#dea584',
+    Go: '#00add8',
+    Dockerfile: '#384d54',
+    Markdown: '#083fa1',
+    Other: '#64748b',
+  },
+};
+
+export function getLanguageColor(lang) {
+  return PORTAL_CONFIG.languageColors[lang] || PORTAL_CONFIG.languageColors.Other;
+}

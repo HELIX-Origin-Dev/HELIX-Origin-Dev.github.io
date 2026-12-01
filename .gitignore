@@ -1,0 +1,15 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Local environment & logs
+.env
+.env.*
+*.log
+HANDOFF.md
+.opencode/

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HELIX Origin — Organization Portal &amp; Live Status Hub</title>
+  <meta name="description" content="Official engineering portal, live repository status matrix, CI/CD telemetry, releases feed, and documentation hub for HELIX Origin.">
+  <meta name="theme-color" content="#090d16">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HELIX Origin — Organization Portal &amp; Live Status Hub">
+  <meta property="og:description" content="Live repository status, CI/CD pipelines, release changelogs, activity feed, and documentation portals for HELIX Origin.">
+  <meta property="og:url" content="https://www.helix-origin.club/">
+  <link rel="canonical" href="https://www.helix-origin.club/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('helix_portal_theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved === 'light' || saved === 'dark' ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar" role="banner">
+    <div class="container topbar-inner">
+      <div class="topbar-brand">
+        <a href="#overview" class="brand-link" aria-label="HELIX Origin Home">
+          <img src="assets/img/favicon.svg" alt="" class="brand-mark" width="32" height="32">
+          <span class="brand-text">
+            <span class="brand-name" id="brand-org-name">HELIX Origin</span>
+            <span class="brand-sub">Portal &amp; Live Status</span>
+          </span>
+        </a>
+        <a href="#status" class="status-pill status-pill--loading" id="global-status-pill" aria-live="polite" title="Jump to live status matrix">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-pill-label">Checking status…</span>
+        </a>
+      </div>
+
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="#overview" class="nav-link">Overview</a>
+        <a href="#status" class="nav-link">Status &amp; CI</a>
+        <a href="#repositories" class="nav-link">Repositories</a>
+        <a href="#releases" class="nav-link">Releases</a>
+        <a href="#activity" class="nav-link">Activity</a>
+        <a href="#ecosystem" class="nav-link">Docs &amp; Hub</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="cmd-trigger" id="btn-open-palette" aria-label="Open command palette (Ctrl+K)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="cmd-trigger-text">Search…</span>
+          <kbd class="kbd">⌘K</kbd>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-refresh-live" title="Refresh live data from GitHub API" aria-label="Refresh live data">
+          <svg class="icon-spin-target" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-open-settings" title="API Sync &amp; Rate Limit Settings" aria-label="Open API and sync settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-theme-toggle" title="Toggle dark/light theme" aria-label="Toggle color theme">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn mobile-menu-btn" id="btn-mobile-menu" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="#overview" class="mobile-nav-link">Overview</a>
+      <a href="#status" class="mobile-nav-link">Status &amp; CI</a>
+      <a href="#repositories" class="mobile-nav-link">Repositories</a>
+      <a href="#releases" class="mobile-nav-link">Releases</a>
+      <a href="#activity" class="mobile-nav-link">Activity</a>
+      <a href="#ecosystem" class="mobile-nav-link">Docs &amp; Hub</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- Optional Maintenance / Announcement Banner -->
+    <div id="announcement-slot" class="announcement-slot" hidden></div>
+
+    <!-- HERO & OVERVIEW -->
+    <section id="overview" class="hero-section">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="org-identity-row">
+              <img id="org-avatar" class="org-avatar" src="assets/img/favicon.svg" alt="HELIX Origin avatar" width="52" height="52" loading="eager">
+              <div>
+                <div class="eyebrow">
+                  <span class="eyebrow-badge">GitHub Organization</span>
+                  <span class="eyebrow-handle mono" id="org-handle">@HELIX-Origin-Dev</span>
+                </div>
+                <h1 class="hero-title" id="org-display-name">HELIX Origin</h1>
+              </div>
+            </div>
+
+            <p class="hero-tagline" id="org-tagline">
+              Self-contained portable developer toolchains, cross-agent AI workflow infrastructure, and open-source Windows &amp; cross-platform utilities — engineered with zero-bloat reliability.
+            </p>
+
+            <div class="hero-meta-chips" id="org-meta-chips">
+              <span class="meta-chip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span id="org-location">United States of America</span>
+              </span>
+              <span class="meta-chip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>MIT Open Source</span>
+              </span>
+              <span class="meta-chip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                <span id="org-created">Active since Nov 2026</span>
+              </span>
+            </div>
+
+            <div class="hero-cta-row">
+              <a href="#repositories" class="btn btn-primary">
+                <span>Explore Repositories</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+              <a href="https://github.com/HELIX-Origin-Dev" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="cta-github-org">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.16c-3.2.69-3.87-1.35-3.87-1.35-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+                <span>GitHub Organization</span>
+              </a>
+              <a href="#ecosystem" class="btn btn-ghost">
+                <span>Documentation Hub</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Live Telemetry Summary Card -->
+          <aside class="telemetry-card" aria-label="Live organization telemetry">
+            <div class="telemetry-card-header">
+              <div class="telemetry-title-group">
+                <span class="telemetry-label">Live Telemetry</span>
+                <h2 class="telemetry-heading" id="telemetry-status-heading">Initializing…</h2>
+              </div>
+              <span class="badge badge--neutral" id="data-source-badge">Loading</span>
+            </div>
+
+            <p class="telemetry-summary" id="telemetry-status-detail">
+              Connecting to snapshot &amp; GitHub REST API to evaluate repository health, CI workflows, and documentation endpoints.
+            </p>
+
+            <div class="telemetry-rows">
+              <div class="telemetry-row">
+                <span class="telemetry-row-label">GitHub Platform</span>
+                <a href="https://www.githubstatus.com/" target="_blank" rel="noopener noreferrer" class="telemetry-row-value" id="github-platform-status">
+                  <span class="status-dot status-dot--neutral"></span>
+                  <span>Checking…</span>
+                </a>
+              </div>
+              <div class="telemetry-row">
+                <span class="telemetry-row-label">Last Synchronized</span>
+                <span class="telemetry-row-value mono" id="last-synced-time">—</span>
+              </div>
+              <div class="telemetry-row">
+                <span class="telemetry-row-label">API Quota</span>
+                <button type="button" class="link-inline mono" id="rate-limit-pill" title="Click to configure GitHub token or cache">
+                  —
+                </button>
+              </div>
+              <div class="telemetry-row">
+                <span class="telemetry-row-label">Auto-Refresh (5m)</span>
+                <label class="switch" aria-label="Toggle automatic 5 minute live refresh">
+                  <input type="checkbox" id="toggle-autorefresh">
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- KPI Metrics Strip -->
+        <div class="kpi-grid" id="kpi-grid" aria-label="Organization key metrics">
+          <div class="kpi-card skeleton-card"></div>
+          <div class="kpi-card skeleton-card"></div>
+          <div class="kpi-card skeleton-card"></div>
+          <div class="kpi-card skeleton-card"></div>
+          <div class="kpi-card skeleton-card"></div>
+          <div class="kpi-card skeleton-card"></div>
+        </div>
+
+        <!-- Ecosystem Language Footprint -->
+        <div class="panel language-panel" aria-label="Organization language distribution">
+          <div class="panel-header-compact">
+            <h2 class="panel-title-sm">Ecosystem Language Footprint</h2>
+            <span class="panel-hint">Click any language to filter repositories</span>
+          </div>
+          <div class="lang-bar" id="org-lang-bar" role="img" aria-label="Language proportions bar"></div>
+          <div class="lang-legend" id="org-lang-legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE STATUS & CI/CD MATRIX -->
+    <section id="status" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Operational Status</span>
+            <h2 class="section-title">Live Repository &amp; CI/CD Status Matrix</h2>
+            <p class="section-subtitle">
+              Real-time GitHub Actions build health, recent 5-run reliability sparkline, published release tags, and live documentation endpoints across every active repository.
+            </p>
+          </div>
+          <div class="section-controls">
+            <label class="checkbox-pill">
+              <input type="checkbox" id="status-include-forks">
+              <span>Include forks</span>
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-status-refresh">
+              <span>Re-check Now</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="status-banner" id="status-banner" role="status" aria-live="polite">
+          <div class="status-banner-left">
+            <span class="status-indicator-lg status-indicator--loading" id="status-banner-dot"></span>
+            <div>
+              <strong id="status-banner-title">Evaluating organization health…</strong>
+              <p id="status-banner-desc">Aggregating latest CI workflow conclusions and documentation portal availability.</p>
+            </div>
+          </div>
+          <div class="status-banner-meta mono" id="status-banner-meta"></div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="status-table" aria-label="Repository CI and service status">
+              <thead>
+                <tr>
+                  <th>Repository / Component</th>
+                  <th>CI Pipeline</th>
+                  <th>Recent 5 Runs</th>
+                  <th>Latest Release</th>
+                  <th>Docs / Web Portal</th>
+                  <th>Last Activity</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="status-table-body">
+                <tr>
+                  <td colspan="7" class="table-empty">Loading live repository status…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPOSITORY EXPLORER -->
+    <section id="repositories" class="section section--alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Projects Directory</span>
+            <h2 class="section-title">Repository Explorer</h2>
+            <p class="section-subtitle">
+              Search, filter, sort, and inspect every public repository in the organization — including live CI runs, language breakdown, clone commands, and README previews.
+            </p>
+          </div>
+          <div class="view-toggle" role="group" aria-label="Repository layout view">
+            <button type="button" class="view-toggle-btn is-active" data-view="grid" id="btn-view-grid" aria-pressed="true" title="Card grid view">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+              <span>Cards</span>
+            </button>
+            <button type="button" class="view-toggle-btn" data-view="table" id="btn-view-table" aria-pressed="false" title="Compact table view">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+              <span>Table</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="explorer-toolbar">
+          <div class="search-field">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="repo-search" class="search-input" placeholder="Filter by name, description, language, or topic… (Press /)" autocomplete="off" aria-label="Filter repositories">
+            <kbd class="kbd search-kbd">/</kbd>
+          </div>
+
+          <div class="toolbar-selects">
+            <label class="select-wrap">
+              <span class="sr-only">Filter by language</span>
+              <select id="repo-lang-filter" class="select-input" aria-label="Filter by programming language">
+                <option value="all">All Languages</option>
+              </select>
+            </label>
+            <label class="select-wrap">
+              <span class="sr-only">Sort repositories</span>
+              <select id="repo-sort" class="select-input" aria-label="Sort repositories">
+                <option value="pushed">Sort: Recently Pushed</option>
+                <option value="featured">Sort: Featured First</option>
+                <option value="stars">Sort: Most Stars</option>
+                <option value="release">Sort: Latest Release</option>
+                <option value="name">Sort: Name (A–Z)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-chips" id="repo-filter-chips" role="group" aria-label="Quick repository filters">
+            <button type="button" class="chip is-active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="original">Original Projects</button>
+            <button type="button" class="chip" data-filter="docs">Has Docs Portal</button>
+            <button type="button" class="chip" data-filter="released">Has Releases</button>
+            <button type="button" class="chip" data-filter="passing">CI Passing</button>
+            <button type="button" class="chip" data-filter="forks">Forks</button>
+          </div>
+          <div class="filter-summary">
+            <span id="repo-count-label" class="mono">Showing —</span>
+            <button type="button" class="link-inline" id="btn-reset-filters" hidden>Reset filters</button>
+          </div>
+        </div>
+
+        <div id="repo-container" class="repo-grid" aria-live="polite">
+          <div class="repo-card skeleton-card skeleton-card--tall"></div>
+          <div class="repo-card skeleton-card skeleton-card--tall"></div>
+          <div class="repo-card skeleton-card skeleton-card--tall"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RELEASES & CHANGELOG FEED -->
+    <section id="releases" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Shipped Software</span>
+            <h2 class="section-title">Releases &amp; Changelog Feed</h2>
+            <p class="section-subtitle">
+              Unified cross-repository release timeline with version tags, SHA-256 checksum assets, and rendered changelog highlights.
+            </p>
+          </div>
+          <div class="section-controls">
+            <select id="release-repo-filter" class="select-input" aria-label="Filter releases by repository">
+              <option value="all">All Repositories</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="releases-feed" class="releases-timeline" aria-live="polite">
+          <div class="release-card skeleton-card skeleton-card--tall"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE ORGANIZATION ACTIVITY -->
+    <section id="activity" class="section section--alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Engineering Pulse</span>
+            <h2 class="section-title">Recent Organization Activity</h2>
+            <p class="section-subtitle">
+              Live public event stream across commits, releases, branches, tags, issues, and pull requests.
+            </p>
+          </div>
+          <div class="filter-chips" id="activity-filter-chips" role="group" aria-label="Filter activity by type">
+            <button type="button" class="chip is-active" data-event-filter="all">All</button>
+            <button type="button" class="chip" data-event-filter="push">Commits</button>
+            <button type="button" class="chip" data-event-filter="release">Releases</button>
+            <button type="button" class="chip" data-event-filter="ref">Branches &amp; Tags</button>
+            <button type="button" class="chip" data-event-filter="collab">Issues &amp; PRs</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <ul id="activity-list" class="activity-list" aria-live="polite">
+            <li class="activity-empty">Loading recent organization activity…</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOCS, GOVERNANCE & MAINTAINER UTILITIES -->
+    <section id="ecosystem" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Ecosystem Hub</span>
+            <h2 class="section-title">Documentation Portals, Standards &amp; Utilities</h2>
+            <p class="section-subtitle">
+              Direct links to live mdBook documentation sites, organization governance policies, and embeddable Markdown status badges.
+            </p>
+          </div>
+        </div>
+
+        <!-- Docs Portals -->
+        <h3 class="subsection-title">Live Documentation Portals</h3>
+        <div id="docs-portals-grid" class="docs-grid"></div>
+
+        <!-- Governance & Maintainer Badge Generator -->
+        <div class="ecosystem-two-col">
+          <div class="panel">
+            <h3 class="panel-title">Organization Standards &amp; Governance</h3>
+            <p class="panel-desc">Every flagship HELIX Origin repository adheres to consistent security, licensing, and engineering verification standards.</p>
+            <div class="governance-list" id="governance-list"></div>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-title">README Status Badge Generator</h3>
+            <p class="panel-desc">Generate live Shields.io Markdown badges for any HELIX Origin repository.</p>
+            <div class="badge-gen-controls">
+              <label class="field-label" for="badge-repo-select">Repository</label>
+              <select id="badge-repo-select" class="select-input"></select>
+            </div>
+            <div class="badge-preview-row" id="badge-preview-row"></div>
+            <div class="code-box">
+              <pre><code id="badge-markdown-output"></code></pre>
+              <button type="button" class="btn btn-secondary btn-xs copy-inline-btn" id="btn-copy-badges">Copy Markdown</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/img/favicon.svg" alt="" width="24" height="24">
+        <div>
+          <strong>HELIX Origin</strong>
+          <p class="footer-sub">Hosted on GitHub Pages · Automated telemetry sync &amp; live GitHub REST API hydration.</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/HELIX-Origin-Dev" target="_blank" rel="noopener noreferrer">GitHub Org</a>
+        <a href="https://github.com/orgs/HELIX-Origin-Dev/repositories" target="_blank" rel="noopener noreferrer">All Repos</a>
+        <a href="https://www.githubstatus.com/" target="_blank" rel="noopener noreferrer">GitHub Status</a>
+        <a href="data/status.json" target="_blank" rel="noopener noreferrer">status.json</a>
+      </div>
+      <div class="footer-meta">
+        <span class="kbd-hint">Press <kbd class="kbd">⌘K</kbd> for command palette · <kbd class="kbd">/</kbd> to search repos</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- REPOSITORY INSPECTOR DRAWER -->
+  <div class="drawer-backdrop" id="repo-drawer-backdrop" hidden>
+    <aside class="drawer" id="repo-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-repo-title">
+      <div class="drawer-header">
+        <div>
+          <span class="section-kicker" id="drawer-repo-category">Repository</span>
+          <h2 class="drawer-title" id="drawer-repo-title">Repository Details</h2>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-drawer" aria-label="Close repository inspector">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- COMMAND PALETTE MODAL -->
+  <div class="modal-backdrop" id="command-palette-backdrop" hidden>
+    <div class="modal modal--palette" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="palette-input-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="palette-input" class="palette-input" placeholder="Search repositories, documentation, releases, or actions…" autocomplete="off">
+        <kbd class="kbd">ESC</kbd>
+      </div>
+      <ul class="palette-list" id="palette-list" role="listbox"></ul>
+      <div class="palette-footer">
+        <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> Navigate</span>
+        <span><kbd class="kbd">↵</kbd> Open</span>
+        <span><kbd class="kbd">ESC</kbd> Close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- API & SYNC SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settings-modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settings-modal-title">Live Sync &amp; GitHub API Settings</h2>
+        <button type="button" class="icon-btn" id="btn-close-settings" aria-label="Close settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-diagnostics" id="settings-diagnostics"></div>
+
+        <div class="settings-section">
+          <label class="field-label" for="input-github-pat">Optional GitHub Personal Access Token (Read-Only Public)</label>
+          <p class="field-help">
+            Unauthenticated visitors get 60 GitHub API requests/hour per IP (and always fall back seamlessly to the automated <code>data/status.json</code> snapshot). Providing a fine-grained read-only token unlocks 5,000 req/hr in your browser. Stored strictly in local browser <code>localStorage</code> and sent only to <code>api.github.com</code>.
+          </p>
+          <div class="pat-row">
+            <input type="password" id="input-github-pat" class="text-input mono" placeholder="ghp_... or github_pat_..." autocomplete="off" spellcheck="false">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-save-pat">Save Token</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-pat">Clear</button>
+          </div>
+        </div>
+
+        <div class="settings-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-cache">Clear Local Cache &amp; Reload Live</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
