@@ -41,6 +41,17 @@ jobs:
           cp -r index.html 404.html .nojekyll robots.txt sitemap.xml assets data _site/
           if [ -f CNAME ]; then cp CNAME _site/; fi
 
+      - name: Stamp asset versions for cache busting
+        # GitHub Pages serves assets with max-age=600, so browsers can keep running
+        # stale JS/CSS after a deploy. Appending ?v=<commit> to every asset and
+        # ES module import makes each deploy load fresh files immediately.
+        run: |
+          V="${GITHUB_SHA::7}"
+          sed -i -E "s#(assets/(css/styles\.css|js/app\.js))\"#\1?v=${V}\"#g" _site/index.html _site/404.html
+          sed -i -E "s#(from '\./[a-z-]+\.js)'#\1?v=${V}'#g" _site/assets/js/*.js
+          sed -i -E "s#(@import url\(\"\./[a-z-]+\.css)\"#\1?v=${V}\"#g" _site/assets/css/styles.css
+          grep -c "?v=${V}" _site/index.html _site/assets/js/*.js _site/assets/css/styles.css
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
