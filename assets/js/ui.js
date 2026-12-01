@@ -31,6 +31,11 @@ export function formatBytes(bytes) {
   return `${(n / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function renderRepoAvatar(repo, size = 'md') {
+  if (!repo?.icon) return '';
+  return `<img src="${escapeHtml(repo.icon)}" alt="" class="repo-avatar repo-avatar--${size}" loading="lazy">`;
+}
+
 export function showToast(message, tone = 'info') {
   const stack = document.getElementById('toast-stack');
   if (!stack) return;
@@ -329,12 +334,15 @@ export function renderStatusMatrix(dataset, includeForks = false) {
       return `
         <tr>
           <td>
-            <div class="repo-cell-name">
-              <button type="button" class="repo-cell-link link-inline" data-inspect-repo="${escapeHtml(repo.name)}" style="color:var(--text);text-align:left;">
-                <span>${escapeHtml(repo.name)}</span>
-                ${repo.fork ? '<span class="badge badge--neutral">Fork</span>' : ''}
-              </button>
-              <span class="repo-cell-sub">${escapeHtml(repo.category)} · <code>${escapeHtml(repo.default_branch)}</code></span>
+            <div class="repo-cell-row">
+              ${renderRepoAvatar(repo, 'sm')}
+              <div class="repo-cell-name">
+                <button type="button" class="repo-cell-link link-inline" data-inspect-repo="${escapeHtml(repo.name)}" style="color:var(--text);text-align:left;">
+                  <span>${escapeHtml(repo.name)}</span>
+                  ${repo.fork ? '<span class="badge badge--neutral">Fork</span>' : ''}
+                </button>
+                <span class="repo-cell-sub">${escapeHtml(repo.category)} · <code>${escapeHtml(repo.default_branch)}</code></span>
+              </div>
             </div>
           </td>
           <td>${ciBadge}</td>
@@ -419,11 +427,14 @@ export function renderRepositoryExplorer(repos, totalCount, viewMode = 'grid', h
                   (repo) => `
                 <tr>
                   <td>
-                    <div class="repo-cell-name">
-                      <button type="button" class="repo-cell-link link-inline" data-inspect-repo="${escapeHtml(repo.name)}" style="color:var(--text);text-align:left;">
-                        ${escapeHtml(repo.name)}
-                      </button>
-                      <span class="repo-cell-sub" style="max-width:46ch;white-space:normal">${escapeHtml(repo.description)}</span>
+                    <div class="repo-cell-row">
+                      ${renderRepoAvatar(repo, 'sm')}
+                      <div class="repo-cell-name">
+                        <button type="button" class="repo-cell-link link-inline" data-inspect-repo="${escapeHtml(repo.name)}" style="color:var(--text);text-align:left;">
+                          ${escapeHtml(repo.name)}
+                        </button>
+                        <span class="repo-cell-sub" style="max-width:46ch;white-space:normal">${escapeHtml(repo.description)}</span>
+                      </div>
                     </div>
                   </td>
                   <td>
@@ -468,12 +479,15 @@ export function renderRepositoryExplorer(repos, totalCount, viewMode = 'grid', h
       return `
         <article class="repo-card ${repo.featured ? 'repo-card--featured' : ''}">
           <div class="repo-card-top">
-            <div>
-              <span class="section-kicker" style="font-size:10.5px;margin-bottom:2px">${escapeHtml(repo.category)}</span>
-              <h3 class="repo-card-title">
-                <button type="button" data-inspect-repo="${escapeHtml(repo.name)}">${escapeHtml(repo.name)}</button>
-                ${repo.fork ? '<span class="badge badge--neutral">Fork</span>' : ''}
-              </h3>
+            <div class="repo-id-group">
+              ${renderRepoAvatar(repo, 'md')}
+              <div>
+                <span class="section-kicker" style="font-size:10.5px;margin-bottom:2px">${escapeHtml(repo.category)}</span>
+                <h3 class="repo-card-title">
+                  <button type="button" data-inspect-repo="${escapeHtml(repo.name)}">${escapeHtml(repo.name)}</button>
+                  ${repo.fork ? '<span class="badge badge--neutral">Fork</span>' : ''}
+                </h3>
+              </div>
             </div>
             <span class="badge badge--${repo.ci.tone}" title="Latest CI pipeline status">${escapeHtml(repo.ci.label)}</span>
           </div>
@@ -655,7 +669,10 @@ export function renderEcosystemHub(dataset, selectedBadgeRepo) {
             (repo) => `
           <a href="${escapeHtml(repo.docsUrl)}" target="_blank" rel="noopener noreferrer" class="doc-card">
             <div class="doc-card-head">
-              <span class="badge badge--${repo.has_pages ? 'ok' : 'info'}">${repo.has_pages ? 'Docs Live' : 'Portal'}</span>
+              <div class="repo-id-group">
+                ${renderRepoAvatar(repo, 'sm')}
+                <span class="badge badge--${repo.has_pages ? 'ok' : 'info'}">${repo.has_pages ? 'Docs Live' : 'Portal'}</span>
+              </div>
               ${repo.latestRelease ? `<span class="mono" style="font-size:11.5px;color:var(--text-muted)">${escapeHtml(repo.latestRelease.tag_name)}</span>` : ''}
             </div>
             <h4>${escapeHtml(repo.docsTitle)}</h4>
@@ -768,7 +785,10 @@ export function renderRepoDrawer(repo) {
 
   bodyEl.innerHTML = `
     <div>
-      <p style="margin:0 0 14px;color:var(--text-secondary)">${escapeHtml(repo.description)}</p>
+      <div class="repo-id-group" style="margin-bottom:14px;align-items:flex-start">
+        ${renderRepoAvatar(repo, 'lg')}
+        <p style="margin:0;color:var(--text-secondary)">${escapeHtml(repo.description)}</p>
+      </div>
       <div class="hero-cta-row">
         <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open on GitHub ↗</a>
         ${

@@ -138,6 +138,7 @@ export function enrichDataset(rawData, sourceLabel = 'Snapshot') {
       description: repo.description || curated.fallbackDescription || 'Open-source repository maintained by HELIX Origin.',
       category: curated.category || (repo.fork ? 'Upstream Fork' : 'Repository'),
       featured: Boolean(curated.featured),
+      icon: curated.icon || '',
       docsTitle: curated.docsTitle || repo.name,
       docsUrl,
       hasDocsPortal: Boolean(docsUrl && !repo.fork && (repo.has_pages || docsUrl.includes(PORTAL_CONFIG.domain))),
