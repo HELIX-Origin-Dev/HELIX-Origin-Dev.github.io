@@ -12,6 +12,11 @@ import { fileURLToPath } from 'node:url';
 const ORG_LOGIN = process.env.HELIX_ORG_LOGIN || 'HELIX-Origin-Dev';
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
 const DOMAIN = 'helix-origin.club';
+const EXCLUDED_REPOS = new Set(['.github']);
+
+function isExcludedRepo(name) {
+  return EXCLUDED_REPOS.has(String(name || '').toLowerCase());
+}
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUTPUT_PATH = resolve(__dirname, '..', 'data', 'status.json');
@@ -186,7 +191,7 @@ async function main() {
 
   const repos = await Promise.all(
     reposRes
-      .filter((r) => !r.private)
+      .filter((r) => !r.private && !isExcludedRepo(r.name))
       .map(async (repo) => {
         const pagesUrl = !repo.fork ? await resolvePagesUrl(repo) : '';
         const [runsData, relData, langData, docsHealth] = await Promise.all([
@@ -262,7 +267,14 @@ async function main() {
       })
   );
 
-  const events = (Array.isArray(eventsRes) ? eventsRes : []).slice(0, 25).map((ev) => ({
+  const events = (Array.isArray(eventsRes) ? eventsRes : [])
+    .filter((ev) => {
+      const full = String(ev.repo?.name || '');
+      const shortName = full.includes('/') ? full.split('/').pop() : full;
+      return !isExcludedRepo(shortName);
+    })
+    .slice(0, 25)
+    .map((ev) => ({
     id: ev.id,
     type: ev.type,
     repo: ev.repo?.name || '',

@@ -116,10 +116,22 @@ function normalizeUrl(url) {
   return clean;
 }
 
+function isExcludedRepo(name) {
+  const excluded = Array.isArray(PORTAL_CONFIG.excludedRepos) ? PORTAL_CONFIG.excludedRepos : [];
+  const lower = String(name || '').toLowerCase();
+  return excluded.some((item) => String(item).toLowerCase() === lower);
+}
+
+function isExcludedEvent(ev) {
+  const full = String(ev?.repo || '').toLowerCase();
+  const shortName = full.includes('/') ? full.split('/').pop() : full;
+  return isExcludedRepo(shortName);
+}
+
 export function enrichDataset(rawData, sourceLabel = 'Snapshot') {
   const orgRaw = rawData?.org || {};
-  const rawRepos = Array.isArray(rawData?.repos) ? rawData.repos : [];
-  const rawEvents = Array.isArray(rawData?.events) ? rawData.events : [];
+  const rawRepos = (Array.isArray(rawData?.repos) ? rawData.repos : []).filter((r) => !isExcludedRepo(r?.name));
+  const rawEvents = (Array.isArray(rawData?.events) ? rawData.events : []).filter((ev) => !isExcludedEvent(ev));
 
   const repos = rawRepos.map((repo) => {
     const curated = PORTAL_CONFIG.repoMeta[repo.name] || {};
@@ -325,8 +337,9 @@ export async function fetchLiveOrgData({ previousDataset = null } = {}) {
 
   // Enrich active non-fork repos with CI runs, releases, and language bytes
   // Respect rate-limit: only fetch deep per-repo endpoints when quota permits
+  const visibleRepos = reposRes.filter((r) => !isExcludedRepo(r?.name));
   const repos = await Promise.all(
-    reposRes.map(async (repo) => {
+    visibleRepos.map(async (repo) => {
       const prev = prevByName.get(repo.name);
       const shouldEnrichDeep = !repo.fork && !repo.archived && (rateLimitState.remaining === null || rateLimitState.remaining > 12);
 
@@ -413,7 +426,10 @@ export async function fetchLiveOrgData({ previousDataset = null } = {}) {
     })
   );
 
-  const events = (Array.isArray(eventsRes) ? eventsRes : []).slice(0, 25).map((ev) => {
+  const events = (Array.isArray(eventsRes) ? eventsRes : [])
+    .filter((ev) => !isExcludedEvent({ repo: ev.repo?.name }))
+    .slice(0, 25)
+    .map((ev) => {
     const details = summarizeEventPayload(ev);
     return {
       id: ev.id,
