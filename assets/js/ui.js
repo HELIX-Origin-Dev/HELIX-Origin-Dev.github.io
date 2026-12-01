@@ -131,15 +131,6 @@ export function renderHeaderAndTelemetry(dataset, rateLimit, platformStatus) {
     syncEl.title = new Date(syncedAt).toLocaleString();
   }
 
-  const rlEl = document.getElementById('rate-limit-pill');
-  if (rlEl) {
-    if (rateLimit?.remaining !== null && rateLimit?.limit !== null) {
-      rlEl.textContent = `${rateLimit.remaining}/${rateLimit.limit} req`;
-    } else {
-      rlEl.textContent = 'Snapshot mode';
-    }
-  }
-
   const platEl = document.getElementById('github-platform-status');
   if (platEl && platformStatus) {
     platEl.innerHTML = `
@@ -874,31 +865,6 @@ export function renderRepoDrawer(repo) {
         <button type="button" class="btn btn-secondary btn-xs" id="btn-load-readme" data-readme-repo="${escapeHtml(repo.name)}">Load README.md</button>
       </div>
       <div id="drawer-readme-slot" class="readme-box md-body" hidden></div>
-    </div>
-  `;
-}
-
-export function renderSettingsDiagnostics(dataset, rateLimit, hasPat) {
-  const box = document.getElementById('settings-diagnostics');
-  if (!box) return;
-  const resetText = rateLimit?.resetAt ? formatRelativeTime(new Date(rateLimit.resetAt).toISOString()) : '—';
-  const resetClock = rateLimit?.resetAt ? new Date(rateLimit.resetAt).toLocaleTimeString() : '—';
-  box.innerHTML = `
-    <div class="diag-card">
-      <span>Active Data Source</span>
-      <strong>${escapeHtml(dataset?.source || 'Not loaded')}</strong>
-    </div>
-    <div class="diag-card">
-      <span>Last Synced</span>
-      <strong class="mono">${escapeHtml(formatRelativeTime(dataset?.syncedAt))}</strong>
-    </div>
-    <div class="diag-card">
-      <span>GitHub API Quota</span>
-      <strong class="mono">${rateLimit?.remaining !== null ? `${rateLimit.remaining} / ${rateLimit.limit}` : 'Unqueried'}</strong>
-    </div>
-    <div class="diag-card">
-      <span>Auth Mode / Reset</span>
-      <strong class="mono">${hasPat ? 'PAT Active' : 'Public'} · ${escapeHtml(resetClock !== '—' ? resetClock : resetText)}</strong>
     </div>
   `;
 }

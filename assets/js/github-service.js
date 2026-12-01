@@ -1,15 +1,13 @@
 /**
- * Dual-Source GitHub Data Service
+ * Dual-Source Read-Only Public GitHub Data Service
  * 1. Instant hydration from automated static snapshot (./data/status.json)
- * 2. Live client-side GitHub REST API refresh with smart localStorage TTL caching
+ * 2. Live client-side public GitHub REST API refresh with smart localStorage TTL caching
  * 3. Live upstream GitHub Platform status via githubstatus.com
- * 4. Optional browser-local PAT support (never sent anywhere except api.github.com)
  */
 
 import { PORTAL_CONFIG } from './config.js';
 
 const CACHE_KEY = 'helix_portal_live_cache_v1';
-const PAT_KEY = 'helix_portal_pat';
 
 const readmeMemoryCache = new Map();
 
@@ -18,27 +16,6 @@ let rateLimitState = {
   limit: null,
   resetAt: null,
 };
-
-export function getStoredPat() {
-  try {
-    return localStorage.getItem(PAT_KEY) || '';
-  } catch {
-    return '';
-  }
-}
-
-export function setStoredPat(token) {
-  try {
-    const clean = String(token || '').trim();
-    if (clean) {
-      localStorage.setItem(PAT_KEY, clean);
-    } else {
-      localStorage.removeItem(PAT_KEY);
-    }
-  } catch {
-    // ignore storage errors
-  }
-}
 
 export function clearLiveCache() {
   try {
@@ -54,15 +31,10 @@ export function getRateLimitState() {
 }
 
 function buildGitHubHeaders() {
-  const headers = {
+  return {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
   };
-  const pat = getStoredPat();
-  if (pat) {
-    headers.Authorization = `Bearer ${pat}`;
-  }
-  return headers;
 }
 
 async function ghFetchJson(url) {

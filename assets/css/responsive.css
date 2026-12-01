@@ -71,8 +71,7 @@
     grid-template-columns: 1fr;
   }
   .drawer-metrics,
-  .checklist-grid,
-  .settings-diagnostics {
+  .checklist-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .activity-item {

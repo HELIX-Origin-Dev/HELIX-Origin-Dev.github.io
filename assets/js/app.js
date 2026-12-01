@@ -9,9 +9,7 @@ import {
   fetchLiveOrgData,
   fetchRepoReadme,
   getRateLimitState,
-  getStoredPat,
   loadInitialSnapshot,
-  setStoredPat,
 } from './github-service.js';
 import { escapeHtml, renderMarkdown } from './markdown.js';
 import {
@@ -25,7 +23,6 @@ import {
   renderReleasesFeed,
   renderRepoDrawer,
   renderRepositoryExplorer,
-  renderSettingsDiagnostics,
   renderStatusMatrix,
   showToast,
 } from './ui.js';
@@ -42,7 +39,6 @@ const state = {
   releaseRepoFilter: 'all',
   activityFilter: 'all',
   selectedBadgeRepo: '',
-  autoRefreshTimer: null,
   paletteItems: [],
   paletteIndex: 0,
 };
@@ -268,12 +264,6 @@ function buildPaletteEntries(query) {
       run: () => toggleTheme(),
     },
     {
-      type: 'Action',
-      title: 'Open API & Sync Settings',
-      subtitle: 'Inspect rate limits or configure optional GitHub token',
-      run: () => openSettingsModal(),
-    },
-    {
       type: 'Link',
       title: 'Open HELIX Origin on GitHub',
       subtitle: PORTAL_CONFIG.orgUrl,
@@ -329,23 +319,8 @@ function closePalette() {
 }
 
 // ============================================================================
-// Settings Modal & Theme
+// Theme & Filter Reset
 // ============================================================================
-function openSettingsModal() {
-  const backdrop = document.getElementById('settings-modal-backdrop');
-  const patInput = document.getElementById('input-github-pat');
-  if (!backdrop) return;
-  const pat = getStoredPat();
-  if (patInput) patInput.value = pat;
-  renderSettingsDiagnostics(state.dataset, getRateLimitState(), Boolean(pat));
-  backdrop.hidden = false;
-}
-
-function closeSettingsModal() {
-  const backdrop = document.getElementById('settings-modal-backdrop');
-  if (backdrop) backdrop.hidden = true;
-}
-
 function toggleTheme() {
   const current = document.documentElement.getAttribute('data-theme') || 'dark';
   const next = current === 'dark' ? 'light' : 'dark';
@@ -400,23 +375,6 @@ function bindEvents() {
   };
   document.getElementById('btn-refresh-live')?.addEventListener('click', handleManualRefresh);
   document.getElementById('btn-status-refresh')?.addEventListener('click', handleManualRefresh);
-
-  // Auto-refresh switch
-  document.getElementById('toggle-autorefresh')?.addEventListener('change', (e) => {
-    if (state.autoRefreshTimer) {
-      clearInterval(state.autoRefreshTimer);
-      state.autoRefreshTimer = null;
-    }
-    if (e.target.checked) {
-      state.autoRefreshTimer = setInterval(() => {
-        clearLiveCache();
-        syncLive({ notify: false });
-      }, PORTAL_CONFIG.autoRefreshIntervalMs);
-      showToast('Auto-refresh enabled (every 5 minutes)', 'info');
-    } else {
-      showToast('Auto-refresh paused', 'info');
-    }
-  });
 
   // Status Matrix fork toggle
   document.getElementById('status-include-forks')?.addEventListener('change', (e) => {
@@ -588,37 +546,6 @@ function bindEvents() {
     entry?.run?.();
   });
 
-  // Settings modal
-  document.getElementById('btn-open-settings')?.addEventListener('click', openSettingsModal);
-  document.getElementById('rate-limit-pill')?.addEventListener('click', openSettingsModal);
-  document.getElementById('btn-close-settings')?.addEventListener('click', closeSettingsModal);
-  document.getElementById('settings-modal-backdrop')?.addEventListener('click', (e) => {
-    if (e.target.id === 'settings-modal-backdrop') closeSettingsModal();
-  });
-
-  document.getElementById('btn-save-pat')?.addEventListener('click', () => {
-    const val = document.getElementById('input-github-pat')?.value || '';
-    setStoredPat(val);
-    clearLiveCache();
-    closeSettingsModal();
-    showToast(val.trim() ? 'GitHub token saved locally — syncing live' : 'Token cleared', 'ok');
-    syncLive({ notify: false });
-  });
-
-  document.getElementById('btn-clear-pat')?.addEventListener('click', () => {
-    setStoredPat('');
-    const input = document.getElementById('input-github-pat');
-    if (input) input.value = '';
-    renderSettingsDiagnostics(state.dataset, getRateLimitState(), false);
-    showToast('Stored GitHub token cleared', 'info');
-  });
-
-  document.getElementById('btn-clear-cache')?.addEventListener('click', () => {
-    clearLiveCache();
-    closeSettingsModal();
-    syncLive({ notify: true });
-  });
-
   // Global keyboard shortcuts
   document.addEventListener('keydown', (e) => {
     const paletteBackdrop = document.getElementById('command-palette-backdrop');
@@ -633,7 +560,6 @@ function bindEvents() {
 
     if (e.key === 'Escape') {
       closePalette();
-      closeSettingsModal();
       closeRepoDrawer();
       return;
     }

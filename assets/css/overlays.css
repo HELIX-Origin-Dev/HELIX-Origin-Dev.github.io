@@ -173,7 +173,7 @@
 .md-body th, .md-body td { padding: 6px 9px; border: 1px solid var(--border); text-align: left; }
 .md-body th { background: var(--surface); color: var(--text); }
 
-/* Modals (Command Palette & Settings) */
+/* Modal (Command Palette) */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -257,30 +257,4 @@
   background: var(--bg-alt);
   font-size: 11.5px;
   color: var(--text-muted);
-}
-
-.settings-diagnostics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.diag-card {
-  padding: 11px 13px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-alt);
-}
-
-.diag-card span { display: block; font-size: 11px; color: var(--text-muted); }
-.diag-card strong { font-size: 13.5px; }
-
-.pat-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.pat-row .text-input { flex: 1 1 220px; }
-
-.settings-actions {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
 }

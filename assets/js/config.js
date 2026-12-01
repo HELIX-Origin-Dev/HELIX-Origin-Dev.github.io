@@ -16,9 +16,8 @@ export const PORTAL_CONFIG = {
   orgUrl: 'https://github.com/HELIX-Origin-Dev',
   snapshotUrl: './data/status.json',
 
-  // Live API cache TTL (ms) — protects unauthenticated 60 req/hr quota
+  // Live API cache TTL (ms) — protects unauthenticated public GitHub API quota
   liveCacheTtlMs: 10 * 60 * 1000,
-  autoRefreshIntervalMs: 5 * 60 * 1000,
 
   // Active announcements or maintenance banners (leave empty for none)
   // Example: { level: 'info' | 'warn' | 'err', title: '...', message: '...', url: '...' }
