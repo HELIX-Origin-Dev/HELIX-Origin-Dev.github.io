@@ -126,10 +126,12 @@ export function enrichDataset(rawData, sourceLabel = 'Snapshot') {
     const ciRuns = Array.isArray(repo.ciRuns) ? repo.ciRuns : [];
     const releases = Array.isArray(repo.releases) ? repo.releases : [];
     const ci = classifyCiState(ciRuns);
-    const docsUrl = normalizeUrl(repo.homepage || curated.docsUrl || '');
+    const docsUrl = normalizeUrl(repo.homepage || repo.pagesUrl || '');
     const mergedTopics = Array.from(
       new Set([...(Array.isArray(repo.topics) ? repo.topics : []), ...(curated.topics || [])])
     );
+    const docsHealth =
+      repo.docsHealth && normalizeUrl(repo.docsHealth.url) === docsUrl ? repo.docsHealth : null;
 
     return {
       ...repo,
@@ -145,7 +147,7 @@ export function enrichDataset(rawData, sourceLabel = 'Snapshot') {
       releases,
       latestRelease: releases[0] || repo.latestRelease || null,
       languages: repo.languages || (repo.language ? { [repo.language]: 1 } : {}),
-      docsHealth: repo.docsHealth || null,
+      docsHealth,
     };
   });
 
@@ -376,6 +378,10 @@ export async function fetchLiveOrgData({ previousDataset = null } = {}) {
         }
       }
 
+      const nextDocsUrl = normalizeUrl(repo.homepage || prev?.pagesUrl || '');
+      const docsHealth =
+        prev?.docsHealth && normalizeUrl(prev.docsHealth.url) === nextDocsUrl ? prev.docsHealth : null;
+
       return {
         id: repo.id,
         name: repo.name,
@@ -401,7 +407,7 @@ export async function fetchLiveOrgData({ previousDataset = null } = {}) {
         pushed_at: repo.pushed_at,
         ciRuns,
         releases,
-        docsHealth: prev?.docsHealth || null,
+        docsHealth,
       };
     })
   );

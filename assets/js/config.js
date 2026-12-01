@@ -23,7 +23,7 @@ export const PORTAL_CONFIG = {
   // Example: { level: 'info' | 'warn' | 'err', title: '...', message: '...', url: '...' }
   announcements: [],
 
-  // Curated metadata layered onto live GitHub repository data
+  // Curated metadata layered onto live GitHub repository data (no URL overrides)
   repoMeta: {
     'agents-ecosystem': {
       featured: true,
@@ -31,29 +31,37 @@ export const PORTAL_CONFIG = {
       fallbackDescription:
         'Portable source-of-truth repository and native OS installers synchronizing rules, skills, subagents, commands, and plugins across Claude Code, Codex, Cursor, Google Antigravity, GitHub Copilot, and OpenCode.',
       docsTitle: 'Portable Agent Ecosystem',
-      docsUrl: 'https://agents-ecosystem.helix-origin.club/',
       topics: ['ai-agents', 'cli', 'powershell', 'bash', 'cross-platform', 'mdbook'],
     },
     'portable-vscode-manager': {
       featured: true,
       category: 'Portable Toolchain',
       docsTitle: 'Portable VS Code & VSCodium Manager',
-      docsUrl: 'https://vscode-portable-manager.helix-origin.club/',
       topics: ['vscode', 'vscodium', 'windows', 'portable', 'powershell'],
     },
     'portable-node-manager': {
       featured: true,
       category: 'Portable Toolchain',
       docsTitle: 'Portable Node.js Manager',
-      docsUrl: 'https://portable-node-manager.helix-origin.club/',
       topics: ['nodejs', 'windows', 'portable', 'powershell', 'toolchain'],
     },
     'portable-python-manager': {
       featured: true,
       category: 'Portable Toolchain',
       docsTitle: 'Portable Python Manager',
-      docsUrl: 'https://portable-python-manager.helix-origin.club/',
       topics: ['python', 'windows', 'portable', 'powershell', 'venv'],
+    },
+    'portable-dotnet-manager': {
+      featured: true,
+      category: 'Portable Toolchain',
+      docsTitle: 'Portable .NET Manager',
+      topics: ['dotnet', 'windows', 'portable', 'powershell', 'sdk'],
+    },
+    'HELIX-Origin-Dev.github.io': {
+      featured: false,
+      category: 'Organization Portal',
+      docsTitle: 'HELIX Origin Portal',
+      topics: ['portal', 'status', 'github-pages'],
     },
     Playnite: {
       featured: false,

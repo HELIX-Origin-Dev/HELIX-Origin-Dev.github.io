@@ -36,6 +36,33 @@ async function fetchJson(url) {
   return res.json();
 }
 
+async function resolvePagesUrl(repo) {
+  if (repo.homepage) return String(repo.homepage).trim();
+  if (!repo.has_pages || repo.fork) return '';
+
+  // If GitHub Pages is enabled without a homepage set, check CNAME or book.toml on default branch
+  const branch = repo.default_branch || 'main';
+  for (const file of ['CNAME', 'book.toml']) {
+    try {
+      const res = await fetch(`https://raw.githubusercontent.com/${ORG_LOGIN}/${repo.name}/${branch}/${file}`);
+      if (!res.ok) continue;
+      const text = await res.text();
+      if (file === 'CNAME') {
+        const host = text.trim().split(/\s+/)[0];
+        if (host) return `https://${host}/`;
+      } else {
+        const siteMatch = text.match(/^\s*site-url\s*=\s*"([^"]+)"/m);
+        if (siteMatch?.[1]) return siteMatch[1].trim();
+        const cnameMatch = text.match(/^\s*cname\s*=\s*"([^"]+)"/m);
+        if (cnameMatch?.[1]) return `https://${cnameMatch[1].trim()}/`;
+      }
+    } catch {
+      // ignore fallback errors
+    }
+  }
+  return `https://${ORG_LOGIN.toLowerCase()}.github.io/${repo.name}/`;
+}
+
 async function probeUrl(rawUrl) {
   if (!rawUrl) return null;
   let target = String(rawUrl).trim();
@@ -161,6 +188,7 @@ async function main() {
     reposRes
       .filter((r) => !r.private)
       .map(async (repo) => {
+        const pagesUrl = !repo.fork ? await resolvePagesUrl(repo) : '';
         const [runsData, relData, langData, docsHealth] = await Promise.all([
           repo.fork
             ? Promise.resolve(null)
@@ -169,7 +197,7 @@ async function main() {
             ? Promise.resolve([])
             : fetchJson(`${base}/repos/${ORG_LOGIN}/${repo.name}/releases?per_page=4`).catch(() => []),
           fetchJson(`${base}/repos/${ORG_LOGIN}/${repo.name}/languages`).catch(() => ({})),
-          !repo.fork && repo.homepage ? probeUrl(repo.homepage) : Promise.resolve(null),
+          pagesUrl ? probeUrl(pagesUrl) : Promise.resolve(null),
         ]);
 
         const ciRuns = (runsData?.workflow_runs || []).map((run) => ({
@@ -208,6 +236,7 @@ async function main() {
           description: repo.description || '',
           html_url: repo.html_url,
           homepage: repo.homepage || '',
+          pagesUrl,
           fork: Boolean(repo.fork),
           archived: Boolean(repo.archived),
           has_pages: Boolean(repo.has_pages),
