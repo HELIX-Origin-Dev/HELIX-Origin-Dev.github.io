@@ -31,6 +31,7 @@ export const PORTAL_CONFIG = {
       fallbackDescription:
         'Portable source-of-truth repository and native OS installers synchronizing rules, skills, subagents, commands, and plugins across Claude Code, Codex, Cursor, Google Antigravity, GitHub Copilot, and OpenCode.',
       docsTitle: 'Portable Agent Ecosystem',
+      icon: 'assets/img/repos/agents-ecosystem.png',
       topics: ['ai-agents', 'cli', 'powershell', 'bash', 'cross-platform', 'mdbook'],
     },
     'portable-vscode-manager': {
@@ -65,7 +66,7 @@ export const PORTAL_CONFIG = {
       featured: false,
       category: 'Organization Portal',
       docsTitle: 'HELIX Origin Portal',
-      icon: 'assets/img/favicon.svg',
+      icon: 'assets/img/repos/helix-origin-portal.png',
       topics: ['portal', 'status', 'github-pages'],
     },
     Playnite: {
