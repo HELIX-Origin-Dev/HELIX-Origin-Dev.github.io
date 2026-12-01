@@ -476,17 +476,18 @@ export async function fetchGitHubPlatformStatus() {
   }
 }
 
-export async function fetchRepoReadme(repoName) {
-  if (readmeMemoryCache.has(repoName)) {
-    return readmeMemoryCache.get(repoName);
+export async function fetchRepoReadme(repoName, defaultBranch = 'main') {
+  const cacheKey = `${repoName}@${defaultBranch}`;
+  if (readmeMemoryCache.has(cacheKey)) {
+    return readmeMemoryCache.get(cacheKey);
   }
-  const url = `https://api.github.com/repos/${PORTAL_CONFIG.orgLogin}/${encodeURIComponent(repoName)}/readme`;
-  const data = await ghFetchJson(url);
-  if (!data?.content) return '';
-
-  const binaryStr = atob(data.content.replace(/\n/g, ''));
-  const bytes = Uint8Array.from(binaryStr, (c) => c.charCodeAt(0));
-  const decoded = new TextDecoder('utf-8').decode(bytes);
-  readmeMemoryCache.set(repoName, decoded);
-  return decoded;
+  const branch = defaultBranch || 'main';
+  const url = `https://raw.githubusercontent.com/${PORTAL_CONFIG.orgLogin}/${encodeURIComponent(repoName)}/${encodeURIComponent(branch)}/README.md`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`README fetch ${res.status}`);
+  }
+  const text = await res.text();
+  readmeMemoryCache.set(cacheKey, text);
+  return text;
 }

@@ -226,19 +226,6 @@
 .badge--neutral { background: var(--neutral-soft); color: var(--text-secondary); border-color: var(--border); }
 
 /* Form Controls & Chips */
-.checkbox-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 13px;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
 .select-input,
 .text-input,
 .search-input {

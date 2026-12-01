@@ -215,12 +215,6 @@
               Real-time GitHub Actions build health, recent 5-run reliability sparkline, published release tags, and live documentation endpoints across every active repository.
             </p>
           </div>
-          <div class="section-controls">
-            <label class="checkbox-pill">
-              <input type="checkbox" id="status-include-forks">
-              <span>Include forks</span>
-            </label>
-          </div>
         </div>
 
         <div class="status-banner" id="status-banner" role="status" aria-live="polite">
@@ -312,11 +306,9 @@
         <div class="filter-bar">
           <div class="filter-chips" id="repo-filter-chips" role="group" aria-label="Quick repository filters">
             <button type="button" class="chip is-active" data-filter="all">All</button>
-            <button type="button" class="chip" data-filter="original">Original Projects</button>
             <button type="button" class="chip" data-filter="docs">Has Docs Portal</button>
             <button type="button" class="chip" data-filter="released">Has Releases</button>
             <button type="button" class="chip" data-filter="passing">CI Passing</button>
-            <button type="button" class="chip" data-filter="forks">Forks</button>
           </div>
           <div class="filter-summary">
             <span id="repo-count-label" class="mono">Showing —</span>

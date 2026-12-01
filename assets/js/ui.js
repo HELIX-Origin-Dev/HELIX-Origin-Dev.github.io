@@ -835,7 +835,7 @@ export function renderRepoDrawer(repo) {
     <div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
         <h3 class="drawer-section-title" style="margin:0">Live README Preview</h3>
-        <button type="button" class="btn btn-secondary btn-xs" id="btn-load-readme" data-readme-repo="${escapeHtml(repo.name)}">Load README.md</button>
+        <button type="button" class="btn btn-secondary btn-xs" id="btn-load-readme" data-readme-repo="${escapeHtml(repo.name)}" data-readme-branch="${escapeHtml(repo.default_branch || 'main')}">Load README.md</button>
       </div>
       <div id="drawer-readme-slot" class="readme-box md-body" hidden></div>
     </div>

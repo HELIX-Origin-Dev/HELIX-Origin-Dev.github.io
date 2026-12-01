@@ -22,6 +22,9 @@ export const PORTAL_CONFIG = {
   // Repositories excluded from the public portal & status hub
   excludedRepos: ['.github', 'HELIX-Origin-Dev.github.io'],
 
+  // Whether forked repositories appear in the Status & CI Matrix
+  includeForksInStatus: false,
+
   // Active announcements or maintenance banners (leave empty for none)
   // Example: { level: 'info' | 'warn' | 'err', title: '...', message: '...', url: '...' }
   announcements: [],

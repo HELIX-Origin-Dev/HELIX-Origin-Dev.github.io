@@ -28,7 +28,6 @@ import {
 const state = {
   dataset: null,
   platformStatus: null,
-  statusIncludeForks: false,
   repoView: 'grid',
   repoSearch: '',
   repoFilter: 'all',
@@ -76,8 +75,6 @@ function getFilteredRepos() {
   const q = state.repoSearch.trim().toLowerCase();
 
   let list = state.dataset.repos.filter((repo) => {
-    if (state.repoFilter === 'original' && repo.fork) return false;
-    if (state.repoFilter === 'forks' && !repo.fork) return false;
     if (state.repoFilter === 'docs' && !repo.docsUrl) return false;
     if (state.repoFilter === 'released' && !repo.latestRelease) return false;
     if (state.repoFilter === 'passing' && repo.ci.state !== 'passing') return false;
@@ -135,7 +132,7 @@ function renderAll() {
   renderHeaderAndTelemetry(state.dataset, getRateLimitState(), state.platformStatus);
   renderKpis(state.dataset);
   renderLanguageFootprint(state.dataset);
-  renderStatusMatrix(state.dataset, state.statusIncludeForks);
+  renderStatusMatrix(state.dataset, Boolean(PORTAL_CONFIG.includeForksInStatus));
   populateFilterDropdowns(state.dataset);
   renderRepoListOnly();
   renderReleasesFeed(state.dataset.allReleases, state.releaseRepoFilter);
@@ -337,12 +334,6 @@ function bindEvents() {
     }
   });
 
-  // Status Matrix fork toggle
-  document.getElementById('status-include-forks')?.addEventListener('change', (e) => {
-    state.statusIncludeForks = e.target.checked;
-    renderStatusMatrix(state.dataset, state.statusIncludeForks);
-  });
-
   // Repository explorer controls
   document.getElementById('repo-search')?.addEventListener('input', (e) => {
     state.repoSearch = e.target.value;
@@ -460,13 +451,13 @@ function bindEvents() {
       readmeBtn.disabled = true;
       readmeBtn.textContent = 'Loading…';
       try {
-        const md = await fetchRepoReadme(readmeBtn.dataset.readmeRepo);
+        const md = await fetchRepoReadme(readmeBtn.dataset.readmeRepo, readmeBtn.dataset.readmeBranch);
         slot.hidden = false;
         slot.innerHTML = renderMarkdown(md, { maxLines: 220 });
         readmeBtn.textContent = 'Loaded';
       } catch {
         slot.hidden = false;
-        slot.innerHTML = '<p><em>Unable to load README via GitHub API right now. Open the repository on GitHub directly.</em></p>';
+        slot.innerHTML = '<p><em>Unable to load README preview right now. Open the repository on GitHub directly.</em></p>';
         readmeBtn.disabled = false;
         readmeBtn.textContent = 'Retry';
       }
