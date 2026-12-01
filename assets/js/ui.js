@@ -532,8 +532,16 @@ export function renderReleasesFeed(allReleases, filterRepo = 'all') {
   const container = document.getElementById('releases-feed');
   if (!container) return;
 
+  // allReleases is sorted newest-first, so the first release seen per repo is its latest
+  const seenRepos = new Set();
+  const latestPerRepo = allReleases.filter((rel) => {
+    if (seenRepos.has(rel.repoName)) return false;
+    seenRepos.add(rel.repoName);
+    return true;
+  });
+
   const list =
-    filterRepo === 'all' ? allReleases : allReleases.filter((r) => r.repoName === filterRepo);
+    filterRepo === 'all' ? latestPerRepo : latestPerRepo.filter((r) => r.repoName === filterRepo);
 
   if (!list.length) {
     container.innerHTML = `
