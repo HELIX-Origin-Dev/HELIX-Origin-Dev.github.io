@@ -1,31 +1,102 @@
 {
-  "syncedAt": "2026-12-01T07:55:31.711Z",
+  "syncedAt": "2026-12-02T23:55:39.945Z",
   "org": {
     "login": "HELIX-Origin-Dev",
     "avatar_url": "https://avatars.githubusercontent.com/u/361389533?v=4",
     "html_url": "https://github.com/HELIX-Origin-Dev",
     "location": "United States of America",
     "created_at": "2026-11-26T03:39:24Z",
-    "public_repos": 5,
+    "public_repos": 9,
     "followers": 0
   },
   "repos": [
     {
-      "id": 1478958088,
-      "name": "portable-python-manager",
-      "full_name": "HELIX-Origin-Dev/portable-python-manager",
-      "description": "Self-contained PowerShell 7.x Portable Python Manager for Windows (no Admin required).",
-      "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager",
-      "homepage": "",
+      "id": 1481433570,
+      "name": "portable-toolchain-manager",
+      "full_name": "HELIX-Origin-Dev/portable-toolchain-manager",
+      "description": "Unified zero-Admin PowerShell 7.x TUI & headless CLI for 38+ pure-ZIP Windows developer toolchains, IDEs, SDKs & modular per-tool INI configs",
+      "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager",
+      "homepage": "https://portable-toolchain-manager.helix-origin.club/",
+      "pagesUrl": "https://portable-toolchain-manager.helix-origin.club/",
       "fork": false,
       "archived": false,
-      "has_pages": false,
+      "has_pages": true,
       "has_issues": true,
       "has_discussions": false,
       "language": "PowerShell",
       "languages": {
-        "PowerShell": 196026,
-        "Batchfile": 3578
+        "PowerShell": 232843,
+        "Batchfile": 1771
+      },
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "open_issues_count": 0,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "spdx_id": "MIT",
+        "name": "MIT License"
+      },
+      "topics": [
+        "cli",
+        "portable",
+        "powershell",
+        "toolchain",
+        "tui",
+        "windows",
+        "zip"
+      ],
+      "created_at": "2026-12-02T23:54:03Z",
+      "updated_at": "2026-12-02T23:54:18Z",
+      "pushed_at": "2026-12-02T23:54:14Z",
+      "ciRuns": [
+        {
+          "id": 46998762792,
+          "name": "Deploy mdBook site to Pages",
+          "status": "completed",
+          "conclusion": "failure",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-02T23:54:29Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/actions/runs/46998762792"
+        },
+        {
+          "id": 46998762737,
+          "name": "CI Validation & Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-02T23:54:43Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/actions/runs/46998762737"
+        }
+      ],
+      "releases": [],
+      "docsHealth": {
+        "url": "https://portable-toolchain-manager.helix-origin.club/",
+        "ok": false,
+        "status": 404,
+        "latencyMs": 519,
+        "checkedAt": "2026-12-02T23:55:39.347Z"
+      }
+    },
+    {
+      "id": 1481176686,
+      "name": "windows-utilities-menu",
+      "full_name": "HELIX-Origin-Dev/windows-utilities-menu",
+      "description": "Modular PowerShell 7.x and Batch system utilities suite for Windows 11 with headless CLI flags and optional Desktop context menu integration",
+      "html_url": "https://github.com/HELIX-Origin-Dev/windows-utilities-menu",
+      "homepage": "http://windows-utilities-menu.helix-origin.club/",
+      "pagesUrl": "http://windows-utilities-menu.helix-origin.club/",
+      "fork": false,
+      "archived": false,
+      "has_pages": true,
+      "has_issues": true,
+      "has_discussions": false,
+      "language": "PowerShell",
+      "languages": {
+        "PowerShell": 123644,
+        "Batchfile": 27527
       },
       "stargazers_count": 0,
       "forks_count": 0,
@@ -37,87 +108,103 @@
         "name": "MIT License"
       },
       "topics": [],
-      "created_at": "2026-12-01T07:24:31Z",
-      "updated_at": "2026-12-01T07:24:45Z",
-      "pushed_at": "2026-12-01T07:35:05Z",
+      "created_at": "2026-12-02T19:03:52Z",
+      "updated_at": "2026-12-02T20:57:57Z",
+      "pushed_at": "2026-12-02T20:59:36Z",
       "ciRuns": [
         {
-          "id": 46599554569,
+          "id": 46979431277,
+          "name": "Clean up failed workflow runs",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "workflow_dispatch",
+          "head_branch": "main",
+          "updated_at": "2026-12-02T21:54:59Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/windows-utilities-menu/actions/runs/46979431277"
+        },
+        {
+          "id": 46969441283,
+          "name": "CI Validation & Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-02T21:00:29Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/windows-utilities-menu/actions/runs/46969441283"
+        },
+        {
+          "id": 46969440553,
           "name": "Release Packaging",
           "status": "completed",
           "conclusion": "success",
           "event": "push",
           "head_branch": "v0.1.0",
-          "updated_at": "2026-12-01T07:35:37Z",
-          "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/actions/runs/46599554569"
+          "updated_at": "2026-12-02T21:00:15Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/windows-utilities-menu/actions/runs/46969440553"
         },
         {
-          "id": 46599396230,
+          "id": 46968248368,
           "name": "CI Validation & Tests",
           "status": "completed",
           "conclusion": "success",
           "event": "push",
           "head_branch": "main",
-          "updated_at": "2026-12-01T07:34:15Z",
-          "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/actions/runs/46599396230"
+          "updated_at": "2026-12-02T20:54:12Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/windows-utilities-menu/actions/runs/46968248368"
         },
         {
-          "id": 46598135986,
-          "name": "github_actions in /. - Update #1743066364",
-          "status": "completed",
-          "conclusion": "success",
-          "event": "dynamic",
-          "head_branch": "main",
-          "updated_at": "2026-12-01T07:25:25Z",
-          "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/actions/runs/46598135986"
-        },
-        {
-          "id": 46598130311,
-          "name": "CI Validation & Tests",
-          "status": "completed",
-          "conclusion": "success",
-          "event": "push",
-          "head_branch": "main",
-          "updated_at": "2026-12-01T07:25:07Z",
-          "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/actions/runs/46598130311"
-        },
-        {
-          "id": 46598130303,
+          "id": 46968248359,
           "name": "Deploy mdBook site to Pages",
           "status": "completed",
-          "conclusion": "failure",
+          "conclusion": "success",
           "event": "push",
           "head_branch": "main",
-          "updated_at": "2026-12-01T07:24:56Z",
-          "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/actions/runs/46598130303"
+          "updated_at": "2026-12-02T20:55:43Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/windows-utilities-menu/actions/runs/46968248359"
+        },
+        {
+          "id": 46965070620,
+          "name": "CI Validation & Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-02T20:36:55Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/windows-utilities-menu/actions/runs/46965070620"
         }
       ],
       "releases": [
         {
-          "id": 464420894,
+          "id": 466885665,
           "tag_name": "v0.1.0",
-          "name": "Portable Python Manager v0.1.0",
-          "published_at": "2026-12-01T07:35:33Z",
-          "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/releases/tag/v0.1.0",
+          "name": "Windows Utilities Menu v0.1.0",
+          "published_at": "2026-12-02T21:00:08Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/windows-utilities-menu/releases/tag/v0.1.0",
           "prerelease": false,
-          "body": "# 🎉 Portable Python Manager v0.1.0\n\n> Standalone Windows PowerShell 7.x portable release package for downloading, verifying, installing, configuring, updating, and switching portable Python installations.\n\n## 📊 Release at a glance\n\n| Field | Value |\n|---|---|\n| Version | `v0.1.0` |\n| Released | `2026-12-01` |\n| Previous version | Initial release |\n| Release type | `initial` |\n| Package archive | `portable-python-manager-v0.1.0.zip` (25 runtime files; includes `README.txt`, excludes repo Markdown/docs) |\n| SHA-256 | `ea8902ae96293b9bdd145963c1956830ec405e7e8c40c5d336b58ac7421636ec` |\n| Comparison | https://github.com/HELIX-Origin-Dev/portable-python-manager/commits/v0.1.0 |\n\n## ✨ Highlights\n\n- **4-Layer PowerShell 7.x Architecture:** Zero external module dependencies across `src\\event\\`, `src\\utility\\`, `src\\core\\`, and `src\\*.ps1`, launched via `main.bat` or direct CLI flags.\n- **Interactive Version Picker:** Live release selector querying official PSF `https://www.python.org/ftp/python/index-windows.json` (`PythonCore` standalone ZIPs with automatic pagination via `next`), Latest Stable default on Enter, minor-line patch browsing (`b <minor>`), exact version resolution, free-threaded (`3.XXt`) builds, and `x64` / `arm64` / `x86` support.\n- **Zero-Leak Portable Layout:** Self-contained `<InstallDir>\\data\\` (`pip.ini`, `pip-cache\\`, `user-site\\`, `venvs\\`, `python_history`) paired with an auto-managed `Lib\\site-packages\\sitecustomize.py` fallback so pip configs, caches, user installs, venvs, and REPL history never pollute `%APPDATA%` or `%LOCALAPPDATA%`.\n\n## 🔎 What changed\n\n### 🆕 Added\n- **4-Layer PowerShell 7.x Architecture:** Zero external module dependencies across `src\\event\\`, `src\\utility\\`, `src\\core\\`, and `src\\*.ps1`, launched via `main.bat` or direct CLI flags.\r\n- **Interactive Version Picker:** Live release selector querying official PSF `https://www.python.org/ftp/python/index-windows.json` (`PythonCore` standalone ZIPs with automatic pagination via `next`), Latest Stable default on Enter, minor-line patch browsing (`b <minor>`), exact version resolution, free-threaded (`3.XXt`) builds, and `x64` / `arm64` / `x86` support.\r\n- **Zero-Leak Portable Layout:** Self-contained `<InstallDir>\\data\\` (`pip.ini`, `pip-cache\\`, `user-site\\`, `venvs\\`, `python_history`) paired with an auto-managed `Lib\\site-packages\\sitecustomize.py` fallback so pip configs, caches, user installs, venvs, and REPL history never pollute `%APPDATA%` or `%LOCALAPPDATA%`.\r\n- **Non-Admin PEP 514 `HKCU` Integration:** Direct `.NET` `[Microsoft.Win32.Registry]` registration for PEP 514 `HKCU\\Software\\Python\\PythonCore\\<Tag>`, `App Paths` (`python.exe`, `pythonw.exe`, `pip.exe`), User `PATH` (`<InstallDir>` & `<InstallDir>\\Scripts`), portable User environment variables, and optional `\"Open Python Prompt Here\"` Explorer context menus.\r\n- **In-Place Updates & Multi-Version Switching:** `src\\update.ps1` preserves `data\\` across upgrades (with minor-version ABI warnings); `src\\configure.ps1 -Mode SwitchActive` switches active User `PATH`, portable env vars, and PEP 514 `HKCU` registry pointers across side-by-side Python versions.\r\n- **Opt-In INI Profiles & Personal `python.ini`:** Dynamic discovery of `profiles\\*.ini` (`portable-essentials`, `privacy`, `strict-security`, `fast-dev`, `pkg-core`, `pkg-web`, `pkg-data`) plus personal `python.ini` supporting `[PipConfig]`, `[Packages]`, `[Venvs]`, and `[Env]`.\r\n- **Configurator, Venv Manager, Backup & Uninstaller:** Offline `ensurepip` bootstrap, interactive `pip.ini` wizard, portable `data\\venvs\\` manager, pip cache cleaner, JSON profile export/import, and exact directory-boundary cleanup (`-RegistryOnly` or full uninstall).\r\n- **Verbose Daily Logging:** Timestamped logs under `logs\\<prefix>-YYYY-MM-DD.log` with automatic 30-day pruning.\r\n- **Automation & Documentation:** GitHub Actions CI validation, release packaging (`portable-python-manager-v0.1.0.zip` + `.sha256`), weekly upstream endpoint checks, and mdBook documentation site at https://portable-python-manager.helix-origin.club/.\r\n\r\n### 🔐 Security\n- Official SHA-256 verification against `hash.sha256` from `index-windows.json` before extracting downloaded Python archives.\r\n- Strict directory-boundary guards for Zip Slip extraction, User `PATH` removal, PEP 514 registry cleanup, and process termination.\n\n## 🧭 Upgrade and action required\n\n| Audience | Action | Why |\n|---|---|---|\n| New users | Extract `portable-python-manager-v0.1.0.zip`, review `config.ini` / `python.ini`, and run `main.bat` with PowerShell 7.x | Standalone package requires no Administrator privileges |\n| Existing users | Extract over your manager folder while preserving your customized `config.ini` / `python.ini` | Keeps your local paths, profiles, and daily logs intact |\n\nVerify archive integrity in PowerShell 7:\n\n```powershell\n(Get-FileHash \".\\portable-python-manager-v0.1.0.zip\" -Algorithm SHA256).Hash -ieq \"ea8902ae96293b9bdd145963c1956830ec405e7e8c40c5d336b58ac7421636ec\"\n```\n\n## ✅ Verification\n\n| Check | Result | Evidence |\n|---|---|---|\n| PowerShell 7 AST syntax | passed | Validated 14 scripts under `src\\` |\n| Runtime package allowlist audit | passed | Staged 25 files; verified 0 `.md`, `docs\\`, `.github\\`, `logs\\`, or `plan.txt` leaks |\n| Archive & SHA-256 generation | passed | Generated `portable-python-manager-v0.1.0.zip` and `portable-python-manager-v0.1.0.zip.sha256` |\n\n## 🔗 Links\n\n- Comparison: https://github.com/HELIX-Origin-Dev/portable-python-manager/commits/v0.1.0\n- Changelog: https://github.com/HELIX-Origin-Dev/portable-python-manager/blob/v0.1.0/CHANGELOG.md\n- Documentation: https://github.com/HELIX-Origin-Dev/portable-python-manager/blob/v0.1.0/docs/user/getting-started.md\n- Support: https://github.com/HELIX-Origin-Dev/portable-python-manager/blob/v0.1.0/SUPPORT.md\n\n## 🙏 Thanks\n\nThank you to everyone who contributed feedback, testing, or fixes for this release.\r\n",
+          "body": "# 🎉 Windows Utilities Menu v0.1.0\n\n> Extensive Windows 11 PowerShell 7.x & Batch system management CLI and interactive TUI featuring 67 native utilities across 9 categories, live search, safe `--dry-run` testing, WinGet maintenance, and pluggable module support.\n\n## 📊 Release at a glance\n\n| Field | Value |\n|---|---|\n| Version | `v0.1.0` |\n| Released | `2026-12-02` |\n| Previous version | Initial release |\n| Release type | `initial` |\n| Package archive | `windows-utilities-menu-v0.1.0.zip` (39 runtime files; includes `README.txt`, excludes repo Markdown/docs) |\n| SHA-256 | `49fe973a98f8b4350de0d139a09ad34b7c5632ca74b6800f0fda9adb788b3098` |\n| Comparison | https://github.com/HELIX-Origin-Dev/windows-utilities-menu/commits/v0.1.0 |\n\n## ✨ Highlights\n\n- **Sleek, Compact PowerShell 7.x TUI & Headless CLI Architecture:** Single-source-of-truth modular catalog (`scripts\\catalog.ps1`) powering a flicker-free keyboard-driven TUI (`↑/↓` navigation, `1`–`9` hotkeys, `/` live search across all tools, live `D` Dry-Run and `L` Log toggles, aligned `ADMIN` & CLI-ID columns) and headless CLI flags (`--run`, `--search`, `--list`, `--dry-run`, `--no-pause`, `--log`, `--help`).\n- **Extensive Native Windows 11 System Management Suite (9 Categories · 67 Native Tools):**\n- **Safe `--dry-run` Mode & Optional Diagnostic Logging:** Full `--dry-run` (`WUM_DRY_RUN=1`) coverage across all 67 catalog actions, plus `--log [path]` daily rotating logs (`scripts\\logger.ps1`) with 30-day pruning.\n\n## 🔎 What changed\n\n### 🆕 Added\n- **Sleek, Compact PowerShell 7.x TUI & Headless CLI Architecture:** Single-source-of-truth modular catalog (`scripts\\catalog.ps1`) powering a flicker-free keyboard-driven TUI (`↑/↓` navigation, `1`–`9` hotkeys, `/` live search across all tools, live `D` Dry-Run and `L` Log toggles, aligned `ADMIN` & CLI-ID columns) and headless CLI flags (`--run`, `--search`, `--list`, `--dry-run`, `--no-pause`, `--log`, `--help`).\n- **Extensive Native Windows 11 System Management Suite (9 Categories · 67 Native Tools):**\n  - *System Repair (7)*: DISM RestoreHealth, SFC `/scannow`, combined DISM + SFC full repair, DISM WinSxS cleanup, Windows Update & Pending Reboot status (`wu-status`), confirmed Windows Update component reset (`wu-reset`), and online NTFS disk scan (`chkdsk-scan`).\n  - *Shell, UI & Audio (7)*: Restart File Explorer, Restart Start Menu & Search, Restart All Shell, Icon & Thumbnail Cache rebuild, Kill Not Responding Tasks, Restart Windows Audio services (`restart-audio`), and Restart Windows Search Indexer (`restart-search`).\n  - *Network & NetOps (8)*: Flush DNS (Admin), Network Adapters/IP/DNS summary (`net-info`), Active Listening Ports & PIDs (`net-ports`), Connectivity & Latency check (`net-ping-test`), DHCP lease renew (`net-renew-ip`), confirmed Winsock & TCP/IP stack reset (`net-reset-stack`), Wi-Fi signal & saved profiles (`wifi-profiles`), and elevated Hosts file editor (`hosts-open`).\n  - *Storage & Cleanup (8)*: Disk Space, Volumes & SMART Health (`disk-health`), Clear Temp, Clear Clipboard, confirmed Empty Recycle Bin (`empty-recycle-bin`), Disk Cleanup (`cleanmgr`), Windows 11 Storage Settings (`storage-sense`), Optimize/TRIM Fixed Drives (`trim-drives`), and Print Spooler reset.\n  - *System Diagnostics (8)*: Hardware, OS & Uptime Dashboard (`sys-overview`), Top Processes by CPU & Memory (`top-processes`), Recent Critical & Error Event Logs (`event-errors`), Startup Programs Audit (`startup-apps`), Problem Devices & Driver Audit (`driver-audit`), Reliability Monitor, DirectX Diagnostic (`dxdiag`), and System Information (`msinfo32`).\n  - *Security & Defender (7)*: Microsoft Defender Status (`defender-status`), Update Defender Signatures (`defender-update`), Defender Quick Scan (`defender-quick-scan`), Firewall Profiles & Rules (`firewall-status`), TPM / Secure Boot / BitLocker Status (`tpm-bitlocker`), Local Users & Administrators Audit (`local-accounts`), and Windows Security Center launcher (`security-center`).\n  - *Quick Admin Tools (9)*: Elevated Windows Terminal (preferring `pwsh.exe`), Task Manager, Resource Monitor, Services, Event Viewer, Device Manager, Disk Management, Task Scheduler, and Registry Editor.\n  - *Power & Boot (8)*: GPU Driver Reset (`Win+Ctrl+Shift+B`), Power Plans Viewer & Switcher (`power-plans`), Battery Health Report (`battery-report`), Modern Standby Sleep Study (`sleep-study`), 60s Energy Diagnostics (`energy-report`), Hibernation Inspector & Toggle (`hibernation-toggle`), BCD Safe Mode Toggle, and confirmed UEFI/BIOS Reboot.\n  - *WinGet Maintenance (5, Pluggable `scripts\\modules\\09_winget.ps1`)*: Check upgrades, confirmed Upgrade All, Refresh Sources, Export package list to Desktop, and WinGet environment info (`winget-info`).\n- **Safe `--dry-run` Mode & Optional Diagnostic Logging:** Full `--dry-run` (`WUM_DRY_RUN=1`) coverage across all 67 catalog actions, plus `--log [path]` daily rotating logs (`scripts\\logger.ps1`) with 30-day pruning.\n- **Release Packaging, Pester 5 CI & Documentation:** Plain-text `README.txt` for lean runtime ZIP releases, Pester 5 test suite (`tests\\WindowsUtilitiesMenu.Tests.ps1`), GitHub Actions CI/release/Pages workflows, governance files, and mdBook documentation site under `docs\\`.\n\n### 🔐 Security\n- Least-privilege execution by default; UAC elevation is requested only for actions that require Administrator privileges.\n- Explicit interactive confirmations protect disruptive actions (`reboot-uefi`, `toggle-safe-mode`, `wu-reset`, `net-reset-stack`, `empty-recycle-bin`, `winget-upgrade-all`).\n\n## 🧭 Upgrade and action required\n\n| Audience | Action | Why |\n|---|---|---|\n| New users | Extract `windows-utilities-menu-v0.1.0.zip` and run `WindowsUtilitiesMenu.bat` (or `--list` / `--run <id>`) | Standalone portable package powered by native Windows 11 tools and PowerShell 7 |\n| Existing users | Extract `windows-utilities-menu-v0.1.0.zip` over your folder while keeping your custom `scripts\\modules\\*.ps1` packs | Updates built-in scripts without touching your custom drop-in modules or logs |\n\nVerify archive integrity in PowerShell 7:\n\n```powershell\n(Get-FileHash \".\\windows-utilities-menu-v0.1.0.zip\" -Algorithm SHA256).Hash -ieq \"49fe973a98f8b4350de0d139a09ad34b7c5632ca74b6800f0fda9adb788b3098\"\n```\n\n## ✅ Verification\n\n| Check | Result | Evidence |\n|---|---|---|\n| PowerShell 7 AST syntax | passed | Validated 15 scripts under `scripts\\` |\n| Runtime package allowlist audit | passed | Staged 39 files; verified 0 `.md`, `docs\\`, `.github\\`, `book\\`, or `tests\\` leaks |\n| Archive & SHA-256 generation | passed | Generated `windows-utilities-menu-v0.1.0.zip` and `windows-utilities-menu-v0.1.0.zip.sha256` |\n\n## 🔗 Links\n\n- Comparison: https://github.com/HELIX-Origin-Dev/windows-utilities-menu/commits/v0.1.0\n- Changelog: https://github.com/HELIX-Origin-Dev/windows-utilities-menu/blob/v0.1.0/CHANGELOG.md\n- Documentation: https://github.com/HELIX-Origin-Dev/windows-utilities-menu/blob/v0.1.0/docs/user/getting-started.md\n- Support: https://github.com/HELIX-Origin-Dev/windows-utilities-menu/blob/v0.1.0/SUPPORT.md\n\n## 🙏 Thanks\n\nThank you to everyone who contributed feedback, testing, or fixes for this release.\r\n",
           "assets": [
             {
-              "name": "portable-python-manager-v0.1.0.zip",
-              "size": 59080,
+              "name": "windows-utilities-menu-v0.1.0.zip",
+              "size": 49769,
               "download_count": 1,
-              "browser_download_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/releases/download/v0.1.0/portable-python-manager-v0.1.0.zip"
+              "browser_download_url": "https://github.com/HELIX-Origin-Dev/windows-utilities-menu/releases/download/v0.1.0/windows-utilities-menu-v0.1.0.zip"
             },
             {
-              "name": "portable-python-manager-v0.1.0.zip.sha256",
-              "size": 102,
+              "name": "windows-utilities-menu-v0.1.0.zip.sha256",
+              "size": 101,
               "download_count": 1,
-              "browser_download_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/releases/download/v0.1.0/portable-python-manager-v0.1.0.zip.sha256"
+              "browser_download_url": "https://github.com/HELIX-Origin-Dev/windows-utilities-menu/releases/download/v0.1.0/windows-utilities-menu-v0.1.0.zip.sha256"
             }
           ]
         }
       ],
-      "docsHealth": null
+      "docsHealth": {
+        "url": "https://windows-utilities-menu.helix-origin.club/",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 531,
+        "checkedAt": "2026-12-02T23:55:39.366Z"
+      }
     },
     {
       "id": 1478683227,
@@ -125,7 +212,8 @@
       "full_name": "HELIX-Origin-Dev/portable-vscode-manager",
       "description": "Portable VS Code & VSCodium Manager for Windows (PowerShell 7.x) — self-contained installs, HKCU context menus, INI profiles & portable toolchains",
       "html_url": "https://github.com/HELIX-Origin-Dev/portable-vscode-manager",
-      "homepage": "https://vscode-portable-manager.helix-origin.club/",
+      "homepage": "https://portable-vscode-manager.helix-origin.club/",
+      "pagesUrl": "https://portable-vscode-manager.helix-origin.club/",
       "fork": false,
       "archived": false,
       "has_pages": true,
@@ -147,9 +235,19 @@
       },
       "topics": [],
       "created_at": "2026-12-01T02:05:27Z",
-      "updated_at": "2026-12-01T04:40:36Z",
-      "pushed_at": "2026-12-01T06:34:50Z",
+      "updated_at": "2026-12-01T10:14:40Z",
+      "pushed_at": "2026-12-01T11:18:54Z",
       "ciRuns": [
+        {
+          "id": 46635229475,
+          "name": "CI Validation & Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-01T11:19:23Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-vscode-manager/actions/runs/46635229475"
+        },
         {
           "id": 46591550845,
           "name": "CI Validation & Tests",
@@ -199,16 +297,6 @@
           "head_branch": "main",
           "updated_at": "2026-12-01T04:41:06Z",
           "html_url": "https://github.com/HELIX-Origin-Dev/portable-vscode-manager/actions/runs/46577458111"
-        },
-        {
-          "id": 46564787792,
-          "name": "CI Validation & Tests",
-          "status": "completed",
-          "conclusion": "success",
-          "event": "push",
-          "head_branch": "main",
-          "updated_at": "2026-12-01T02:56:29Z",
-          "html_url": "https://github.com/HELIX-Origin-Dev/portable-vscode-manager/actions/runs/46564787792"
         }
       ],
       "releases": [
@@ -224,7 +312,7 @@
             {
               "name": "portable-vscode-manager-v0.1.1.zip",
               "size": 67441,
-              "download_count": 1,
+              "download_count": 2,
               "browser_download_url": "https://github.com/HELIX-Origin-Dev/portable-vscode-manager/releases/download/v0.1.1/portable-vscode-manager-v0.1.1.zip"
             },
             {
@@ -260,11 +348,127 @@
         }
       ],
       "docsHealth": {
-        "url": "https://vscode-portable-manager.helix-origin.club/",
-        "ok": false,
-        "status": 404,
-        "latencyMs": 431,
-        "checkedAt": "2026-12-01T07:55:31.675Z"
+        "url": "https://portable-vscode-manager.helix-origin.club/",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 562,
+        "checkedAt": "2026-12-02T23:55:39.402Z"
+      }
+    },
+    {
+      "id": 1479088138,
+      "name": "portable-dotnet-manager",
+      "full_name": "HELIX-Origin-Dev/portable-dotnet-manager",
+      "description": "Self-contained PowerShell 7.x manager for Portable Mode .NET installations on Windows",
+      "html_url": "https://github.com/HELIX-Origin-Dev/portable-dotnet-manager",
+      "homepage": "https://portable-dotnet-manager.helix-origin.club/",
+      "pagesUrl": "https://portable-dotnet-manager.helix-origin.club/",
+      "fork": false,
+      "archived": false,
+      "has_pages": true,
+      "has_issues": true,
+      "has_discussions": false,
+      "language": "PowerShell",
+      "languages": {
+        "PowerShell": 208694,
+        "Batchfile": 3564
+      },
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "open_issues_count": 0,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "spdx_id": "MIT",
+        "name": "MIT License"
+      },
+      "topics": [],
+      "created_at": "2026-12-01T09:29:48Z",
+      "updated_at": "2026-12-01T10:14:42Z",
+      "pushed_at": "2026-12-01T11:18:47Z",
+      "ciRuns": [
+        {
+          "id": 46635209819,
+          "name": "CI Validation & Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-01T11:19:08Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-dotnet-manager/actions/runs/46635209819"
+        },
+        {
+          "id": 46619087370,
+          "name": "Deploy mdBook site to Pages",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "workflow_dispatch",
+          "head_branch": "main",
+          "updated_at": "2026-12-01T09:44:40Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-dotnet-manager/actions/runs/46619087370"
+        },
+        {
+          "id": 46617964606,
+          "name": "Release Packaging",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "v0.1.0",
+          "updated_at": "2026-12-01T09:35:46Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-dotnet-manager/actions/runs/46617964606"
+        },
+        {
+          "id": 46617066679,
+          "name": "github_actions in /. - Update #1743474322",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "dynamic",
+          "head_branch": "main",
+          "updated_at": "2026-12-01T09:30:36Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-dotnet-manager/actions/runs/46617066679"
+        },
+        {
+          "id": 46617054465,
+          "name": "CI Validation & Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-01T09:30:19Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-dotnet-manager/actions/runs/46617054465"
+        }
+      ],
+      "releases": [
+        {
+          "id": 464542530,
+          "tag_name": "v0.1.0",
+          "name": "Portable .NET Manager v0.1.0",
+          "published_at": "2026-12-01T09:35:40Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-dotnet-manager/releases/tag/v0.1.0",
+          "prerelease": false,
+          "body": "# 🎉 Portable .NET Manager v0.1.0\n\n> Standalone Windows PowerShell 7.x portable release package for downloading, verifying, installing, configuring, updating, and switching portable .NET installations.\n\n## 📊 Release at a glance\n\n| Field | Value |\n|---|---|\n| Version | `v0.1.0` |\n| Released | `2026-12-01` |\n| Previous version | Initial release |\n| Release type | `initial` |\n| Package archive | `portable-dotnet-manager-v0.1.0.zip` (25 runtime files; includes `README.txt`, excludes repo Markdown/docs) |\n| SHA-256 | `f889cb4e6ed4095a7cfe155844ac8611c28246f3891f548bab164216869d1fc4` |\n| Comparison | https://github.com/HELIX-Origin-Dev/portable-dotnet-manager/commits/v0.1.0 |\n\n## ✨ Highlights\n\n- **4-Layer PowerShell 7.x Architecture:** Zero external module dependencies across `src\\event\\`, `src\\utility\\`, `src\\core\\`, and `src\\*.ps1`, launched via `main.bat` or direct CLI flags.\n- **Interactive Channel & Version Picker:** Live release selector querying Microsoft's official `builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json` and channel `releases.json` with Latest LTS SDK as the default choice on Enter, channel patch browsing (`b <channel>`), component switching (`sdk`, `runtime`, `aspnetcore`, `windowsdesktop`), exact version resolution, and `x64` / `arm64` support.\n- **Zero-Leak Portable Layout:** Self-contained `<InstallDir>\\data\\` (`.dotnet\\tools\\`, `nuget\\packages\\`, `nuget\\http-cache\\`, `nuget\\plugins-cache\\`, `nuget\\scratch\\`, and `nuget\\NuGet.Config`) paired with portable User environment variables (`DOTNET_ROOT`, `DOTNET_CLI_HOME`, `DOTNET_MULTILEVEL_LOOKUP=0`, `NUGET_*`) so global tools and NuGet caches never pollute `%USERPROFILE%`, `%APPDATA%`, or `%LOCALAPPDATA%`.\n\n## 🔎 What changed\n\n### 🆕 Added\n- **4-Layer PowerShell 7.x Architecture:** Zero external module dependencies across `src\\event\\`, `src\\utility\\`, `src\\core\\`, and `src\\*.ps1`, launched via `main.bat` or direct CLI flags.\r\n- **Interactive Channel & Version Picker:** Live release selector querying Microsoft's official `builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json` and channel `releases.json` with Latest LTS SDK as the default choice on Enter, channel patch browsing (`b <channel>`), component switching (`sdk`, `runtime`, `aspnetcore`, `windowsdesktop`), exact version resolution, and `x64` / `arm64` support.\r\n- **Zero-Leak Portable Layout:** Self-contained `<InstallDir>\\data\\` (`.dotnet\\tools\\`, `nuget\\packages\\`, `nuget\\http-cache\\`, `nuget\\plugins-cache\\`, `nuget\\scratch\\`, and `nuget\\NuGet.Config`) paired with portable User environment variables (`DOTNET_ROOT`, `DOTNET_CLI_HOME`, `DOTNET_MULTILEVEL_LOOKUP=0`, `NUGET_*`) so global tools and NuGet caches never pollute `%USERPROFILE%`, `%APPDATA%`, or `%LOCALAPPDATA%`.\r\n- **Non-Admin `HKCU` Integration:** Direct `.NET` `[Microsoft.Win32.Registry]` registration for `HKCU\\Software\\PortableDotNet`, `App Paths\\dotnet.exe`, User `PATH`, portable User environment variables, and optional `\"Open .NET Prompt Here\"` Explorer context menus.\r\n- **Clean Replace or Side-by-Side Updates & Multi-Version Switching:** `src\\update.ps1` cleanly replaces `.NET` payload folders while preserving `data\\`, or adds releases alongside existing SDKs via `-SideBySide`; `src\\configure.ps1 -Mode SwitchActive` switches active User `PATH`, portable env vars, and `HKCU` registry pointers across separate portable installations.\r\n- **Opt-In INI Profiles & Personal `dotnet.ini`:** Dynamic discovery of `profiles\\*.ini` (`portable-essentials`, `privacy`, `strict-security`, `fast-dev`, `tools-core`, `tools-web`, `tools-diagnostics`) plus personal `dotnet.ini` supporting `[NuGetConfig]`, `[NuGetSources]`, `[Tools]`, `[Workloads]`, and `[Env]`.\r\n- **Configurator, Backup & Uninstaller:** Interactive `NuGet.Config` XML wizard, environment-scoped global `.NET` tool and SDK workload installers, NuGet cache cleaner, JSON profile export/import, and exact directory-boundary cleanup (`-RegistryOnly` or full uninstall).\r\n- **Verbose Daily Logging:** Timestamped logs under `logs\\session-YYYY-MM-DD.log` with automatic 30-day pruning.\r\n- **Automation & Documentation:** GitHub Actions CI validation, release packaging (`portable-dotnet-manager-v0.1.0.zip` + `.sha256`), weekly upstream endpoint checks, standalone `README.txt`, and mdBook documentation site at https://portable-dotnet-manager.helix-origin.club/.\r\n\r\n### 🔐 Security\n- Official SHA-512 (and SHA-256) checksum verification against Microsoft's `releases.json` metadata before extracting downloaded `.NET` archives.\r\n- Strict directory-boundary guards for Zip Slip extraction, User `PATH` removal, environment variable cleanup, registry cleanup, and process termination.\n\n## 🧭 Upgrade and action required\n\n| Audience | Action | Why |\n|---|---|---|\n| New users | Extract `portable-dotnet-manager-v0.1.0.zip`, review `config.ini` / `dotnet.ini`, and run `main.bat` with PowerShell 7.x | Standalone package requires no Administrator privileges |\n| Existing users | Extract over your manager folder while preserving your customized `config.ini` / `dotnet.ini` | Keeps your local paths, profiles, and daily logs intact |\n\nVerify archive integrity in PowerShell 7:\n\n```powershell\n(Get-FileHash \".\\portable-dotnet-manager-v0.1.0.zip\" -Algorithm SHA256).Hash -ieq \"f889cb4e6ed4095a7cfe155844ac8611c28246f3891f548bab164216869d1fc4\"\n```\n\n## ✅ Verification\n\n| Check | Result | Evidence |\n|---|---|---|\n| PowerShell 7 AST syntax | passed | Validated 14 scripts under `src\\` |\n| Runtime package allowlist audit | passed | Staged 25 files; verified 0 `.md`, `docs\\`, `.github\\`, `logs\\`, or `plan.txt` leaks |\n| Archive & SHA-256 generation | passed | Generated `portable-dotnet-manager-v0.1.0.zip` and `portable-dotnet-manager-v0.1.0.zip.sha256` |\n\n## 🔗 Links\n\n- Comparison: https://github.com/HELIX-Origin-Dev/portable-dotnet-manager/commits/v0.1.0\n- Changelog: https://github.com/HELIX-Origin-Dev/portable-dotnet-manager/blob/v0.1.0/CHANGELOG.md\n- Documentation: https://github.com/HELIX-Origin-Dev/portable-dotnet-manager/blob/v0.1.0/docs/user/getting-started.md\n- Support: https://github.com/HELIX-Origin-Dev/portable-dotnet-manager/blob/v0.1.0/SUPPORT.md\n\n## 🙏 Thanks\n\nThank you to everyone who contributed feedback, testing, or fixes for this release.\r\n",
+          "assets": [
+            {
+              "name": "portable-dotnet-manager-v0.1.0.zip",
+              "size": 60178,
+              "download_count": 1,
+              "browser_download_url": "https://github.com/HELIX-Origin-Dev/portable-dotnet-manager/releases/download/v0.1.0/portable-dotnet-manager-v0.1.0.zip"
+            },
+            {
+              "name": "portable-dotnet-manager-v0.1.0.zip.sha256",
+              "size": 102,
+              "download_count": 1,
+              "browser_download_url": "https://github.com/HELIX-Origin-Dev/portable-dotnet-manager/releases/download/v0.1.0/portable-dotnet-manager-v0.1.0.zip.sha256"
+            }
+          ]
+        }
+      ],
+      "docsHealth": {
+        "url": "https://portable-dotnet-manager.helix-origin.club/",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 781,
+        "checkedAt": "2026-12-02T23:55:39.627Z"
       }
     },
     {
@@ -273,7 +477,8 @@
       "full_name": "HELIX-Origin-Dev/portable-node-manager",
       "description": "Self-contained PowerShell 7.x manager for Portable Mode Node.js installations on Windows",
       "html_url": "https://github.com/HELIX-Origin-Dev/portable-node-manager",
-      "homepage": "http://portable-node-manager.helix-origin.club/",
+      "homepage": "https://portable-node-manager.helix-origin.club/",
+      "pagesUrl": "https://portable-node-manager.helix-origin.club/",
       "fork": false,
       "archived": false,
       "has_pages": true,
@@ -295,9 +500,19 @@
       },
       "topics": [],
       "created_at": "2026-12-01T04:20:56Z",
-      "updated_at": "2026-12-01T04:38:20Z",
-      "pushed_at": "2026-12-01T06:27:25Z",
+      "updated_at": "2026-12-01T10:14:41Z",
+      "pushed_at": "2026-12-01T11:18:18Z",
       "ciRuns": [
+        {
+          "id": 46635135562,
+          "name": "CI Validation & Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-01T11:18:40Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-node-manager/actions/runs/46635135562"
+        },
         {
           "id": 46590574190,
           "name": "CI Validation & Tests",
@@ -347,16 +562,6 @@
           "head_branch": "main",
           "updated_at": "2026-12-01T04:35:24Z",
           "html_url": "https://github.com/HELIX-Origin-Dev/portable-node-manager/actions/runs/46576495385"
-        },
-        {
-          "id": 46576208736,
-          "name": "CI Validation & Tests",
-          "status": "completed",
-          "conclusion": "success",
-          "event": "push",
-          "head_branch": "main",
-          "updated_at": "2026-12-01T04:30:41Z",
-          "html_url": "https://github.com/HELIX-Origin-Dev/portable-node-manager/actions/runs/46576208736"
         }
       ],
       "releases": [
@@ -388,8 +593,134 @@
         "url": "https://portable-node-manager.helix-origin.club/",
         "ok": true,
         "status": 200,
-        "latencyMs": 452,
-        "checkedAt": "2026-12-01T07:55:31.709Z"
+        "latencyMs": 993,
+        "checkedAt": "2026-12-02T23:55:39.844Z"
+      }
+    },
+    {
+      "id": 1478958088,
+      "name": "portable-python-manager",
+      "full_name": "HELIX-Origin-Dev/portable-python-manager",
+      "description": "Self-contained PowerShell 7.x Portable Python Manager for Windows (no Admin required).",
+      "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager",
+      "homepage": "https://portable-python-manager.helix-origin.club/",
+      "pagesUrl": "https://portable-python-manager.helix-origin.club/",
+      "fork": false,
+      "archived": false,
+      "has_pages": true,
+      "has_issues": true,
+      "has_discussions": false,
+      "language": "PowerShell",
+      "languages": {
+        "PowerShell": 196026,
+        "Batchfile": 3578
+      },
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "open_issues_count": 0,
+      "default_branch": "main",
+      "license": {
+        "key": "mit",
+        "spdx_id": "MIT",
+        "name": "MIT License"
+      },
+      "topics": [],
+      "created_at": "2026-12-01T07:24:31Z",
+      "updated_at": "2026-12-01T10:18:56Z",
+      "pushed_at": "2026-12-01T11:18:09Z",
+      "ciRuns": [
+        {
+          "id": 46635110752,
+          "name": "CI Validation & Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-01T11:18:28Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/actions/runs/46635110752"
+        },
+        {
+          "id": 46624703957,
+          "name": "Deploy mdBook site to Pages",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "workflow_dispatch",
+          "head_branch": "main",
+          "updated_at": "2026-12-01T10:17:52Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/actions/runs/46624703957"
+        },
+        {
+          "id": 46599554569,
+          "name": "Release Packaging",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "v0.1.0",
+          "updated_at": "2026-12-01T07:35:37Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/actions/runs/46599554569"
+        },
+        {
+          "id": 46599396230,
+          "name": "CI Validation & Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-01T07:34:15Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/actions/runs/46599396230"
+        },
+        {
+          "id": 46598135986,
+          "name": "github_actions in /. - Update #1743066364",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "dynamic",
+          "head_branch": "main",
+          "updated_at": "2026-12-01T07:25:25Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/actions/runs/46598135986"
+        },
+        {
+          "id": 46598130311,
+          "name": "CI Validation & Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-01T07:25:07Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/actions/runs/46598130311"
+        }
+      ],
+      "releases": [
+        {
+          "id": 464420894,
+          "tag_name": "v0.1.0",
+          "name": "Portable Python Manager v0.1.0",
+          "published_at": "2026-12-01T07:35:33Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/releases/tag/v0.1.0",
+          "prerelease": false,
+          "body": "# 🎉 Portable Python Manager v0.1.0\n\n> Standalone Windows PowerShell 7.x portable release package for downloading, verifying, installing, configuring, updating, and switching portable Python installations.\n\n## 📊 Release at a glance\n\n| Field | Value |\n|---|---|\n| Version | `v0.1.0` |\n| Released | `2026-12-01` |\n| Previous version | Initial release |\n| Release type | `initial` |\n| Package archive | `portable-python-manager-v0.1.0.zip` (25 runtime files; includes `README.txt`, excludes repo Markdown/docs) |\n| SHA-256 | `ea8902ae96293b9bdd145963c1956830ec405e7e8c40c5d336b58ac7421636ec` |\n| Comparison | https://github.com/HELIX-Origin-Dev/portable-python-manager/commits/v0.1.0 |\n\n## ✨ Highlights\n\n- **4-Layer PowerShell 7.x Architecture:** Zero external module dependencies across `src\\event\\`, `src\\utility\\`, `src\\core\\`, and `src\\*.ps1`, launched via `main.bat` or direct CLI flags.\n- **Interactive Version Picker:** Live release selector querying official PSF `https://www.python.org/ftp/python/index-windows.json` (`PythonCore` standalone ZIPs with automatic pagination via `next`), Latest Stable default on Enter, minor-line patch browsing (`b <minor>`), exact version resolution, free-threaded (`3.XXt`) builds, and `x64` / `arm64` / `x86` support.\n- **Zero-Leak Portable Layout:** Self-contained `<InstallDir>\\data\\` (`pip.ini`, `pip-cache\\`, `user-site\\`, `venvs\\`, `python_history`) paired with an auto-managed `Lib\\site-packages\\sitecustomize.py` fallback so pip configs, caches, user installs, venvs, and REPL history never pollute `%APPDATA%` or `%LOCALAPPDATA%`.\n\n## 🔎 What changed\n\n### 🆕 Added\n- **4-Layer PowerShell 7.x Architecture:** Zero external module dependencies across `src\\event\\`, `src\\utility\\`, `src\\core\\`, and `src\\*.ps1`, launched via `main.bat` or direct CLI flags.\r\n- **Interactive Version Picker:** Live release selector querying official PSF `https://www.python.org/ftp/python/index-windows.json` (`PythonCore` standalone ZIPs with automatic pagination via `next`), Latest Stable default on Enter, minor-line patch browsing (`b <minor>`), exact version resolution, free-threaded (`3.XXt`) builds, and `x64` / `arm64` / `x86` support.\r\n- **Zero-Leak Portable Layout:** Self-contained `<InstallDir>\\data\\` (`pip.ini`, `pip-cache\\`, `user-site\\`, `venvs\\`, `python_history`) paired with an auto-managed `Lib\\site-packages\\sitecustomize.py` fallback so pip configs, caches, user installs, venvs, and REPL history never pollute `%APPDATA%` or `%LOCALAPPDATA%`.\r\n- **Non-Admin PEP 514 `HKCU` Integration:** Direct `.NET` `[Microsoft.Win32.Registry]` registration for PEP 514 `HKCU\\Software\\Python\\PythonCore\\<Tag>`, `App Paths` (`python.exe`, `pythonw.exe`, `pip.exe`), User `PATH` (`<InstallDir>` & `<InstallDir>\\Scripts`), portable User environment variables, and optional `\"Open Python Prompt Here\"` Explorer context menus.\r\n- **In-Place Updates & Multi-Version Switching:** `src\\update.ps1` preserves `data\\` across upgrades (with minor-version ABI warnings); `src\\configure.ps1 -Mode SwitchActive` switches active User `PATH`, portable env vars, and PEP 514 `HKCU` registry pointers across side-by-side Python versions.\r\n- **Opt-In INI Profiles & Personal `python.ini`:** Dynamic discovery of `profiles\\*.ini` (`portable-essentials`, `privacy`, `strict-security`, `fast-dev`, `pkg-core`, `pkg-web`, `pkg-data`) plus personal `python.ini` supporting `[PipConfig]`, `[Packages]`, `[Venvs]`, and `[Env]`.\r\n- **Configurator, Venv Manager, Backup & Uninstaller:** Offline `ensurepip` bootstrap, interactive `pip.ini` wizard, portable `data\\venvs\\` manager, pip cache cleaner, JSON profile export/import, and exact directory-boundary cleanup (`-RegistryOnly` or full uninstall).\r\n- **Verbose Daily Logging:** Timestamped logs under `logs\\<prefix>-YYYY-MM-DD.log` with automatic 30-day pruning.\r\n- **Automation & Documentation:** GitHub Actions CI validation, release packaging (`portable-python-manager-v0.1.0.zip` + `.sha256`), weekly upstream endpoint checks, and mdBook documentation site at https://portable-python-manager.helix-origin.club/.\r\n\r\n### 🔐 Security\n- Official SHA-256 verification against `hash.sha256` from `index-windows.json` before extracting downloaded Python archives.\r\n- Strict directory-boundary guards for Zip Slip extraction, User `PATH` removal, PEP 514 registry cleanup, and process termination.\n\n## 🧭 Upgrade and action required\n\n| Audience | Action | Why |\n|---|---|---|\n| New users | Extract `portable-python-manager-v0.1.0.zip`, review `config.ini` / `python.ini`, and run `main.bat` with PowerShell 7.x | Standalone package requires no Administrator privileges |\n| Existing users | Extract over your manager folder while preserving your customized `config.ini` / `python.ini` | Keeps your local paths, profiles, and daily logs intact |\n\nVerify archive integrity in PowerShell 7:\n\n```powershell\n(Get-FileHash \".\\portable-python-manager-v0.1.0.zip\" -Algorithm SHA256).Hash -ieq \"ea8902ae96293b9bdd145963c1956830ec405e7e8c40c5d336b58ac7421636ec\"\n```\n\n## ✅ Verification\n\n| Check | Result | Evidence |\n|---|---|---|\n| PowerShell 7 AST syntax | passed | Validated 14 scripts under `src\\` |\n| Runtime package allowlist audit | passed | Staged 25 files; verified 0 `.md`, `docs\\`, `.github\\`, `logs\\`, or `plan.txt` leaks |\n| Archive & SHA-256 generation | passed | Generated `portable-python-manager-v0.1.0.zip` and `portable-python-manager-v0.1.0.zip.sha256` |\n\n## 🔗 Links\n\n- Comparison: https://github.com/HELIX-Origin-Dev/portable-python-manager/commits/v0.1.0\n- Changelog: https://github.com/HELIX-Origin-Dev/portable-python-manager/blob/v0.1.0/CHANGELOG.md\n- Documentation: https://github.com/HELIX-Origin-Dev/portable-python-manager/blob/v0.1.0/docs/user/getting-started.md\n- Support: https://github.com/HELIX-Origin-Dev/portable-python-manager/blob/v0.1.0/SUPPORT.md\n\n## 🙏 Thanks\n\nThank you to everyone who contributed feedback, testing, or fixes for this release.\r\n",
+          "assets": [
+            {
+              "name": "portable-python-manager-v0.1.0.zip",
+              "size": 59080,
+              "download_count": 1,
+              "browser_download_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/releases/download/v0.1.0/portable-python-manager-v0.1.0.zip"
+            },
+            {
+              "name": "portable-python-manager-v0.1.0.zip.sha256",
+              "size": 102,
+              "download_count": 1,
+              "browser_download_url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/releases/download/v0.1.0/portable-python-manager-v0.1.0.zip.sha256"
+            }
+          ]
+        }
+      ],
+      "docsHealth": {
+        "url": "https://portable-python-manager.helix-origin.club/",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 1089,
+        "checkedAt": "2026-12-02T23:55:39.945Z"
       }
     },
     {
@@ -399,6 +730,7 @@
       "description": "",
       "html_url": "https://github.com/HELIX-Origin-Dev/agents-ecosystem",
       "homepage": "https://agents-ecosystem.helix-origin.club/",
+      "pagesUrl": "https://agents-ecosystem.helix-origin.club/",
       "fork": false,
       "archived": false,
       "has_pages": true,
@@ -422,8 +754,18 @@
       "topics": [],
       "created_at": "2026-11-26T04:21:00Z",
       "updated_at": "2026-11-26T10:01:54Z",
-      "pushed_at": "2026-12-01T06:18:37Z",
+      "pushed_at": "2026-12-01T11:17:57Z",
       "ciRuns": [
+        {
+          "id": 46635076868,
+          "name": "CI Validation & Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-01T11:18:34Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/agents-ecosystem/actions/runs/46635076868"
+        },
         {
           "id": 46589434182,
           "name": "CI Validation & Tests",
@@ -473,16 +815,6 @@
           "head_branch": "main",
           "updated_at": "2026-12-01T05:55:32Z",
           "html_url": "https://github.com/HELIX-Origin-Dev/agents-ecosystem/actions/runs/46586462480"
-        },
-        {
-          "id": 46585424730,
-          "name": "CI Validation & Tests",
-          "status": "completed",
-          "conclusion": "failure",
-          "event": "push",
-          "head_branch": "main",
-          "updated_at": "2026-12-01T05:47:07Z",
-          "html_url": "https://github.com/HELIX-Origin-Dev/agents-ecosystem/actions/runs/46585424730"
         }
       ],
       "releases": [
@@ -518,341 +850,147 @@
           "prerelease": false,
           "body": "# 🎉 Portable Agent Ecosystem 0.2.0\n\n> This release makes canonical-source installation the only supported path and removes the npm packaging flow while preserving all six native agent adapters.\n\n## 📊 Release at a glance\n\n| Field | Value |\n|---|---|\n| Version | `v0.2.0` |\n| Released | `2026-11-26` |\n| Previous version | `v0.1.0` |\n| Bump | `minor` (with breaking changes under `0.y.z`) |\n| Reason | Under Semantic Versioning 0.x, incompatible changes are MINOR; removing the npm install path requires consumer migration and is explicitly marked breaking. |\n| Comparison | https://github.com/HELIX-Origin-Dev/agents-ecosystem/compare/v0.1.0...v0.2.0 |\n\n## ✨ Highlights\n\n| Highlight | User benefit | Category |\n|---|---|---|\n| Direct, canonical-source DCM installation | No package registry dependency; installs work from repository source on every supported platform. | Changed |\n| Polished, stable skill labels | Readable labels in canonical files and correct native manifests across all agents. | Added |\n| One global OpenCode DCM load | Duplicate plugin discovery is removed by installing DCM only in the global OpenCode plugin directory; the adapter no longer emits a project-local copy. | Fixed |\n| Idempotent force installs | Unchanged files are skipped instead of being backed up and rewritten. | Added |\n| npm packaging retired | Removes the npm distribution path in favor of a single canonical-source install flow. | Breaking |\n\n## 🔎 What changed\n\n### 🆕 Added\n\n- **Polished canonical skill labels** — All canonical `SKILL.md` titles use consistent Title Case while directory names, IDs, and references stay stable.\n- **Unchanged-file skipping** — Repeated `--force` installs leave untouched destinations in place instead of creating backup churn.\n\n### 🧭 Changed\n\n- **Direct DCM source installation** — DCM is copied from the canonical tree into native adapter layouts; no package manager is invoked.\n- **OpenCode global-only DCM** — The OpenCode adapter emits DCM only to the global plugin directory.\n- **Structure-only marketplaces** — Marketplace catalogs remain available but declare no active npm source.\n- **Updated plugin guidance** — Documentation describes direct installation and the GitHub Packages research boundary.\n\n### 🛠 Fixed\n\n- **Duplicate DCM discovery** — The project-local OpenCode plugin directory no longer causes a second plugin load.\n- **Backup churn** — Unchanged destinations are reported as unchanged and skipped during force installs.\n\n### 🗑 Removed\n\n- **npm package artifacts** — Package metadata, lockfile, publication workflow, npm Dependabot entry, and `.npmrc.example` are gone.\n- **Declarative npm source catalog** — `manifest/plugin-sources.json` has been removed.\n\n### ⚠️ Breaking changes\n\n- **No npm install path** — Consumers of `@helix-origin-dev/dynamic-context-manager` must switch to the cross-platform installer; the GitHub Packages publication flow is retired.\n- **Automation contract change** — Pipelines that referenced the npm source catalog or the publishable package must be updated to use direct source installation.\n\n## 🧭 Upgrade and action required\n\n| Audience | Action | Why |\n|---|---|---|\n| npm package consumers | Preview with `node scripts/install.mjs --dry-run`, then run the documented install command for your agent and scope. | The package is no longer published from this repository. |\n| OpenCode users | Re-run the installer for the desired scope. | Removes a stale project-local DCM copy if one exists. |\n| CI automation | Remove package publication and npm source catalog steps. | Those files and that workflow no longer exist. |\n\n## ✅ Verification\n\n| Check | Result | Evidence |\n|---|---|---|\n| Test suite | not run | No test suite is defined for this installer-only change. |\n| Compile or lint | passed | `node --check scripts/install.mjs` exited 0. |\n| Configuration validation | passed | Syntax validator reported `js=1 json=42 jsonc=1 yaml=7 failures=0`. |\n| Installer verification | passed | Final OpenCode install planned `244` destinations: `global: 236`, `local: 8`. |\n| Label verification | passed | Source `53/53`; installed OpenCode `53/53`; other adapters `files=0 mismatches=0`. |\n| Hash verification | passed | DCM implementation files and selected config files matched source and installed copies. |\n| Secret and credential scan | passed | Diff scanned for tokens, credentials, cookies, webhook URLs, `.env` values, and host paths; no values found. |\n| Documentation links | passed | Developer research index links canonical research; published documentation URL unchanged. |\n| Local review | completed | Final re-review found no blocking findings; remaining notes are non-blocking follow-ups. |\n\n## 🔗 Links\n\n- Comparison: https://github.com/HELIX-Origin-Dev/agents-ecosystem/compare/v0.1.0...v0.2.0\n- Changelog: https://github.com/HELIX-Origin-Dev/agents-ecosystem/blob/v0.2.0/CHANGELOG.md\n- Issues: https://github.com/HELIX-Origin-Dev/agents-ecosystem/issues\n- Documentation: https://agents-ecosystem.helix-origin.club\n- Support: https://github.com/HELIX-Origin-Dev/agents-ecosystem/blob/v0.2.0/SUPPORT.md\n\n## 🙏 Thanks\n\nThank you to everyone who contributed feedback, testing, or fixes for this release.\n",
           "assets": []
-        },
-        {
-          "id": 459130481,
-          "tag_name": "v0.1.0",
-          "name": "DCM 0.1.0",
-          "published_at": "2026-11-26T08:26:28Z",
-          "html_url": "https://github.com/HELIX-Origin-Dev/agents-ecosystem/releases/tag/v0.1.0",
-          "prerelease": false,
-          "body": "# 🎉 Dynamic Context Manager 0.1.0\n\n> First release of the publishable DCM plugin, with a portable agent ecosystem installer, a GitHub Packages publication workflow, and an advisory-clean dependency set.\n\n## 📊 Release at a glance\n\n| Field | Value |\n|---|---|\n| Version | `v0.1.0` |\n| Released | `2026-11-26` |\n| Previous version | None — first release |\n| Bump | `minor` |\n| Reason | Initial development release under SemVer `0.y.z`; no prior public product version exists. |\n| Comparison | https://github.com/HELIX-Origin-Dev/agents-ecosystem/commits/v0.1.0 |\n\n## ✨ Highlights\n\n| Highlight | User benefit | Category |\n|---|---|---|\n| Portable installer | Restore global, local, or mixed agent layouts across supported agents. | Added |\n| DCM status visibility | Separate current-context estimates from lifetime token and cost accounting. | Changed |\n| mdBook documentation | Browse product guidance with native navigation, search, themes, and rendered diagrams. | Added |\n| GitHub Packages publication workflow | Publish DCM from a release or manual dispatch without public npm publishing. | Added |\n| Advisory-clean lockfile | Avoid the moderate `glob` and `minimatch` advisories. | Security |\n\n## 🔎 What changed\n\n### 🆕 Added\n\n- **Canonical source tree** — Portable config templates, instructions, skills, agents, commands, templates, and the OpenCode V2-only plugin.\n- **Cross-platform installer** — Global, local, mixed, interactive, dry-run, and force modes with backup-and-skip collision handling.\n- **Six native adapters** — Native layout support for OpenCode V2, Claude Code, Codex, Cursor, Google Antigravity, and GitHub Copilot.\n- **Real DCM package** — `@helix-origin-dev/dynamic-context-manager@0.1.0` with OpenCode V2 server and TUI exports.\n- **Documentation site** — mdBook source with a custom domain, built-in themes, search, syntax highlighting, and Mermaid rendering.\n- **Repository automation** — Pages deployment, CodeQL analysis, dependency review, Dependabot updates, CODEOWNERS protection, and GitHub Packages publication.\n\n### 🧭 Changed\n\n- **Context reporting** — DCM reports current context as a labeled last-completed-step estimate and keeps cumulative tokens and cost separate.\n- **Status surfaces** — `dcm.status`, `dcm.usage`, a TUI panel, `/dcm-status`, and a conservative footer label share one status model.\n- **Documentation scope** — Product guides and research are separated from repository-mechanics material.\n- **Publication toolchain** — The release workflow uses Node 26 LTS and verified full-SHA action pins.\n\n### 🛠 Fixed\n\n- **Context accounting** — DCM no longer presents cumulative session tokens or `cache.read` totals as current context occupancy.\n\n### 🔐 Security\n\n- **Credential exclusion** — Credential-bearing paths are excluded before installer reads, copies, logs, or output.\n- **Dependency remediation** — Transitive `glob` and `minimatch` advisories are patched in the DCM lockfile.\n\n## 🧭 Upgrade and action required\n\n| Audience | Action | Why |\n|---|---|---|\n| DCM users | Install or upgrade `@helix-origin-dev/dynamic-context-manager@0.1.0` from GitHub Packages. | This is the first publishable DCM release. |\n\n## ✅ Verification\n\n| Check | Result | Evidence |\n|---|---|---|\n| Test suite | not run | No package test suite is configured. |\n| Compile or syntax check | passed | Node syntax checks passed for the DCM TypeScript entry points. |\n| Package dry run | passed | `npm pack --dry-run --ignore-scripts --json` produced the scoped DCM package with 7 files and wrote no tarball. |\n| Dependency audit | passed | Production lockfile audit reported zero vulnerabilities at moderate level or above. |\n| Secret and credential scan | passed | Text-file scan reported no suspicious matches; credential-bearing paths were excluded. |\n| Documentation links | passed | Markdown link scan reported no issues; rendered site output is validated in CI. |\n| Local review | completed | No blockers were found in the authorized release-preparation diff. |\n\n## 🔗 Links\n\n- Changelog: https://github.com/HELIX-Origin-Dev/agents-ecosystem/blob/v0.1.0/CHANGELOG.md\n- Documentation: https://agents-ecosystem.helix-origin.club\n- Repository: https://github.com/HELIX-Origin-Dev/agents-ecosystem\n- Support: https://github.com/HELIX-Origin-Dev/agents-ecosystem/blob/v0.1.0/SUPPORT.md\n\n## 🙏 Thanks\n\nThank you to everyone who contributed feedback, testing, or fixes for this release.\n",
-          "assets": []
         }
       ],
       "docsHealth": {
         "url": "https://agents-ecosystem.helix-origin.club/",
         "ok": true,
         "status": 200,
-        "latencyMs": 443,
-        "checkedAt": "2026-12-01T07:55:31.708Z"
+        "latencyMs": 1041,
+        "checkedAt": "2026-12-02T23:55:39.903Z"
       }
-    },
-    {
-      "id": 1474959441,
-      "name": "Playnite",
-      "full_name": "HELIX-Origin-Dev/Playnite",
-      "description": "Video game library manager with support for wide range of 3rd party libraries and game emulation support, providing one unified interface for your games.",
-      "html_url": "https://github.com/HELIX-Origin-Dev/Playnite",
-      "homepage": "https://playnite.link",
-      "fork": true,
-      "archived": false,
-      "has_pages": false,
-      "has_issues": false,
-      "has_discussions": false,
-      "language": null,
-      "languages": {
-        "C#": 5014534,
-        "PowerShell": 117143,
-        "HTML": 1142,
-        "Python": 865,
-        "Batchfile": 43
-      },
-      "stargazers_count": 0,
-      "forks_count": 0,
-      "open_issues_count": 0,
-      "default_branch": "master",
-      "license": {
-        "key": "mit",
-        "spdx_id": "MIT",
-        "name": "MIT License"
-      },
-      "topics": [],
-      "created_at": "2026-11-27T22:20:21Z",
-      "updated_at": "2026-11-27T22:20:21Z",
-      "pushed_at": "2026-11-18T20:41:10Z",
-      "ciRuns": [],
-      "releases": [],
-      "docsHealth": null
     }
   ],
   "events": [
     {
-      "id": "21834477889",
+      "id": "22048994424",
       "type": "ReleaseEvent",
+      "repo": "HELIX-Origin-Dev/windows-utilities-menu",
+      "actor": "og-nimbi",
+      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
+      "created_at": "2026-12-02T21:00:08Z",
+      "action": "published release v0.1.0",
+      "summary": "Windows Utilities Menu v0.1.0",
+      "category": "release",
+      "url": "https://github.com/HELIX-Origin-Dev/windows-utilities-menu/releases/tag/v0.1.0"
+    },
+    {
+      "id": "28949798370",
+      "type": "PushEvent",
       "repo": "HELIX-Origin-Dev/portable-python-manager",
       "actor": "og-nimbi",
       "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-12-01T07:35:33Z",
-      "action": "published release v0.1.0",
-      "summary": "Portable Python Manager v0.1.0",
-      "category": "release",
-      "url": "https://github.com/HELIX-Origin-Dev/portable-python-manager/releases/tag/v0.1.0"
+      "created_at": "2026-12-01T07:33:57Z",
+      "action": "pushed 1 commit to main",
+      "summary": "Updated branch main",
+      "category": "push"
     },
     {
-      "id": "28808552647",
-      "type": "CreateEvent",
+      "id": "28940008416",
+      "type": "PushEvent",
+      "repo": "HELIX-Origin-Dev/agents-ecosystem",
+      "actor": "og-nimbi",
+      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
+      "created_at": "2026-12-01T05:54:58Z",
+      "action": "pushed 1 commit to main",
+      "summary": "Updated branch main",
+      "category": "push"
+    },
+    {
+      "id": "28920141874",
+      "type": "PushEvent",
       "repo": "HELIX-Origin-Dev/portable-vscode-manager",
-      "actor": "dependabot[bot]",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/49699333?",
-      "created_at": "2026-12-01T02:21:38Z",
-      "action": "created branch dependabot/github_actions/actions/upload-artifact-7",
-      "summary": "Portable VS Code & VSCodium Manager for Windows (PowerShell 7.x) — self-contained installs, HKCU context menus, INI profiles & portable toolchains",
-      "category": "ref"
+      "actor": "og-nimbi",
+      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
+      "created_at": "2026-12-01T02:21:03Z",
+      "action": "pushed 1 commit to main",
+      "summary": "Updated branch main",
+      "category": "push"
     },
     {
-      "id": "28808549386",
-      "type": "CreateEvent",
-      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
-      "actor": "dependabot[bot]",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/49699333?",
-      "created_at": "2026-12-01T02:21:35Z",
-      "action": "created branch dependabot/github_actions/actions/checkout-7",
-      "summary": "Portable VS Code & VSCodium Manager for Windows (PowerShell 7.x) — self-contained installs, HKCU context menus, INI profiles & portable toolchains",
-      "category": "ref"
-    },
-    {
-      "id": "21827640207",
-      "type": "ReleaseEvent",
+      "id": "28867642239",
+      "type": "PushEvent",
       "repo": "HELIX-Origin-Dev/portable-node-manager",
       "actor": "og-nimbi",
       "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-12-01T06:11:41Z",
-      "action": "published release v0.1.0",
-      "summary": "Portable Node.js Manager v0.1.0",
-      "category": "release",
-      "url": "https://github.com/HELIX-Origin-Dev/portable-node-manager/releases/tag/v0.1.0"
-    },
-    {
-      "id": "28802653707",
-      "type": "PushEvent",
-      "repo": "HELIX-Origin-Dev/agents-ecosystem",
-      "actor": "og-nimbi",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-12-01T06:01:54Z",
+      "created_at": "2026-12-01T06:11:17Z",
       "action": "pushed 1 commit to main",
       "summary": "Updated branch main",
       "category": "push"
     },
     {
-      "id": "21826947256",
-      "type": "ReleaseEvent",
-      "repo": "HELIX-Origin-Dev/agents-ecosystem",
-      "actor": "og-nimbi",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-12-01T06:02:26Z",
-      "action": "published release v0.3.0",
-      "summary": "Portable Agent Ecosystem v0.3.0",
-      "category": "release",
-      "url": "https://github.com/HELIX-Origin-Dev/agents-ecosystem/releases/tag/v0.3.0"
-    },
-    {
-      "id": "21824868126",
-      "type": "IssueCommentEvent",
+      "id": "28864003239",
+      "type": "DeleteEvent",
       "repo": "HELIX-Origin-Dev/agents-ecosystem",
       "actor": "dependabot[bot]",
       "actor_avatar": "https://avatars.githubusercontent.com/u/49699333?",
-      "created_at": "2026-12-01T05:34:02Z",
-      "action": "issuecomment",
+      "created_at": "2026-12-01T05:34:11Z",
+      "action": "deleted branch dependabot/github_actions/actions/checkout-7",
       "summary": "",
-      "category": "other"
+      "category": "ref"
     },
     {
-      "id": "21824866440",
-      "type": "PullRequestEvent",
-      "repo": "HELIX-Origin-Dev/agents-ecosystem",
-      "actor": "dependabot[bot]",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/49699333?",
-      "created_at": "2026-12-01T05:33:33Z",
-      "action": "closed PR #1",
-      "summary": "",
-      "category": "collab"
-    },
-    {
-      "id": "21824864238",
-      "type": "PullRequestEvent",
-      "repo": "HELIX-Origin-Dev/agents-ecosystem",
-      "actor": "dependabot[bot]",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/49699333?",
-      "created_at": "2026-12-01T05:34:00Z",
-      "action": "closed PR #3",
-      "summary": "",
-      "category": "collab"
-    },
-    {
-      "id": "21824858243",
-      "type": "IssueCommentEvent",
-      "repo": "HELIX-Origin-Dev/agents-ecosystem",
-      "actor": "dependabot[bot]",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/49699333?",
-      "created_at": "2026-12-01T05:33:57Z",
-      "action": "issuecomment",
-      "summary": "",
-      "category": "other"
-    },
-    {
-      "id": "28800106802",
+      "id": "28858619478",
       "type": "PushEvent",
       "repo": "HELIX-Origin-Dev/portable-vscode-manager",
       "actor": "og-nimbi",
       "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-12-01T02:55:27Z",
-      "action": "pushed 1 commit to dependabot/github_actions/actions/checkout-7",
-      "summary": "Updated branch dependabot/github_actions/actions/checkout-7",
-      "category": "push"
-    },
-    {
-      "id": "21821422363",
-      "type": "ReleaseEvent",
-      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
-      "actor": "og-nimbi",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-12-01T04:44:33Z",
-      "action": "published release v0.1.1",
-      "summary": "Portable VS Code & VSCodium Manager v0.1.1",
-      "category": "release",
-      "url": "https://github.com/HELIX-Origin-Dev/portable-vscode-manager/releases/tag/v0.1.1"
-    },
-    {
-      "id": "21813832543",
-      "type": "PullRequestEvent",
-      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
-      "actor": "dependabot[bot]",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/49699333?",
-      "created_at": "2026-12-01T02:56:05Z",
-      "action": "merged PR #1",
-      "summary": "",
-      "category": "collab"
-    },
-    {
-      "id": "21813818416",
-      "type": "PullRequestReviewEvent",
-      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
-      "actor": "og-nimbi",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-12-01T02:56:01Z",
-      "action": "pullrequestreview",
-      "summary": "",
-      "category": "other"
-    },
-    {
-      "id": "21813773946",
-      "type": "PullRequestEvent",
-      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
-      "actor": "dependabot[bot]",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/49699333?",
-      "created_at": "2026-12-01T02:55:20Z",
-      "action": "merged PR #2",
-      "summary": "",
-      "category": "collab"
-    },
-    {
-      "id": "21813769286",
-      "type": "PullRequestReviewEvent",
-      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
-      "actor": "og-nimbi",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-12-01T02:55:18Z",
-      "action": "pullrequestreview",
-      "summary": "",
-      "category": "other"
-    },
-    {
-      "id": "21813658889",
-      "type": "PullRequestReviewEvent",
-      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
-      "actor": "og-nimbi",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-12-01T02:53:48Z",
-      "action": "pullrequestreview",
-      "summary": "",
-      "category": "other"
-    },
-    {
-      "id": "21811500542",
-      "type": "ReleaseEvent",
-      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
-      "actor": "og-nimbi",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-12-01T02:23:54Z",
-      "action": "published release v0.1.0",
-      "summary": "Portable VS Code & VSCodium Manager v0.1.0",
-      "category": "release",
-      "url": "https://github.com/HELIX-Origin-Dev/portable-vscode-manager/releases/tag/v0.1.0"
-    },
-    {
-      "id": "21811336365",
-      "type": "IssueCommentEvent",
-      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
-      "actor": "dependabot[bot]",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/49699333?",
-      "created_at": "2026-12-01T02:21:41Z",
-      "action": "issuecomment",
-      "summary": "",
-      "category": "other"
-    },
-    {
-      "id": "21811333140",
-      "type": "IssueCommentEvent",
-      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
-      "actor": "dependabot[bot]",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/49699333?",
-      "created_at": "2026-12-01T02:21:39Z",
-      "action": "issuecomment",
-      "summary": "",
-      "category": "other"
-    },
-    {
-      "id": "21811332345",
-      "type": "PullRequestEvent",
-      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
-      "actor": "dependabot[bot]",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/49699333?",
-      "created_at": "2026-12-01T02:21:38Z",
-      "action": "opened PR #2",
-      "summary": "",
-      "category": "collab"
-    },
-    {
-      "id": "21811329925",
-      "type": "PullRequestEvent",
-      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
-      "actor": "dependabot[bot]",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/49699333?",
-      "created_at": "2026-12-01T02:21:35Z",
-      "action": "opened PR #1",
-      "summary": "",
-      "category": "collab"
-    },
-    {
-      "id": "28528260548",
-      "type": "PushEvent",
-      "repo": "HELIX-Origin-Dev/agents-ecosystem",
-      "actor": "og-nimbi",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-11-26T11:18:48Z",
+      "created_at": "2026-12-01T04:40:44Z",
       "action": "pushed 1 commit to main",
       "summary": "Updated branch main",
       "category": "push"
     },
     {
-      "id": "28495787478",
+      "id": "28848122501",
       "type": "PushEvent",
-      "repo": "HELIX-Origin-Dev/agents-ecosystem",
+      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
       "actor": "og-nimbi",
       "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-11-26T10:52:19Z",
+      "created_at": "2026-12-01T02:56:07Z",
       "action": "pushed 1 commit to main",
       "summary": "Updated branch main",
       "category": "push"
     },
     {
-      "id": "28489807090",
+      "id": "28847930689",
       "type": "PushEvent",
-      "repo": "HELIX-Origin-Dev/agents-ecosystem",
+      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
       "actor": "og-nimbi",
       "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-11-26T05:24:51Z",
+      "created_at": "2026-12-01T02:53:51Z",
+      "action": "pushed 1 commit to dependabot/github_actions/actions/upload-artifact-7",
+      "summary": "Updated branch dependabot/github_actions/actions/upload-artifact-7",
+      "category": "push"
+    },
+    {
+      "id": "28825195896",
+      "type": "CreateEvent",
+      "repo": "HELIX-Origin-Dev/portable-dotnet-manager",
+      "actor": "og-nimbi",
+      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
+      "created_at": "2026-12-01T09:29:56Z",
+      "action": "created branch main",
+      "summary": "Self-contained PowerShell 7.x manager for Portable Mode .NET installations on Windows",
+      "category": "ref"
+    },
+    {
+      "id": "28818886194",
+      "type": "PushEvent",
+      "repo": "HELIX-Origin-Dev/portable-node-manager",
+      "actor": "og-nimbi",
+      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
+      "created_at": "2026-12-01T06:27:26Z",
+      "action": "pushed 1 commit to main",
+      "summary": "Updated branch main",
+      "category": "push"
+    },
+    {
+      "id": "28818834149",
+      "type": "PushEvent",
+      "repo": "HELIX-Origin-Dev/portable-vscode-manager",
+      "actor": "og-nimbi",
+      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
+      "created_at": "2026-12-01T04:44:01Z",
       "action": "pushed 1 commit to main",
       "summary": "Updated branch main",
       "category": "push"
