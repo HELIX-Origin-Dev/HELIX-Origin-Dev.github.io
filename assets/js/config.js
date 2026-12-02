@@ -68,6 +68,15 @@ export const PORTAL_CONFIG = {
       icon: 'assets/img/repos/portable-dotnet-manager.png',
       topics: ['dotnet', 'windows', 'portable', 'powershell', 'sdk'],
     },
+    'windows-utilities-menu': {
+      featured: true,
+      category: 'Windows System Utilities',
+      fallbackDescription:
+        'Extensive PowerShell 7.x & Batch Windows 11 system management CLI and compact TUI featuring 67 native utilities across 9 categories, live search, safe --dry-run testing, and pluggable modules.',
+      docsTitle: 'Windows Utilities Menu',
+      icon: 'assets/img/repos/windows-utilities-menu.png',
+      topics: ['windows-11', 'powershell', 'cli', 'tui', 'system-utilities', 'winget'],
+    },
     'HELIX-Origin-Dev.github.io': {
       featured: false,
       category: 'Organization Portal',
