@@ -35,7 +35,7 @@ export const PORTAL_CONFIG = {
       featured: true,
       category: 'Portable Toolchain',
       fallbackDescription:
-        'Unified zero-Admin PowerShell 7.x TUI & headless CLI for 38+ pure-ZIP Windows developer toolchains, IDEs, SDKs, compilers & CLI tools with modular per-tool INI configs and profiles.',
+        'Unified zero-Admin PowerShell 7.x TUI & headless CLI for 37+ pure-ZIP Windows developer toolchains, IDEs, SDKs, compilers & CLI tools with modular per-tool INI configs and profiles.',
       docsTitle: 'Portable Toolchain Manager',
       icon: 'assets/img/repos/portable-toolchain-manager.png',
       topics: ['windows', 'portable', 'powershell', 'toolchain', 'tui', 'cli', 'zip'],

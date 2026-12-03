@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-03T00:12:47.936Z",
+  "syncedAt": "2026-12-03T00:39:54.490Z",
   "org": {
     "login": "HELIX-Origin-Dev",
     "avatar_url": "https://avatars.githubusercontent.com/u/361389533?v=4",
@@ -14,7 +14,7 @@
       "id": 1481433570,
       "name": "portable-toolchain-manager",
       "full_name": "HELIX-Origin-Dev/portable-toolchain-manager",
-      "description": "Unified zero-Admin PowerShell 7.x TUI & headless CLI for 38+ pure-ZIP Windows developer toolchains, IDEs, SDKs & modular per-tool INI configs",
+      "description": "Unified zero-Admin PowerShell 7.x TUI & headless CLI for 37+ pure-ZIP Windows developer toolchains, IDEs, SDKs & modular per-tool INI configs",
       "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager",
       "homepage": "https://portable-toolchain-manager.helix-origin.club/",
       "pagesUrl": "https://portable-toolchain-manager.helix-origin.club/",
@@ -47,9 +47,59 @@
         "zip"
       ],
       "created_at": "2026-12-02T23:54:03Z",
-      "updated_at": "2026-12-03T00:00:01Z",
-      "pushed_at": "2026-12-02T23:54:14Z",
+      "updated_at": "2026-12-03T00:38:09Z",
+      "pushed_at": "2026-12-03T00:38:08Z",
       "ciRuns": [
+        {
+          "id": 47004892764,
+          "name": "Release Packaging",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "v0.2.0",
+          "updated_at": "2026-12-03T00:38:39Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/actions/runs/47004892764"
+        },
+        {
+          "id": 47004880823,
+          "name": "Deploy mdBook site to Pages",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-03T00:39:54Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/actions/runs/47004880823"
+        },
+        {
+          "id": 47004880764,
+          "name": "CI Validation & Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-03T00:38:31Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/actions/runs/47004880764"
+        },
+        {
+          "id": 47002016845,
+          "name": "Release Packaging",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "v0.1.0",
+          "updated_at": "2026-12-03T00:17:42Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/actions/runs/47002016845"
+        },
+        {
+          "id": 47002000120,
+          "name": "CI Validation & Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "head_branch": "main",
+          "updated_at": "2026-12-03T00:17:37Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/actions/runs/47002000120"
+        },
         {
           "id": 46999610417,
           "name": "Clean up failed workflow runs",
@@ -59,35 +109,62 @@
           "head_branch": "main",
           "updated_at": "2026-12-03T00:00:32Z",
           "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/actions/runs/46999610417"
-        },
-        {
-          "id": 46999160834,
-          "name": "Deploy mdBook site to Pages",
-          "status": "completed",
-          "conclusion": "success",
-          "event": "workflow_dispatch",
-          "head_branch": "main",
-          "updated_at": "2026-12-02T23:59:24Z",
-          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/actions/runs/46999160834"
-        },
-        {
-          "id": 46998762737,
-          "name": "CI Validation & Tests",
-          "status": "completed",
-          "conclusion": "success",
-          "event": "push",
-          "head_branch": "main",
-          "updated_at": "2026-12-02T23:54:43Z",
-          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/actions/runs/46998762737"
         }
       ],
-      "releases": [],
+      "releases": [
+        {
+          "id": 467088630,
+          "tag_name": "v0.2.0",
+          "name": "Portable Toolchain Manager v0.2.0",
+          "published_at": "2026-12-03T00:38:33Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/releases/tag/v0.2.0",
+          "prerelease": false,
+          "body": "# 🎉 Portable Toolchain Manager v0.2.0\n\n## 📊 Release at a glance\n\n| Field | Value |\n|---|---|\n| Version | `v0.2.0` |\n| Release Date | `2026-12-02` |\n| Previous Version | `v0.1.0` |\n| Platform | Windows 10 / 11 (`x64`, `arm64`, `x86`) · PowerShell 7.0+ |\n| Built-in Catalog | 6 categories · 37 pure portable `.zip` toolchains |\n| Archive | `portable-toolchain-manager-v0.2.0.zip` (`92,867` bytes) + `.sha256` |\n| SHA-256 | `75fbf5d69a7cd56597f5a52d0044d3d3c9542a62e249e106e74ef603814898e2` |\n| Comparison | https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/compare/v0.1.0...v0.2.0 |\n\n## ✨ Highlights\n\n- **Cleaner Core Languages Catalog (37 Pure-ZIP Toolchains):** Removed the redundant `pwsh` (PowerShell 7) installer entry since PowerShell 7.0+ is already a hard runtime prerequisite to launch Portable Toolchain Manager.\n- **Improved Portable Install Detection:** `Get-ToolchainInstallDir` now recognizes existing non-system portable installations registered in `HKCU` `App Paths` that contain a portable `data\\` folder, even before a `toolchain-portable.json` marker exists.\n- **Refreshed Documentation & Preview Assets:** Updated the interactive TUI preview screenshot, social preview image, catalog counts, `dev-essentials` bundle, and Pester 5 test assertions to reflect the 37-toolchain catalog.\n\n## 🔎 What changed\n\n### 🧭 Changed\n\n- Improved `Get-ToolchainInstallDir` (`src\\core\\lifecycle.ps1`) to detect existing non-system portable installs registered in `HKCU` `App Paths` when either `toolchain-portable.json` or a portable `data\\` folder is present, while continuing to ignore system directories (`C:\\Windows`, `C:\\Program Files*`).\n- Updated `profiles\\_bundles\\dev-essentials.ini`, documentation, TUI preview (`docs\\assets\\preview.png`), social preview (`.github\\social-preview.png`), and `tests\\PortableToolchainManager.Tests.ps1` to reflect the 37 built-in pure-ZIP toolchains.\n\n### 🗑 Removed\n\n- Removed the redundant `pwsh` (PowerShell 7) catalog entry from `src\\toolchains\\02_languages.ps1`, its personal config (`config\\toolchains\\pwsh.ini`), and its opt-in profiles (`profiles\\pwsh\\`).\n\n### ⚠️ Breaking changes\n\n- **Removed `pwsh` toolchain ID:** Headless CLI invocations targeting `pwsh` (for example `--install pwsh`, `--configure pwsh`, or `--profiles pwsh`) are no longer supported because PowerShell 7.0+ is required to run the manager itself.\n\n## 🧭 Upgrade and action required\n\n| Audience | Action Required |\n|---|---|\n| Existing `v0.1.0` users | Replace runtime files from `portable-toolchain-manager-v0.2.0.zip` (keep your personal overrides in `config\\manager.ini` and `config\\toolchains\\<id>.ini`). |\n| Automation / scripts referencing `pwsh` | Remove `pwsh` from any scripted `--install` / `--update` / `--configure` commands; install or update PowerShell 7 directly via `winget install Microsoft.PowerShell`. |\n\n## ✅ Verification\n\n| Check | Scope | Result |\n|---|---|---|\n| PowerShell 7 AST Syntax & `#Requires -Version 7.0` | All 20 `.ps1` scripts (`src\\` + `tests\\`) | Passed (`CI Validation & Tests` run `47004880764`) |\n| `PSScriptAnalyzer` (Error severity) | All scripts under `src\\` | Passed (`0` errors, run `47004880764`) |\n| `Pester` 5 Unit & Integration Suite | `tests\\PortableToolchainManager.Tests.ps1` | Passed (run `47004880764`) |\n| Release Packaging Allowlist & Archive Audit | `portable-toolchain-manager-v0.2.0.zip` + `.sha256` | Passed (`Release Packaging` run `47004892764`) |\n| Markdown Documentation Links | All 18 Markdown files | Passed (`0` broken links) |\n\n## 🔗 Links\n\n- **Repository:** https://github.com/HELIX-Origin-Dev/portable-toolchain-manager\n- **Documentation:** https://portable-toolchain-manager.helix-origin.club/\n- **Changelog:** https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/blob/main/CHANGELOG.md\n- **Compare `v0.1.0...v0.2.0`:** https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/compare/v0.1.0...v0.2.0\n- **Organization Portal:** https://www.helix-origin.club/\n\n## 🙏 Thanks\n\nThank you to everyone testing and refining **Portable Toolchain Manager** across the **HELIX Origin** community.\n",
+          "assets": [
+            {
+              "name": "portable-toolchain-manager-v0.2.0.zip",
+              "size": 92867,
+              "download_count": 0,
+              "browser_download_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/releases/download/v0.2.0/portable-toolchain-manager-v0.2.0.zip"
+            },
+            {
+              "name": "portable-toolchain-manager-v0.2.0.zip.sha256",
+              "size": 105,
+              "download_count": 0,
+              "browser_download_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/releases/download/v0.2.0/portable-toolchain-manager-v0.2.0.zip.sha256"
+            }
+          ]
+        },
+        {
+          "id": 467073358,
+          "tag_name": "v0.1.0",
+          "name": "Portable Toolchain Manager v0.1.0",
+          "published_at": "2026-12-03T00:17:38Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/releases/tag/v0.1.0",
+          "prerelease": false,
+          "body": "# 🎉 Portable Toolchain Manager v0.1.0\n\n## 📊 Release at a glance\n\n| Field | Value |\n|---|---|\n| Version | `v0.1.0` |\n| Release Date | `2026-12-02` |\n| Previous Version | Initial release |\n| Platform | Windows 10 / 11 (`x64`, `arm64`, `x86`) · PowerShell 7.0+ |\n| Built-in Catalog | 6 categories · 38 pure portable `.zip` toolchains |\n| Archive | `portable-toolchain-manager-v0.1.0.zip` (`93,968` bytes) + `.sha256` |\n| SHA-256 | `1efd547a845dd08086a44be56a203846fd8d72545b74fe5aac0d6191f254ba22` |\n\n## ✨ Highlights\n\n- **One Unified Portable Manager for 38+ Windows Toolchains:** Consolidates portable IDEs, languages, SDKs, runtimes, compilers, build tools, VCS/DevOps CLIs, and developer power-tools into a single zero-Admin PowerShell 7.x tool.\n- **Sleek Keyboard-Driven TUI & Headless CLI:** Compact, flicker-free interactive menu (`↑/↓`, `1`–`6` category hotkeys, `/` live search, `S` status view, live `D` Dry-Run and `L` Log toggles) alongside full headless CLI automation (`--list`, `--search`, `--status`, `--profiles`, `--verify-zip`, `--install`, `--update`, `--configure`, `--uninstall`, `--export`, `--dry-run`).\n- **Strictly Pure Portable `.zip` Only:** Enforces pure `.zip` archives with PKZIP magic-byte inspection (`50 4B 03 04`), Zip Slip directory-boundary checks, and official SHA-256 / SHA-512 checksum verification — blocking `.7z.exe` SFX archives and `.exe`/`.msi` installers.\n- **Modular Per-Toolchain INI Configs & Native Profiles:** Core manager defaults live in `config\\manager.ini`, while each of the 38 toolchains has its own personal override file (`config\\toolchains\\<id>.ini`) and opt-in native profiles (`profiles\\<id>\\*.ini`) that render directly into native `<InstallDir>\\data\\` configs with personal overrides always winning.\n- **Official Registry Keys Only:** Zero Administrator elevation; writes strictly official Windows `App Paths` and documented official vendor HKCU keys (PEP 514 `PythonCore`, `Node.js`, `GitForWindows`) with exact directory-boundary cleanup.\n\n## 🔎 What changed\n\n### 🆕 Added\n\n- **Interactive TUI & Headless CLI (`PortableToolchainManager.bat`, `src\\menu.ps1`):** Flicker-free keyboard navigation, `/` live catalog search, per-toolchain action menus, interactive profile picker, `--profiles [id]`, `--verify-zip <id>`, `--export`, and `--dry-run` simulation mode.\n- **6 Auto-Discovered Pure-ZIP Toolchain Packs (38 Toolchains):**\n  - **Editors & IDEs:** `vscode`, `vscode-insiders`, `vscodium`, `neovim`\n  - **Core Languages & SDKs:** `python`, `nodejs`, `dotnet`, `go`, `java` (Eclipse Temurin), `pwsh`, `php`\n  - **Modern Runtimes & SDKs:** `bun`, `deno`, `zig`, `uv`, `flutter` (& Dart)\n  - **Compilers & Build Tools:** `cmake`, `ninja`, `mingw` (WinLibs GCC), `maven`, `gradle`\n  - **Git, VCS & DevOps:** `git` (MinGit pure `.zip`), `git-busybox`, `gh`, `terraform`, `opentofu`, `helm`, `rclone`\n  - **CLI Power-Tools:** `ripgrep`, `fd`, `bat`, `fzf`, `lazygit`, `starship`, `just`, `zoxide`, `delta`, `ffmpeg`\n- **Drop-In Custom Plugin Support:** Auto-discovers custom pure-ZIP toolchain packs under `src\\toolchains\\custom\\*.ps1`.\n- **Modular INI Configuration Engine (`src\\core\\config.ps1`, `src\\core\\config-apply.ps1`):** `config\\manager.ini`, 38 per-toolchain personal configs (`config\\toolchains\\<id>.ini`), 76 per-toolchain opt-in profiles (`profiles\\<id>\\*.ini`), 4 workstation bundles (`profiles\\_bundles\\*.ini`), and native config rendering for `settings.json`, `pip.ini`, `npmrc`, `NuGet.Config`, `data\\env`, `gitconfig`, `gitignore_global`, `gh\\config.yml`, `php.ini`, `bunfig.toml`, `uv.toml`, `gradle.properties`, `terraform.rc`, `tofurc`, `ripgreprc`, `bat\\config`, `starship.toml`, `lazygit\\config.yml`, and `nvim\\init.lua`.\n- **Lifecycle Engine (`src\\core\\lifecycle.ps1`):** Self-contained `<InstallDir>\\data\\` isolation, in-place updates preserving `data\\`, User `PATH` and User environment variable management with `WM_SETTINGCHANGE`, optional HKCU Explorer context menus, and JSON manifest export.\n- **Documentation, CI & Release Automation:** Published mdBook docs (`https://portable-toolchain-manager.helix-origin.club/`), Pester 5 test suite, PSScriptAnalyzer + AST CI workflow, weekly upstream pure-ZIP endpoint health checks, and strict runtime allowlist release packaging.\n\n### 🔐 Security\n\n- Enforced strict pure-ZIP allowlisting (`Test-PortableZipUrl`, `Assert-PortableZipAsset`, and `Test-FileIsPkZip` magic-byte checks) to prevent self-extracting executables (`.7z.exe`) or native installers (`.exe`, `.msi`) from being downloaded or executed.\n- Verified SHA-256 / SHA-512 checksums against official upstream release metadata and enforced Zip Slip path-traversal guards during extraction.\n- Scoped all registry, `PATH`, and environment operations strictly to `HKCU` and User scope with exact directory-boundary matching on cleanup; zero synthetic registry namespaces.\n\n## 🧭 Upgrade and action required\n\n| Audience | Action Required |\n|---|---|\n| New users | Ensure **PowerShell 7.x (`pwsh.exe`)** is installed (`winget install Microsoft.PowerShell`), extract `portable-toolchain-manager-v0.1.0.zip`, and run `PortableToolchainManager.bat`. |\n| Users of retired single-toolchain managers | Migrate to `portable-toolchain-manager` (`vscode`, `python`, `nodejs`, `dotnet`, `git`, `go`, and 32+ additional toolchains are unified here with per-tool `config\\toolchains\\<id>.ini` and `profiles\\<id>\\*.ini`). |\n\n## ✅ Verification\n\n| Check | Scope | Result |\n|---|---|---|\n| PowerShell 7 AST Syntax & `#Requires -Version 7.0` | All 20 `.ps1` scripts (`src\\` + `tests\\`) | Passed |\n| `PSScriptAnalyzer` (Error severity) | All scripts under `src\\` (GitHub Actions `CI Validation & Tests`) | Passed (`0` errors) |\n| `Pester` 5 Unit & Integration Suite | `tests\\PortableToolchainManager.Tests.ps1` (GitHub Actions CI) | Passed |\n| Live Upstream Pure-ZIP & Checksum Resolution | All 38/38 built-in toolchains | Passed (38/38 pure `.zip` + SHA-256/SHA-512) |\n| Official-Registry-Only Audit | Full repository scan | Passed (`0` synthetic keys) |\n| Release Packaging Allowlist & Archive Audit | `portable-toolchain-manager-v0.1.0.zip` + `.sha256` | Passed (`Release Packaging` run `47002016845`) |\n| Markdown Documentation & mdBook Pages Deploy | All 18 Markdown files + `Deploy mdBook site to Pages` | Passed (`0` broken links; HTTPS enforced) |\n\n## 🔗 Links\n\n- **Repository:** https://github.com/HELIX-Origin-Dev/portable-toolchain-manager\n- **Documentation:** https://portable-toolchain-manager.helix-origin.club/\n- **Changelog:** https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/blob/main/CHANGELOG.md\n- **Organization Portal:** https://www.helix-origin.club/\n- **Discussions Hub:** https://github.com/orgs/HELIX-Origin-Dev/discussions\n\n## 🙏 Thanks\n\nThank you to everyone exploring, testing, and sharing feedback across the **HELIX Origin** community.\n",
+          "assets": [
+            {
+              "name": "portable-toolchain-manager-v0.1.0.zip",
+              "size": 93968,
+              "download_count": 1,
+              "browser_download_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/releases/download/v0.1.0/portable-toolchain-manager-v0.1.0.zip"
+            },
+            {
+              "name": "portable-toolchain-manager-v0.1.0.zip.sha256",
+              "size": 105,
+              "download_count": 1,
+              "browser_download_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/releases/download/v0.1.0/portable-toolchain-manager-v0.1.0.zip.sha256"
+            }
+          ]
+        }
+      ],
       "docsHealth": {
         "url": "https://portable-toolchain-manager.helix-origin.club/",
         "ok": true,
         "status": 200,
-        "latencyMs": 488,
-        "checkedAt": "2026-12-03T00:12:47.858Z"
+        "latencyMs": 340,
+        "checkedAt": "2026-12-03T00:39:54.312Z"
       }
     },
     {
@@ -196,7 +273,7 @@
             {
               "name": "windows-utilities-menu-v0.1.0.zip",
               "size": 49769,
-              "download_count": 1,
+              "download_count": 2,
               "browser_download_url": "https://github.com/HELIX-Origin-Dev/windows-utilities-menu/releases/download/v0.1.0/windows-utilities-menu-v0.1.0.zip"
             },
             {
@@ -212,8 +289,8 @@
         "url": "https://windows-utilities-menu.helix-origin.club/",
         "ok": true,
         "status": 200,
-        "latencyMs": 351,
-        "checkedAt": "2026-12-03T00:12:47.736Z"
+        "latencyMs": 372,
+        "checkedAt": "2026-12-03T00:39:54.353Z"
       }
     },
     {
@@ -323,7 +400,7 @@
             {
               "name": "agents-ecosystem-v0.3.0.zip",
               "size": 77971,
-              "download_count": 1,
+              "download_count": 2,
               "browser_download_url": "https://github.com/HELIX-Origin-Dev/agents-ecosystem/releases/download/v0.3.0/agents-ecosystem-v0.3.0.zip"
             },
             {
@@ -349,12 +426,36 @@
         "url": "https://agents-ecosystem.helix-origin.club/",
         "ok": true,
         "status": 200,
-        "latencyMs": 365,
-        "checkedAt": "2026-12-03T00:12:47.765Z"
+        "latencyMs": 436,
+        "checkedAt": "2026-12-03T00:39:54.425Z"
       }
     }
   ],
   "events": [
+    {
+      "id": "22070590956",
+      "type": "ReleaseEvent",
+      "repo": "HELIX-Origin-Dev/portable-toolchain-manager",
+      "actor": "og-nimbi",
+      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
+      "created_at": "2026-12-03T00:38:33Z",
+      "action": "published release v0.2.0",
+      "summary": "Portable Toolchain Manager v0.2.0",
+      "category": "release",
+      "url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/releases/tag/v0.2.0"
+    },
+    {
+      "id": "22068844710",
+      "type": "ReleaseEvent",
+      "repo": "HELIX-Origin-Dev/portable-toolchain-manager",
+      "actor": "og-nimbi",
+      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
+      "created_at": "2026-12-03T00:17:38Z",
+      "action": "published release v0.1.0",
+      "summary": "Portable Toolchain Manager v0.1.0",
+      "category": "release",
+      "url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/releases/tag/v0.1.0"
+    },
     {
       "id": "22048994424",
       "type": "ReleaseEvent",
@@ -455,28 +556,6 @@
       "action": "issuecomment",
       "summary": "",
       "category": "other"
-    },
-    {
-      "id": "28528260548",
-      "type": "PushEvent",
-      "repo": "HELIX-Origin-Dev/agents-ecosystem",
-      "actor": "og-nimbi",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-11-26T11:18:48Z",
-      "action": "pushed 1 commit to main",
-      "summary": "Updated branch main",
-      "category": "push"
-    },
-    {
-      "id": "28495787478",
-      "type": "PushEvent",
-      "repo": "HELIX-Origin-Dev/agents-ecosystem",
-      "actor": "og-nimbi",
-      "actor_avatar": "https://avatars.githubusercontent.com/u/354279383?",
-      "created_at": "2026-11-26T10:52:19Z",
-      "action": "pushed 1 commit to main",
-      "summary": "Updated branch main",
-      "category": "push"
     }
   ]
 }
