@@ -1,0 +1,33 @@
+# Path-based PR labeling rules for HELIX-Origin-Dev/HELIX-Origin-Dev.github.io (actions/labeler v7)
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '**/*.md'
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/workflows/**'
+          - '.github/labeler.yml'
+
+area:ui:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'index.html'
+          - '404.html'
+          - 'assets/css/**'
+          - 'assets/img/**'
+          - 'assets/js/ui.js'
+          - 'assets/js/app.js'
+          - 'assets/js/markdown.js'
+
+area:portal:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'assets/js/config.js'
+          - 'assets/js/github-service.js'
+          - 'scripts/**'
+          - 'data/**'
+          - 'CNAME'
+          - 'robots.txt'
+          - 'sitemap.xml'
