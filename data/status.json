@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-02T23:55:39.945Z",
+  "syncedAt": "2026-12-03T00:05:58.608Z",
   "org": {
     "login": "HELIX-Origin-Dev",
     "avatar_url": "https://avatars.githubusercontent.com/u/361389533?v=4",
@@ -47,18 +47,28 @@
         "zip"
       ],
       "created_at": "2026-12-02T23:54:03Z",
-      "updated_at": "2026-12-02T23:54:18Z",
+      "updated_at": "2026-12-03T00:00:01Z",
       "pushed_at": "2026-12-02T23:54:14Z",
       "ciRuns": [
         {
-          "id": 46998762792,
+          "id": 46999610417,
+          "name": "Clean up failed workflow runs",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "workflow_dispatch",
+          "head_branch": "main",
+          "updated_at": "2026-12-03T00:00:32Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/actions/runs/46999610417"
+        },
+        {
+          "id": 46999160834,
           "name": "Deploy mdBook site to Pages",
           "status": "completed",
-          "conclusion": "failure",
-          "event": "push",
+          "conclusion": "success",
+          "event": "workflow_dispatch",
           "head_branch": "main",
-          "updated_at": "2026-12-02T23:54:29Z",
-          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/actions/runs/46998762792"
+          "updated_at": "2026-12-02T23:59:24Z",
+          "html_url": "https://github.com/HELIX-Origin-Dev/portable-toolchain-manager/actions/runs/46999160834"
         },
         {
           "id": 46998762737,
@@ -74,10 +84,10 @@
       "releases": [],
       "docsHealth": {
         "url": "https://portable-toolchain-manager.helix-origin.club/",
-        "ok": false,
-        "status": 404,
-        "latencyMs": 519,
-        "checkedAt": "2026-12-02T23:55:39.347Z"
+        "ok": true,
+        "status": 200,
+        "latencyMs": 1458,
+        "checkedAt": "2026-12-03T00:05:57.791Z"
       }
     },
     {
@@ -202,8 +212,8 @@
         "url": "https://windows-utilities-menu.helix-origin.club/",
         "ok": true,
         "status": 200,
-        "latencyMs": 531,
-        "checkedAt": "2026-12-02T23:55:39.366Z"
+        "latencyMs": 1449,
+        "checkedAt": "2026-12-03T00:05:57.794Z"
       }
     },
     {
@@ -215,7 +225,7 @@
       "homepage": "https://portable-vscode-manager.helix-origin.club/",
       "pagesUrl": "https://portable-vscode-manager.helix-origin.club/",
       "fork": false,
-      "archived": false,
+      "archived": true,
       "has_pages": true,
       "has_issues": true,
       "has_discussions": false,
@@ -235,7 +245,7 @@
       },
       "topics": [],
       "created_at": "2026-12-01T02:05:27Z",
-      "updated_at": "2026-12-01T10:14:40Z",
+      "updated_at": "2026-12-03T00:03:55Z",
       "pushed_at": "2026-12-01T11:18:54Z",
       "ciRuns": [
         {
@@ -351,8 +361,8 @@
         "url": "https://portable-vscode-manager.helix-origin.club/",
         "ok": true,
         "status": 200,
-        "latencyMs": 562,
-        "checkedAt": "2026-12-02T23:55:39.402Z"
+        "latencyMs": 589,
+        "checkedAt": "2026-12-03T00:05:56.957Z"
       }
     },
     {
@@ -364,7 +374,7 @@
       "homepage": "https://portable-dotnet-manager.helix-origin.club/",
       "pagesUrl": "https://portable-dotnet-manager.helix-origin.club/",
       "fork": false,
-      "archived": false,
+      "archived": true,
       "has_pages": true,
       "has_issues": true,
       "has_discussions": false,
@@ -384,7 +394,7 @@
       },
       "topics": [],
       "created_at": "2026-12-01T09:29:48Z",
-      "updated_at": "2026-12-01T10:14:42Z",
+      "updated_at": "2026-12-03T00:04:11Z",
       "pushed_at": "2026-12-01T11:18:47Z",
       "ciRuns": [
         {
@@ -467,8 +477,8 @@
         "url": "https://portable-dotnet-manager.helix-origin.club/",
         "ok": true,
         "status": 200,
-        "latencyMs": 781,
-        "checkedAt": "2026-12-02T23:55:39.627Z"
+        "latencyMs": 1412,
+        "checkedAt": "2026-12-03T00:05:57.792Z"
       }
     },
     {
@@ -480,7 +490,7 @@
       "homepage": "https://portable-node-manager.helix-origin.club/",
       "pagesUrl": "https://portable-node-manager.helix-origin.club/",
       "fork": false,
-      "archived": false,
+      "archived": true,
       "has_pages": true,
       "has_issues": true,
       "has_discussions": false,
@@ -500,7 +510,7 @@
       },
       "topics": [],
       "created_at": "2026-12-01T04:20:56Z",
-      "updated_at": "2026-12-01T10:14:41Z",
+      "updated_at": "2026-12-03T00:04:07Z",
       "pushed_at": "2026-12-01T11:18:18Z",
       "ciRuns": [
         {
@@ -593,8 +603,8 @@
         "url": "https://portable-node-manager.helix-origin.club/",
         "ok": true,
         "status": 200,
-        "latencyMs": 993,
-        "checkedAt": "2026-12-02T23:55:39.844Z"
+        "latencyMs": 1636,
+        "checkedAt": "2026-12-03T00:05:58.043Z"
       }
     },
     {
@@ -606,7 +616,7 @@
       "homepage": "https://portable-python-manager.helix-origin.club/",
       "pagesUrl": "https://portable-python-manager.helix-origin.club/",
       "fork": false,
-      "archived": false,
+      "archived": true,
       "has_pages": true,
       "has_issues": true,
       "has_discussions": false,
@@ -626,7 +636,7 @@
       },
       "topics": [],
       "created_at": "2026-12-01T07:24:31Z",
-      "updated_at": "2026-12-01T10:18:56Z",
+      "updated_at": "2026-12-03T00:04:00Z",
       "pushed_at": "2026-12-01T11:18:09Z",
       "ciRuns": [
         {
@@ -719,8 +729,8 @@
         "url": "https://portable-python-manager.helix-origin.club/",
         "ok": true,
         "status": 200,
-        "latencyMs": 1089,
-        "checkedAt": "2026-12-02T23:55:39.945Z"
+        "latencyMs": 1586,
+        "checkedAt": "2026-12-03T00:05:58.041Z"
       }
     },
     {
@@ -856,8 +866,8 @@
         "url": "https://agents-ecosystem.helix-origin.club/",
         "ok": true,
         "status": 200,
-        "latencyMs": 1041,
-        "checkedAt": "2026-12-02T23:55:39.903Z"
+        "latencyMs": 2141,
+        "checkedAt": "2026-12-03T00:05:58.604Z"
       }
     }
   ],
