@@ -31,14 +31,14 @@ export const PORTAL_CONFIG = {
 
   // Curated metadata layered onto live GitHub repository data (no URL overrides)
   repoMeta: {
-    'portable-toolchain-manager': {
+    'toolchain-manager': {
       featured: true,
-      category: 'Portable Toolchain',
+      category: 'Windows Toolchain Manager',
       fallbackDescription:
-        'Unified zero-Admin PowerShell 7.x TUI & headless CLI for 37+ pure-ZIP Windows developer toolchains, IDEs, SDKs, compilers & CLI tools with modular per-tool INI configs and profiles.',
-      docsTitle: 'Portable Toolchain Manager',
-      icon: 'assets/img/repos/portable-toolchain-manager.png',
-      topics: ['windows', 'portable', 'powershell', 'toolchain', 'tui', 'cli', 'zip'],
+        'Unified PowerShell 7.x TUI & headless CLI for 51+ Windows developer toolchains, IDEs, SDKs, compilers, databases & local AI runtimes — silent custom-directory installs with optional portable mode.',
+      docsTitle: 'Toolchain Manager',
+      icon: 'assets/img/repos/toolchain-manager.png',
+      topics: ['windows', 'powershell', 'toolchain', 'tui', 'cli', 'silent-install', 'portable'],
     },
     'agents-ecosystem': {
       featured: true,
