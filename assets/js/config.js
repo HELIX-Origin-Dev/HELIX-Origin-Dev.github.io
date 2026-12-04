@@ -59,6 +59,15 @@ export const PORTAL_CONFIG = {
       icon: 'assets/img/repos/agents-ecosystem.png',
       topics: ['ai-agents', 'cli', 'powershell', 'bash', 'cross-platform', 'mdbook'],
     },
+    'cfa-manager': {
+      featured: true,
+      category: 'Windows Defender CFA',
+      fallbackDescription:
+        'Portable PowerShell 7.x TUI and headless CLI for Windows Defender Controlled Folder Access, with smart scanning, JSON backups, import diffs, policy reporting, and scheduled scans.',
+      docsTitle: 'CFA Exclusion Manager',
+      icon: 'assets/img/repos/cfa-manager.png',
+      topics: ['windows', 'powershell', 'defender', 'controlled-folder-access', 'cfa', 'cli', 'tui'],
+    },
     'windows-utilities-menu': {
       featured: true,
       category: 'Windows System Utilities',
