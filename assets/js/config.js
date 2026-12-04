@@ -25,6 +25,16 @@ export const PORTAL_CONFIG = {
   // Whether forked repositories appear in the Status & CI Matrix
   includeForksInStatus: false,
 
+  // Embedded GitHub Discussions (giscus on HELIX-Origin-Dev/.github)
+  discussions: {
+    repo: 'HELIX-Origin-Dev/.github',
+    repoId: 'R_kgDOWCsWNg',
+    defaultDiscussionNumber: 2,
+    discussionsUrl: 'https://github.com/orgs/HELIX-Origin-Dev/discussions',
+    newDiscussionUrl: 'https://github.com/orgs/HELIX-Origin-Dev/discussions/new/choose',
+    themeOrigin: 'https://www.helix-origin.club',
+  },
+
   // Active announcements or maintenance banners (leave empty for none)
   // Example: { level: 'info' | 'warn' | 'err', title: '...', message: '...', url: '...' }
   announcements: [],

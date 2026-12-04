@@ -41,6 +41,93 @@ async function fetchJson(url) {
   return res.json();
 }
 
+async function fetchOrgDiscussions() {
+  if (!GITHUB_TOKEN) {
+    console.warn('Skipping GraphQL discussions sync (GITHUB_TOKEN not set).');
+    return [];
+  }
+  const query = `
+    query($owner: String!, $name: String!) {
+      repository(owner: $owner, name: $name) {
+        discussions(first: 25, orderBy: { field: UPDATED_AT, direction: DESC }) {
+          nodes {
+            number
+            title
+            url
+            createdAt
+            updatedAt
+            upvoteCount
+            isAnswered
+            category { name slug }
+            author { login avatarUrl }
+            comments { totalCount }
+          }
+        }
+        pinnedDiscussions(first: 10) {
+          nodes {
+            discussion { number }
+          }
+        }
+      }
+    }
+  `;
+
+  try {
+    const res = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: {
+        ...buildHeaders(),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ query, variables: { owner: ORG_LOGIN, name: '.github' } }),
+    });
+    if (!res.ok) {
+      console.warn(`Discussions GraphQL HTTP ${res.status}; continuing without discussions.`);
+      return [];
+    }
+    const json = await res.json();
+    if (Array.isArray(json.errors) && json.errors.length > 0) {
+      console.warn(`Discussions GraphQL warning: ${json.errors.map((e) => e.message).join('; ')}`);
+      return [];
+    }
+    const repo = json.data?.repository;
+    const pinnedSet = new Set(
+      (repo?.pinnedDiscussions?.nodes || [])
+        .map((p) => p?.discussion?.number)
+        .filter((n) => typeof n === 'number')
+    );
+    const items = (repo?.discussions?.nodes || []).map((d) => ({
+      number: d.number,
+      title: d.title,
+      url: d.url,
+      createdAt: d.createdAt,
+      updatedAt: d.updatedAt,
+      upvoteCount: d.upvoteCount || 0,
+      isAnswered: Boolean(d.isAnswered),
+      isPinned: pinnedSet.has(d.number),
+      category: {
+        name: d.category?.name || 'General',
+        slug: (d.category?.slug || 'general').toLowerCase(),
+      },
+      author: {
+        login: d.author?.login || 'github',
+        avatarUrl: d.author?.avatarUrl || '',
+      },
+      commentsCount: d.comments?.totalCount || 0,
+    }));
+
+    items.sort(
+      (a, b) =>
+        Number(b.isPinned) - Number(a.isPinned) ||
+        new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0)
+    );
+    return items;
+  } catch (err) {
+    console.warn(`Discussions sync skipped: ${err.message}`);
+    return [];
+  }
+}
+
 async function resolvePagesUrl(repo) {
   if (repo.homepage) return String(repo.homepage).trim();
   if (!repo.has_pages || repo.fork) return '';
@@ -183,10 +270,11 @@ async function main() {
   const base = 'https://api.github.com';
   console.log(`Syncing public telemetry for @${ORG_LOGIN}...`);
 
-  const [orgRes, reposRes, eventsRes] = await Promise.all([
+  const [orgRes, reposRes, eventsRes, discussions] = await Promise.all([
     fetchJson(`${base}/orgs/${ORG_LOGIN}`),
     fetchJson(`${base}/orgs/${ORG_LOGIN}/repos?per_page=100&sort=pushed`),
     fetchJson(`${base}/orgs/${ORG_LOGIN}/events?per_page=30`).catch(() => []),
+    fetchOrgDiscussions(),
   ]);
 
   const repos = await Promise.all(
@@ -297,11 +385,12 @@ async function main() {
     },
     repos,
     events,
+    discussions,
   };
 
   await mkdir(dirname(OUTPUT_PATH), { recursive: true });
   await writeFile(OUTPUT_PATH, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
-  console.log(`Wrote ${repos.length} repositories and ${events.length} events to ${OUTPUT_PATH}`);
+  console.log(`Wrote ${repos.length} repositories, ${events.length} events, and ${discussions.length} discussions to ${OUTPUT_PATH}`);
 }
 
 main().catch((err) => {

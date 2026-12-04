@@ -841,3 +841,86 @@ export function renderRepoDrawer(repo) {
     </div>
   `;
 }
+
+export function renderDiscussionsSection(discussions, { activeCategory = 'all', activeNumber = null } = {}) {
+  const chipsEl = document.getElementById('discussions-category-chips');
+  const listEl = document.getElementById('discussions-thread-list');
+  const countEl = document.getElementById('discussions-count-label');
+  const titleEl = document.getElementById('discussions-active-title');
+  const metaEl = document.getElementById('discussions-active-meta');
+  const linkEl = document.getElementById('discussions-active-link');
+  const items = Array.isArray(discussions) ? discussions : [];
+
+  if (chipsEl) {
+    const categories = new Map();
+    for (const d of items) {
+      const slug = d.category?.slug || 'general';
+      if (!categories.has(slug)) categories.set(slug, d.category?.name || 'General');
+    }
+    const chips = [
+      `<button type="button" class="chip ${activeCategory === 'all' ? 'is-active' : ''}" data-discussion-cat="all">All Categories</button>`,
+      ...Array.from(categories.entries()).map(
+        ([slug, name]) =>
+          `<button type="button" class="chip ${activeCategory === slug ? 'is-active' : ''}" data-discussion-cat="${escapeHtml(slug)}">${escapeHtml(name)}</button>`
+      ),
+    ];
+    chipsEl.innerHTML = chips.join('');
+  }
+
+  const filtered =
+    activeCategory === 'all'
+      ? items
+      : items.filter((d) => (d.category?.slug || 'general') === activeCategory);
+
+  if (countEl) {
+    countEl.textContent = `${filtered.length} thread${filtered.length === 1 ? '' : 's'}`;
+  }
+
+  const active =
+    items.find((d) => d.number === activeNumber) || filtered[0] || items[0] || null;
+
+  if (titleEl && metaEl && linkEl) {
+    if (active) {
+      titleEl.textContent = `#${active.number} ${active.title}`;
+      metaEl.textContent = `${active.category?.name || 'Discussion'} · @${active.author?.login || 'github'} · ${active.commentsCount || 0} replies · updated ${formatRelativeTime(active.updatedAt)}`;
+      linkEl.href = active.url || PORTAL_CONFIG.discussions?.discussionsUrl || 'https://github.com/orgs/HELIX-Origin-Dev/discussions';
+    } else {
+      titleEl.textContent = 'Community Discussion';
+      metaEl.textContent = 'Sign in with GitHub below to join the conversation.';
+      linkEl.href = PORTAL_CONFIG.discussions?.discussionsUrl || 'https://github.com/orgs/HELIX-Origin-Dev/discussions';
+    }
+  }
+
+  if (!listEl) return active;
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<li class="activity-empty">No synced discussions in this category yet. <a href="${escapeHtml(PORTAL_CONFIG.discussions?.discussionsUrl || 'https://github.com/orgs/HELIX-Origin-Dev/discussions')}" target="_blank" rel="noopener noreferrer" class="link-inline">Browse on GitHub ↗</a></li>`;
+    return active;
+  }
+
+  listEl.innerHTML = filtered
+    .map((d) => {
+      const isSelected = active && d.number === active.number;
+      return `
+        <li>
+          <button type="button" class="discussion-item-btn ${isSelected ? 'is-active' : ''}" data-discussion-number="${d.number}" aria-current="${isSelected ? 'true' : 'false'}">
+            <div class="discussion-item-top">
+              <span class="badge badge--neutral">${escapeHtml(d.category?.name || 'General')}</span>
+              <span class="mono" style="font-size:11px;color:var(--text-muted)">#${d.number}</span>
+            </div>
+            <span class="discussion-item-title">${escapeHtml(d.title)}</span>
+            <div class="discussion-item-meta mono">
+              ${d.isPinned ? '<span class="badge badge--accent">Pinned</span>' : ''}
+              ${d.isAnswered ? '<span class="badge badge--ok">Answered</span>' : ''}
+              <span>💬 ${d.commentsCount || 0}</span>
+              <span>▲ ${d.upvoteCount || 0}</span>
+              <span>${formatRelativeTime(d.updatedAt)}</span>
+            </div>
+          </button>
+        </li>
+      `;
+    })
+    .join('');
+
+  return active;
+}

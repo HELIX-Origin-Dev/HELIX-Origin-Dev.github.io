@@ -496,3 +496,106 @@
 
 .governance-item strong { display: block; font-size: 13.5px; }
 .governance-item span { display: block; font-size: 12.5px; color: var(--text-secondary); }
+
+/* Community Discussions (giscus hybrid) */
+.discussions-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.discussions-sidebar {
+  padding: 18px;
+}
+
+.discussions-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 620px;
+  overflow-y: auto;
+}
+
+.discussion-item-btn {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-alt);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.discussion-item-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.discussion-item-btn.is-active {
+  border-color: var(--border-accent);
+  background: var(--accent-soft);
+}
+
+.discussion-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.discussion-item-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.discussion-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.discussions-stage {
+  padding: 20px;
+  min-width: 0;
+}
+
+.discussions-stage-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.discussions-stage-header .panel-title { margin: 0 0 4px; }
+.discussions-stage-header .panel-desc { margin: 0; }
+
+.giscus-mount {
+  min-height: 220px;
+}
+
+@media (max-width: 900px) {
+  .discussions-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .discussions-list {
+    max-height: 320px;
+  }
+}

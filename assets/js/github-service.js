@@ -237,6 +237,7 @@ export function enrichDataset(rawData, sourceLabel = 'Snapshot') {
     originalRepos,
     allReleases,
     events: rawEvents,
+    discussions: Array.isArray(rawData?.discussions) ? rawData.discussions : [],
     languageTotals,
     health: {
       ...overallStatus,
@@ -455,6 +456,7 @@ export async function fetchLiveOrgData({ previousDataset = null } = {}) {
     },
     repos,
     events,
+    discussions: Array.isArray(previousDataset?.discussions) ? previousDataset.discussions : [],
   };
 
   writeCachedLiveData(payload);

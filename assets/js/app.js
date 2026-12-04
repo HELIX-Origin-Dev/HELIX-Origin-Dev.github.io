@@ -14,6 +14,7 @@ import { escapeHtml, renderMarkdown } from './markdown.js';
 import {
   renderActivityStream,
   renderAnnouncements,
+  renderDiscussionsSection,
   renderEcosystemHub,
   renderHeaderAndTelemetry,
   renderKpis,
@@ -35,6 +36,9 @@ const state = {
   repoSort: 'pushed',
   releaseRepoFilter: 'all',
   activityFilter: 'all',
+  discussionCategory: 'all',
+  activeDiscussionNumber: PORTAL_CONFIG.discussions?.defaultDiscussionNumber || 2,
+  giscusLoadedNumber: null,
   paletteItems: [],
   paletteIndex: 0,
 };
@@ -138,6 +142,72 @@ function renderAll() {
   renderReleasesFeed(state.dataset.allReleases, state.releaseRepoFilter);
   renderActivityStream(state.dataset.events, state.activityFilter);
   renderEcosystemHub(state.dataset);
+  renderDiscussions();
+}
+
+function getGiscusTheme(theme) {
+  const mode = theme === 'light' ? 'light' : 'dark';
+  const cfg = PORTAL_CONFIG.discussions || {};
+  const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!isLocal && cfg.themeOrigin) {
+    return `${cfg.themeOrigin}/assets/css/giscus-${mode}.css`;
+  }
+  return mode;
+}
+
+function syncGiscusConfig(configPatch) {
+  const iframe = document.querySelector('#giscus-thread-mount iframe.giscus-frame');
+  if (!iframe || !iframe.contentWindow) return false;
+  iframe.contentWindow.postMessage({ giscus: { setConfig: configPatch } }, 'https://giscus.app');
+  return true;
+}
+
+function mountOrUpdateGiscus(discussionNumber) {
+  const mount = document.getElementById('giscus-thread-mount');
+  const cfg = PORTAL_CONFIG.discussions;
+  if (!mount || !cfg?.repo || !cfg?.repoId || !discussionNumber) return;
+
+  const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  const giscusTheme = getGiscusTheme(currentTheme);
+
+  if (syncGiscusConfig({ term: String(discussionNumber), theme: giscusTheme })) {
+    state.giscusLoadedNumber = discussionNumber;
+    return;
+  }
+
+  if (state.giscusLoadedNumber === discussionNumber && mount.querySelector('script')) {
+    return;
+  }
+
+  mount.innerHTML = '';
+  const script = document.createElement('script');
+  script.src = 'https://giscus.app/client.js';
+  script.setAttribute('data-repo', cfg.repo);
+  script.setAttribute('data-repo-id', cfg.repoId);
+  script.setAttribute('data-mapping', 'number');
+  script.setAttribute('data-term', String(discussionNumber));
+  script.setAttribute('data-reactions-enabled', '1');
+  script.setAttribute('data-emit-metadata', '0');
+  script.setAttribute('data-input-position', 'top');
+  script.setAttribute('data-theme', giscusTheme);
+  script.setAttribute('data-lang', 'en');
+  script.crossOrigin = 'anonymous';
+  script.async = true;
+  mount.appendChild(script);
+  state.giscusLoadedNumber = discussionNumber;
+}
+
+function renderDiscussions() {
+  const discussions = state.dataset?.discussions || [];
+  const active = renderDiscussionsSection(discussions, {
+    activeCategory: state.discussionCategory,
+    activeNumber: state.activeDiscussionNumber,
+  });
+  const targetNumber = active?.number || state.activeDiscussionNumber;
+  if (targetNumber) {
+    state.activeDiscussionNumber = targetNumber;
+    mountOrUpdateGiscus(targetNumber);
+  }
 }
 
 function renderRepoListOnly() {
@@ -296,6 +366,7 @@ function toggleTheme() {
   } catch {
     // ignore
   }
+  syncGiscusConfig({ theme: getGiscusTheme(next) });
 }
 
 function resetRepoFilters() {
@@ -386,6 +457,23 @@ function bindEvents() {
       .querySelectorAll('#activity-filter-chips .chip')
       .forEach((c) => c.classList.toggle('is-active', c === chip));
     renderActivityStream(state.dataset?.events || [], state.activityFilter);
+  });
+
+  // Community Discussions category & thread switching
+  document.getElementById('discussions-category-chips')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-discussion-cat]');
+    if (!chip) return;
+    state.discussionCategory = chip.dataset.discussionCat;
+    renderDiscussions();
+  });
+
+  document.getElementById('discussions-thread-list')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-discussion-number]');
+    if (!btn) return;
+    const num = Number(btn.dataset.discussionNumber);
+    if (!Number.isFinite(num) || num <= 0) return;
+    state.activeDiscussionNumber = num;
+    renderDiscussions();
   });
 
   // Global delegated clicks (inspect repo, language bar click, copy buttons, release expand, readme load)

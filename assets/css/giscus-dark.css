@@ -1,0 +1,45 @@
+/* HELIX Origin — giscus Dark Theme (aligned with assets/css/tokens.css) */
+main {
+  --color-prettylights-syntax-comment: #64748b;
+  --color-prettylights-syntax-constant: #38bdf8;
+  --color-prettylights-syntax-entity: #a5b4fc;
+  --color-prettylights-syntax-storage-modifier-import: #f1f5f9;
+  --color-prettylights-syntax-entity-tag: #10b981;
+  --color-prettylights-syntax-keyword: #f43f5e;
+  --color-prettylights-syntax-string: #22d3ee;
+  --color-prettylights-syntax-variable: #f59e0b;
+
+  --color-btn-text: #f1f5f9;
+  --color-btn-bg: #151e30;
+  --color-btn-border: rgba(148, 163, 184, 0.22);
+  --color-btn-hover-bg: #1a2438;
+  --color-btn-hover-border: rgba(34, 211, 238, 0.4);
+  --color-btn-active-bg: #1a2438;
+  --color-btn-primary-text: #080c14;
+  --color-btn-primary-bg: #22d3ee;
+  --color-btn-primary-border: #06b6d4;
+  --color-btn-primary-hover-bg: #06b6d4;
+  --color-btn-primary-hover-border: #22d3ee;
+
+  --color-fg-default: #f1f5f9;
+  --color-fg-muted: #94a3b8;
+  --color-fg-subtle: #64748b;
+
+  --color-canvas-default: #111827;
+  --color-canvas-overlay: #151e30;
+  --color-canvas-inset: #0b101b;
+  --color-canvas-subtle: #0c121e;
+
+  --color-border-default: rgba(148, 163, 184, 0.16);
+  --color-border-muted: rgba(148, 163, 184, 0.12);
+  --color-neutral-muted: rgba(148, 163, 184, 0.14);
+
+  --color-accent-fg: #22d3ee;
+  --color-accent-emphasis: #06b6d4;
+  --color-accent-muted: rgba(34, 211, 238, 0.35);
+  --color-accent-subtle: rgba(34, 211, 238, 0.12);
+
+  --color-success-fg: #10b981;
+  --color-attention-fg: #f59e0b;
+  --color-danger-fg: #f43f5e;
+}
