@@ -30,9 +30,18 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Enforce mandatory PAT_TOKEN secret
+        env:
+          ORG_PAT: ${{ secrets.PAT_TOKEN }}
+        run: |
+          if [ -z "$ORG_PAT" ]; then
+            echo "::error::Missing required org-wide secret PAT_TOKEN; GITHUB_TOKEN cannot query cross-repo org telemetry."
+            exit 1
+          fi
+
       - name: Refresh live organization status snapshot
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
         run: node scripts/sync-status.mjs
 
       - name: Stage static GitHub Pages artifact
