@@ -65,7 +65,7 @@ export const PORTAL_CONFIG = {
       fallbackDescription:
         'Portable PowerShell 7.x TUI and headless CLI for Windows Defender Controlled Folder Access, with smart scanning, JSON backups, import diffs, policy reporting, and scheduled scans.',
       docsTitle: 'CFA Exclusion Manager',
-      icon: 'assets/img/repos/cfa-manager.png',
+      icon: '',
       topics: ['windows', 'powershell', 'defender', 'controlled-folder-access', 'cfa', 'cli', 'tui'],
     },
     'windows-utilities-menu': {
