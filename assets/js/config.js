@@ -47,7 +47,7 @@ export const PORTAL_CONFIG = {
       fallbackDescription:
         'Unified PowerShell 7.x TUI & headless CLI for 51+ Windows developer toolchains, IDEs, SDKs, compilers, databases & local AI runtimes — silent custom-directory installs with optional portable mode.',
       docsTitle: 'Toolchain Manager',
-      icon: 'assets/img/repos/toolchain-manager.png',
+      icon: '',
       topics: ['windows', 'powershell', 'toolchain', 'tui', 'cli', 'silent-install', 'portable'],
     },
     'agents-ecosystem': {
@@ -56,7 +56,7 @@ export const PORTAL_CONFIG = {
       fallbackDescription:
         'Portable source-of-truth repository and native OS installers synchronizing rules, skills, subagents, commands, and plugins across Claude Code, Codex, Cursor, Google Antigravity, GitHub Copilot, and OpenCode.',
       docsTitle: 'Portable Agent Ecosystem',
-      icon: 'assets/img/repos/agents-ecosystem.png',
+      icon: '',
       topics: ['ai-agents', 'cli', 'powershell', 'bash', 'cross-platform', 'mdbook'],
     },
     'cfa-manager': {
@@ -74,14 +74,14 @@ export const PORTAL_CONFIG = {
       fallbackDescription:
         'Extensive PowerShell 7.x & Batch Windows 11 system management CLI and compact TUI featuring 67 native utilities across 9 categories, live search, safe --dry-run testing, and pluggable modules.',
       docsTitle: 'Windows Utilities Menu',
-      icon: 'assets/img/repos/windows-utilities-menu.png',
+      icon: '',
       topics: ['windows-11', 'powershell', 'cli', 'tui', 'system-utilities', 'winget'],
     },
     'HELIX-Origin-Dev.github.io': {
       featured: false,
       category: 'Organization Portal',
       docsTitle: 'HELIX Origin Portal',
-      icon: 'assets/img/repos/helix-origin-portal.png',
+      icon: '',
       topics: ['portal', 'status', 'github-pages'],
     },
     Playnite: {
