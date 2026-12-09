@@ -193,80 +193,96 @@ export function renderFeaturedSpotlight(repos, onOpenRelease) {
   const section = document.getElementById('spotlight-section');
   if (!container || !section) return;
 
-  const featured = repos.find((r) => r.featured) || repos[0];
-  if (!featured) {
+  const metaOrder = Object.keys(PORTAL_CONFIG.repoMeta || {});
+  const featured = repos
+    .filter((r) => r.featured)
+    .sort((a, b) => {
+      const ia = metaOrder.indexOf(a.name);
+      const ib = metaOrder.indexOf(b.name);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.displayName.localeCompare(b.displayName);
+    });
+
+  const list = featured.length > 0 ? featured : repos.slice(0, 1);
+  if (list.length === 0) {
     section.hidden = true;
     return;
   }
   section.hidden = false;
   container.textContent = '';
 
-  const card = el('div', 'spotlight-card');
+  const grid = el('div', list.length === 1 ? 'spotlight-grid is-single' : 'spotlight-grid');
 
-  // Left side
-  const left = el('div');
-  const head = el('div', 'spotlight-head');
-  if (featured.icon) {
-    const img = el('img', 'repo-icon');
-    img.src = featured.icon;
-    img.alt = `${featured.displayName} icon`;
-    head.appendChild(img);
+  for (const item of list) {
+    const card = el('article', 'spotlight-card');
+
+    if (item.previewImage) {
+      const preview = el('div', 'spotlight-preview');
+      const shot = el('img');
+      shot.src = item.previewImage;
+      shot.alt = `${item.displayName} preview`;
+      shot.loading = 'lazy';
+      preview.appendChild(shot);
+      card.appendChild(preview);
+    }
+
+    const body = el('div', 'spotlight-body');
+    const head = el('div', 'spotlight-head');
+    if (item.icon) {
+      const img = el('img', 'repo-icon');
+      img.src = item.icon;
+      img.alt = `${item.displayName} icon`;
+      head.appendChild(img);
+    }
+    const titleCol = el('div');
+    titleCol.appendChild(el('div', 'repo-category', `Flagship • ${item.category}`));
+    titleCol.appendChild(el('h3', 'repo-name', item.displayName));
+    head.appendChild(titleCol);
+    body.appendChild(head);
+
+    const badgeRow = el('div', 'tag-row');
+    badgeRow.style.marginBottom = '12px';
+    const ci = summarizeRepoCI(item);
+    badgeRow.appendChild(buildStatusPill(ci.tone, ci.label));
+    if (item.latestRelease) {
+      badgeRow.appendChild(el('span', 'tag-pill is-accent', item.latestRelease.tagName));
+    }
+    for (const p of item.platforms || []) {
+      badgeRow.appendChild(el('span', 'tag-pill', p));
+    }
+    body.appendChild(badgeRow);
+
+    body.appendChild(el('p', 'repo-desc', item.description));
+
+    const actions = el('div', 'repo-actions');
+    actions.style.marginTop = 'auto';
+    actions.style.paddingTop = '16px';
+    if (item.latestRelease) {
+      actions.appendChild(
+        safeExternalLink(
+          item.latestRelease.htmlUrl,
+          'btn btn-primary btn-sm',
+          `Download ${item.latestRelease.tagName}`
+        )
+      );
+      const notesBtn = el('button', 'btn btn-sm', 'Release Notes');
+      notesBtn.type = 'button';
+      notesBtn.addEventListener('click', () => onOpenRelease(item));
+      actions.appendChild(notesBtn);
+    }
+    if (item.docsUrl) {
+      actions.appendChild(safeExternalLink(item.docsUrl, 'btn btn-sm', item.docsTitle || 'Documentation'));
+    }
+    actions.appendChild(safeExternalLink(item.htmlUrl, 'btn btn-sm btn-ghost', 'GitHub Repo'));
+    body.appendChild(actions);
+
+    card.appendChild(body);
+    grid.appendChild(card);
   }
-  const titleCol = el('div');
-  titleCol.appendChild(el('div', 'repo-category', `Flagship • ${featured.category}`));
-  titleCol.appendChild(el('h3', 'repo-name', featured.displayName));
-  head.appendChild(titleCol);
-  left.appendChild(head);
 
-  const badgeRow = el('div', 'tag-row');
-  badgeRow.style.marginBottom = '12px';
-  const ci = summarizeRepoCI(featured);
-  badgeRow.appendChild(buildStatusPill(ci.tone, ci.label));
-  if (featured.latestRelease) {
-    badgeRow.appendChild(el('span', 'tag-pill is-accent', featured.latestRelease.tagName));
-  }
-  for (const p of featured.platforms || []) {
-    badgeRow.appendChild(el('span', 'tag-pill', p));
-  }
-  left.appendChild(badgeRow);
-
-  left.appendChild(el('p', 'repo-desc', featured.description));
-
-  const actions = el('div', 'repo-actions');
-  actions.style.marginTop = '18px';
-  if (featured.latestRelease) {
-    actions.appendChild(
-      safeExternalLink(
-        featured.latestRelease.htmlUrl,
-        'btn btn-primary',
-        `Download ${featured.latestRelease.tagName}`
-      )
-    );
-    const notesBtn = el('button', 'btn', 'Release Notes');
-    notesBtn.type = 'button';
-    notesBtn.addEventListener('click', () => onOpenRelease(featured));
-    actions.appendChild(notesBtn);
-  }
-  if (featured.docsUrl) {
-    actions.appendChild(safeExternalLink(featured.docsUrl, 'btn', featured.docsTitle || 'Documentation'));
-  }
-  actions.appendChild(safeExternalLink(featured.htmlUrl, 'btn btn-ghost', 'GitHub Repo'));
-  left.appendChild(actions);
-
-  card.appendChild(left);
-
-  // Right preview
-  if (featured.previewImage) {
-    const preview = el('div', 'spotlight-preview');
-    const shot = el('img');
-    shot.src = featured.previewImage;
-    shot.alt = `${featured.displayName} preview`;
-    shot.loading = 'lazy';
-    preview.appendChild(shot);
-    card.appendChild(preview);
-  }
-
-  container.appendChild(card);
+  container.appendChild(grid);
 }
 
 export function renderRepoGrid(repos, onOpenRelease) {
