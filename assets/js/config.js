@@ -50,7 +50,7 @@ export const PORTAL_CONFIG = {
     },
     'windows-cfa-manager': {
       displayName: 'Windows CFA Manager',
-      featured: true,
+      featured: false,
       category: 'Windows Security TUI',
       fallbackDescription:
         'Compact PowerShell 5.1 & 7+ TUI and CLI for safely bulk-managing Windows Defender Controlled Folder Access with multi-layer safety scanning and JSON rollback snapshots.',
@@ -63,7 +63,7 @@ export const PORTAL_CONFIG = {
     },
     'windows-mklink-tui': {
       displayName: 'Windows MKLink TUI',
-      featured: true,
+      featured: false,
       category: 'Windows System TUI',
       fallbackDescription:
         'Compact PowerShell 5.1 & 7+ TUI and CLI for native Windows mklink (Symlinks, Junctions, Hardlinks) with pre-flight NTFS validation, safe unlinking, and JSON manifests.',
