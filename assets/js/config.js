@@ -48,6 +48,19 @@ export const PORTAL_CONFIG = {
       platforms: ['Windows', 'macOS', 'Linux', 'Android'],
       topics: ['electron', 'react', 'typescript', 'capacitor', 'android', 'game-launcher'],
     },
+    'nh-reader': {
+      displayName: 'NH Reader',
+      featured: true,
+      category: 'Desktop Doujin Reader',
+      fallbackDescription:
+        'Clean desktop doujin reader, two-layer hard-filtering catalog browser, Personal API Key account sync, and direct offline CBZ library for nhentai.net.',
+      docsTitle: 'NH Reader Docs',
+      docsUrl: 'https://nh-reader.helix-origin.club/',
+      icon: './assets/img/repos/nh-reader.png',
+      previewImage: './assets/img/repos/nh-reader-preview.png',
+      platforms: ['Windows', 'macOS', 'Linux'],
+      topics: ['electron', 'react', 'typescript', 'nhentai', 'doujin-reader', 'cbz'],
+    },
     'windows-cfa-manager': {
       displayName: 'Windows CFA Manager',
       featured: false,
