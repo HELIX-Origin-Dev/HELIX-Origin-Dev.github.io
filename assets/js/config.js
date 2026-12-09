@@ -25,7 +25,7 @@ export const PORTAL_CONFIG = {
     category: 'General',
     categoryId: 'DIC_kwDOWCsWNs4DMY99',
     mapping: 'specific',
-    term: 'HELIX Origin Community Portal',
+    term: 'Guestbook & Comments',
     strict: '1',
     reactionsEnabled: '1',
     emitMetadata: '0',
