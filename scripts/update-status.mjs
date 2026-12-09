@@ -155,6 +155,7 @@ async function main() {
     return Date.parse(b.updatedAt || 0) - Date.parse(a.updatedAt || 0);
   });
 
+  const excludedHealthHosts = new Set((PORTAL_CONFIG.excludedHealthHosts || []).map((h) => h.toLowerCase()));
   let domainHealth = null;
   if (PORTAL_CONFIG.healthWorkerUrl) {
     try {
@@ -164,7 +165,10 @@ async function main() {
       });
       const hData = await hRes.json();
       if (hData && Array.isArray(hData.sites)) {
-        domainHealth = hData;
+        domainHealth = {
+          ...hData,
+          sites: hData.sites.filter((s) => !excludedHealthHosts.has(String(s.host || '').toLowerCase())),
+        };
       }
     } catch {
       domainHealth = null;

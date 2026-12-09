@@ -1,26 +1,19 @@
 {
-  "generatedAt": "2026-12-09T17:39:42.765Z",
+  "generatedAt": "2026-12-09T17:57:58.442Z",
   "org": "HELIX-Origin-Dev",
   "orgDisplayName": "HELIX Origin",
   "domainHealth": {
-    "status": "degraded",
+    "status": "ok",
     "domain": "helix-origin.club",
     "host": "health.helix-origin.club",
-    "checkedAt": "2026-12-09T17:39:45.400Z",
+    "checkedAt": "2026-12-09T17:58:01.095Z",
     "sites": [
       {
-        "host": "helix-origin.club",
-        "label": "Portal (apex)",
-        "ok": false,
-        "status": 404,
-        "latencyMs": 76
-      },
-      {
-        "host": "www.helix-origin.club",
-        "label": "Portal (www)",
-        "ok": false,
-        "status": 404,
-        "latencyMs": 66
+        "host": "lewdzone-launcher.helix-origin.club",
+        "label": "LewdZone Launcher",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 145
       }
     ]
   },
@@ -49,7 +42,7 @@
       "forks": 0,
       "openIssues": 0,
       "defaultBranch": "main",
-      "updatedAt": "2026-12-09T09:17:57Z",
+      "updatedAt": "2026-12-09T17:51:05Z",
       "topics": [
         "android",
         "capacitor",
@@ -62,17 +55,30 @@
       ],
       "workflows": [
         {
-          "id": 48269295754,
+          "id": 48366669229,
           "name": "CI",
+          "status": "queued",
+          "conclusion": null,
+          "branch": "main",
+          "sha": "0655f79",
+          "event": "push",
+          "commitTitle": "chore(docs): add static /health JSON endpoint",
+          "htmlUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/actions/runs/48366669229",
+          "updatedAt": "2026-12-09T17:51:07Z",
+          "durationSec": 0
+        },
+        {
+          "id": 48366668999,
+          "name": "Deploy Documentation (mdBook)",
           "status": "completed",
           "conclusion": "success",
           "branch": "main",
-          "sha": "88fd35c",
+          "sha": "0655f79",
           "event": "push",
-          "commitTitle": "chore(assets): add 1280x640 GitHub social preview and generator script",
-          "htmlUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/actions/runs/48269295754",
-          "updatedAt": "2026-12-09T09:23:36Z",
-          "durationSec": 337
+          "commitTitle": "chore(docs): add static /health JSON endpoint",
+          "htmlUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/actions/runs/48366668999",
+          "updatedAt": "2026-12-09T17:51:43Z",
+          "durationSec": 36
         },
         {
           "id": 48265574037,
@@ -86,19 +92,6 @@
           "htmlUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/actions/runs/48265574037",
           "updatedAt": "2026-12-09T09:00:11Z",
           "durationSec": 264
-        },
-        {
-          "id": 48264175451,
-          "name": "Deploy Documentation (mdBook)",
-          "status": "completed",
-          "conclusion": "success",
-          "branch": "main",
-          "sha": "fa338f8",
-          "event": "push",
-          "commitTitle": "feat: add branded Windows/macOS installers, Defender-safe signing hoo…",
-          "htmlUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/actions/runs/48264175451",
-          "updatedAt": "2026-12-09T08:47:33Z",
-          "durationSec": 26
         }
       ],
       "latestRelease": {

@@ -350,15 +350,23 @@ export function renderDomainHealth(domainHealth) {
   if (!tbody) return;
   tbody.textContent = '';
 
-  const sites = domainHealth?.sites || [];
+  const excludedHosts = new Set([
+    ...(PORTAL_CONFIG.excludedHealthHosts || []).map((h) => h.toLowerCase()),
+    String(window.location.hostname || '').toLowerCase(),
+  ]);
+  const sites = (domainHealth?.sites || []).filter(
+    (s) => !excludedHosts.has(String(s.host || '').toLowerCase())
+  );
+
   if (sub && domainHealth?.checkedAt) {
-    const stateLabel = domainHealth.status === 'ok' || domainHealth.status === 'operational' ? 'Operational' : domainHealth.status || 'Checked';
+    const allOk = sites.length > 0 && sites.every((s) => s.ok);
+    const stateLabel = allOk ? 'Operational' : domainHealth.status === 'ok' ? 'Operational' : domainHealth.status || 'Checked';
     sub.textContent = `Cloudflare Worker (${domainHealth.host || 'health.helix-origin.club'}) • Overall: ${stateLabel} • Checked ${formatRelativeTime(domainHealth.checkedAt)}`;
   }
 
   if (sites.length === 0) {
     const tr = el('tr');
-    const td = el('td', '', 'Awaiting Cloudflare Worker health data from health.helix-origin.club/health.');
+    const td = el('td', '', 'No external project sites reported by health.helix-origin.club/health.');
     td.colSpan = 5;
     tr.appendChild(td);
     tbody.appendChild(tr);

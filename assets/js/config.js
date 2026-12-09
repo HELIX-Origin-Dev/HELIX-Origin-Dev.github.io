@@ -12,8 +12,11 @@ export const PORTAL_CONFIG = {
   wildcardDocsBase: 'helix-origin.club',
   cacheTtlMs: 5 * 60 * 1000, // 5-minute client-side cache for live GitHub API calls
 
-  // Meta repositories automatically hidden from the public project catalog
+  // Meta repositories automatically hidden from the public project catalog & CI matrix
   excludedRepos: ['.github', 'helix-origin-dev.github.io'],
+
+  // Portal's own hostnames excluded from the Domain Health table (if you're viewing the portal, it's up!)
+  excludedHealthHosts: ['www.helix-origin.club', 'helix-origin.club', 'helix-origin-dev.github.io'],
 
   // Giscus single-thread community integration (bound to HELIX-Origin-Dev/.github)
   giscus: {
@@ -44,6 +47,32 @@ export const PORTAL_CONFIG = {
       previewImage: './assets/img/repos/lewdzone-launcher-preview.png',
       platforms: ['Windows', 'macOS', 'Linux', 'Android'],
       topics: ['electron', 'react', 'typescript', 'capacitor', 'android', 'game-launcher'],
+    },
+    'windows-cfa-manager': {
+      displayName: 'Windows CFA Manager',
+      featured: true,
+      category: 'Windows Security TUI',
+      fallbackDescription:
+        'Compact PowerShell 5.1 & 7+ TUI and CLI for safely bulk-managing Windows Defender Controlled Folder Access with multi-layer safety scanning and JSON rollback snapshots.',
+      docsTitle: 'Windows CFA Manager Docs',
+      docsUrl: 'https://windows-cfa-manager.helix-origin.club/',
+      icon: './assets/img/repos/windows-cfa-manager.png',
+      previewImage: './assets/img/repos/windows-cfa-manager-preview.png',
+      platforms: ['Windows', 'PowerShell 5.1', 'PowerShell 7+'],
+      topics: ['windows', 'powershell', 'tui', 'windows-defender', 'security', 'cfa'],
+    },
+    'windows-mklink-tui': {
+      displayName: 'Windows MKLink TUI',
+      featured: true,
+      category: 'Windows System TUI',
+      fallbackDescription:
+        'Compact PowerShell 5.1 & 7+ TUI and CLI for native Windows mklink (Symlinks, Junctions, Hardlinks) with pre-flight NTFS validation, safe unlinking, and JSON manifests.',
+      docsTitle: 'Windows MKLink TUI Docs',
+      docsUrl: 'https://windows-mklink-tui.helix-origin.club/',
+      icon: './assets/img/repos/windows-mklink-tui.png',
+      previewImage: './assets/img/repos/windows-mklink-tui-preview.png',
+      platforms: ['Windows', 'PowerShell 5.1', 'PowerShell 7+'],
+      topics: ['windows', 'powershell', 'tui', 'mklink', 'symlinks', 'ntfs'],
     },
   },
 };
