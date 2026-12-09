@@ -1,0 +1,517 @@
+import { LANGUAGE_COLORS, PORTAL_CONFIG } from './config.js';
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+
+function safeExternalLink(href, className, text) {
+  const a = el('a', className, text);
+  if (typeof href === 'string' && /^https?:\/\//i.test(href)) {
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  } else {
+    a.href = '#';
+  }
+  return a;
+}
+
+export function formatBytes(bytes) {
+  const n = Number(bytes || 0);
+  if (!n) return '—';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let val = n;
+  let i = 0;
+  while (val >= 1024 && i < units.length - 1) {
+    val /= 1024;
+    i++;
+  }
+  return `${val.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+}
+
+export function formatRelativeTime(iso) {
+  if (!iso) return '—';
+  const diffSec = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
+  if (diffSec < 60) return 'just now';
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+  if (diffSec < 2592000) return `${Math.floor(diffSec / 86400)}d ago`;
+  return new Date(iso).toISOString().slice(0, 10);
+}
+
+export function formatDuration(sec) {
+  if (sec === null || sec === undefined) return '—';
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}m ${s}s`;
+}
+
+export function classifyWorkflowStatus(run) {
+  if (!run) return { tone: 'neutral', label: 'No Runs' };
+  if (run.status === 'in_progress' || run.status === 'queued' || run.status === 'waiting') {
+    return { tone: 'warn', label: run.status === 'queued' ? 'Queued' : 'Running' };
+  }
+  if (run.conclusion === 'success') return { tone: 'ok', label: 'Passing' };
+  if (run.conclusion === 'failure' || run.conclusion === 'timed_out') return { tone: 'fail', label: 'Failing' };
+  if (run.conclusion === 'cancelled') return { tone: 'warn', label: 'Cancelled' };
+  return { tone: 'neutral', label: run.conclusion || run.status || 'Unknown' };
+}
+
+function summarizeRepoCI(repo) {
+  const runs = repo.workflows || [];
+  if (runs.length === 0) return { tone: 'neutral', label: 'No CI' };
+  if (runs.some((r) => r.status === 'in_progress' || r.status === 'queued')) {
+    return { tone: 'warn', label: 'CI Running' };
+  }
+  if (runs.some((r) => r.conclusion === 'failure' || r.conclusion === 'timed_out')) {
+    return { tone: 'fail', label: 'CI Failing' };
+  }
+  if (runs.every((r) => r.conclusion === 'success' || r.conclusion === 'skipped')) {
+    return { tone: 'ok', label: 'CI Passing' };
+  }
+  return { tone: 'neutral', label: 'CI Mixed' };
+}
+
+function buildStatusPill(tone, label) {
+  const cls =
+    tone === 'ok'
+      ? 'status-pill is-ok'
+      : tone === 'warn'
+        ? 'status-pill is-warn'
+        : tone === 'fail'
+          ? 'status-pill is-fail'
+          : 'status-pill';
+  const pill = el('span', cls);
+  pill.appendChild(el('span', 'status-dot'));
+  pill.appendChild(document.createTextNode(label));
+  return pill;
+}
+
+function classifyAssetOS(fileName) {
+  const f = (fileName || '').toLowerCase();
+  if (f.endsWith('-setup.exe')) return 'Windows Installer';
+  if (f.endsWith('-portable.exe')) return 'Windows Portable';
+  if (f.endsWith('.exe') || f.endsWith('.msi')) return 'Windows';
+  if (f.endsWith('.dmg')) return 'macOS DMG';
+  if (f.includes('mac') && f.endsWith('.zip')) return 'macOS ZIP';
+  if (f.endsWith('.appimage')) return 'Linux AppImage';
+  if (f.endsWith('.deb')) return 'Linux DEB';
+  if (f.endsWith('.rpm')) return 'Linux RPM';
+  if (f.endsWith('.apk')) return 'Android APK';
+  return 'Package';
+}
+
+export function renderOrgHealthAndKpis(payload) {
+  const repos = payload.repos || [];
+  const allRuns = repos.flatMap((r) => r.workflows || []);
+  const passingRuns = allRuns.filter((w) => w.conclusion === 'success').length;
+  const failingRuns = allRuns.filter((w) => w.conclusion === 'failure' || w.conclusion === 'timed_out').length;
+  const activeRuns = allRuns.filter((w) => w.status === 'in_progress' || w.status === 'queued').length;
+
+  const totalStars = repos.reduce((sum, r) => sum + (r.stars || 0), 0);
+  const totalDownloads = repos.reduce((sum, r) => sum + (r.latestRelease?.totalDownloads || 0), 0);
+  const latestRel = repos.map((r) => r.latestRelease).filter(Boolean)[0] || null;
+
+  // Header overall health pill
+  const headerPill = document.getElementById('org-health-pill');
+  if (headerPill) {
+    headerPill.className =
+      failingRuns > 0
+        ? 'status-pill is-fail'
+        : activeRuns > 0
+          ? 'status-pill is-warn'
+          : allRuns.length > 0
+            ? 'status-pill is-ok'
+            : 'status-pill';
+    headerPill.textContent = '';
+    headerPill.appendChild(el('span', 'status-dot'));
+    const txt = el(
+      'span',
+      'status-text-long',
+      failingRuns > 0
+        ? `${failingRuns} Workflow Failing`
+        : activeRuns > 0
+          ? `${activeRuns} Build Running`
+          : allRuns.length > 0
+            ? 'All Systems Operational'
+            : 'Live Status Ready'
+    );
+    headerPill.appendChild(txt);
+  }
+
+  // KPI strip
+  const kpiWrap = document.getElementById('kpi-grid');
+  if (kpiWrap) {
+    kpiWrap.textContent = '';
+    const items = [
+      { label: 'Active Projects', value: String(repos.length), sub: 'Meta repos excluded' },
+      {
+        label: 'CI Workflows',
+        value: allRuns.length ? `${passingRuns}/${allRuns.length}` : '—',
+        sub: failingRuns ? `${failingRuns} need attention` : 'Passing latest runs',
+      },
+      {
+        label: 'Latest Release',
+        value: latestRel ? latestRel.tagName : '—',
+        sub: latestRel ? formatRelativeTime(latestRel.publishedAt) : 'No releases yet',
+      },
+      { label: 'Release Downloads', value: totalDownloads.toLocaleString(), sub: 'Latest release assets' },
+      { label: 'GitHub Stars', value: totalStars.toLocaleString(), sub: PORTAL_CONFIG.orgLogin },
+    ];
+    for (const item of items) {
+      const card = el('div', 'kpi-card');
+      card.appendChild(el('div', 'kpi-label', item.label));
+      card.appendChild(el('div', 'kpi-value', item.value));
+      card.appendChild(el('div', 'kpi-sub', item.sub));
+      kpiWrap.appendChild(card);
+    }
+  }
+
+  // Sync bar metadata
+  const syncEl = document.getElementById('sync-meta-text');
+  if (syncEl) {
+    const srcLabel =
+      payload.source === 'live'
+        ? 'Live GitHub API'
+        : payload.source === 'cache'
+          ? 'Cached GitHub API'
+          : 'Synced Snapshot';
+    const rl =
+      payload.rateLimit && payload.rateLimit.limit
+        ? ` • API quota ${payload.rateLimit.remaining}/${payload.rateLimit.limit}`
+        : '';
+    syncEl.textContent = `${srcLabel} • Updated ${formatRelativeTime(payload.generatedAt)}${rl}`;
+  }
+}
+
+export function renderFeaturedSpotlight(repos, onOpenRelease) {
+  const container = document.getElementById('spotlight-container');
+  const section = document.getElementById('spotlight-section');
+  if (!container || !section) return;
+
+  const featured = repos.find((r) => r.featured) || repos[0];
+  if (!featured) {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  container.textContent = '';
+
+  const card = el('div', 'spotlight-card');
+
+  // Left side
+  const left = el('div');
+  const head = el('div', 'spotlight-head');
+  if (featured.icon) {
+    const img = el('img', 'repo-icon');
+    img.src = featured.icon;
+    img.alt = `${featured.displayName} icon`;
+    head.appendChild(img);
+  }
+  const titleCol = el('div');
+  titleCol.appendChild(el('div', 'repo-category', `Flagship • ${featured.category}`));
+  titleCol.appendChild(el('h3', 'repo-name', featured.displayName));
+  head.appendChild(titleCol);
+  left.appendChild(head);
+
+  const badgeRow = el('div', 'tag-row');
+  badgeRow.style.marginBottom = '12px';
+  const ci = summarizeRepoCI(featured);
+  badgeRow.appendChild(buildStatusPill(ci.tone, ci.label));
+  if (featured.latestRelease) {
+    badgeRow.appendChild(el('span', 'tag-pill is-accent', featured.latestRelease.tagName));
+  }
+  for (const p of featured.platforms || []) {
+    badgeRow.appendChild(el('span', 'tag-pill', p));
+  }
+  left.appendChild(badgeRow);
+
+  left.appendChild(el('p', 'repo-desc', featured.description));
+
+  const actions = el('div', 'repo-actions');
+  actions.style.marginTop = '18px';
+  if (featured.latestRelease) {
+    actions.appendChild(
+      safeExternalLink(
+        featured.latestRelease.htmlUrl,
+        'btn btn-primary',
+        `Download ${featured.latestRelease.tagName}`
+      )
+    );
+    const notesBtn = el('button', 'btn', 'Release Notes');
+    notesBtn.type = 'button';
+    notesBtn.addEventListener('click', () => onOpenRelease(featured));
+    actions.appendChild(notesBtn);
+  }
+  if (featured.docsUrl) {
+    actions.appendChild(safeExternalLink(featured.docsUrl, 'btn', featured.docsTitle || 'Documentation'));
+  }
+  actions.appendChild(safeExternalLink(featured.htmlUrl, 'btn btn-ghost', 'GitHub Repo'));
+  left.appendChild(actions);
+
+  card.appendChild(left);
+
+  // Right preview
+  if (featured.previewImage) {
+    const preview = el('div', 'spotlight-preview');
+    const shot = el('img');
+    shot.src = featured.previewImage;
+    shot.alt = `${featured.displayName} preview`;
+    shot.loading = 'lazy';
+    preview.appendChild(shot);
+    card.appendChild(preview);
+  }
+
+  container.appendChild(card);
+}
+
+export function renderRepoGrid(repos, onOpenRelease) {
+  const grid = document.getElementById('repo-grid');
+  if (!grid) return;
+  grid.textContent = '';
+
+  if (repos.length === 0) {
+    grid.appendChild(el('div', 'empty-box', 'No repositories match your current search or filter.'));
+    return;
+  }
+
+  for (const repo of repos) {
+    const card = el('article', 'repo-card');
+
+    const top = el('div', 'repo-card-top');
+    const ident = el('div', 'repo-ident');
+    if (repo.icon) {
+      const img = el('img', 'repo-icon');
+      img.src = repo.icon;
+      img.alt = `${repo.displayName} icon`;
+      img.loading = 'lazy';
+      ident.appendChild(img);
+    }
+    const nameWrap = el('div');
+    nameWrap.appendChild(el('h3', 'repo-name', repo.displayName));
+    nameWrap.appendChild(el('div', 'repo-category', repo.category));
+    ident.appendChild(nameWrap);
+    top.appendChild(ident);
+
+    const ci = summarizeRepoCI(repo);
+    top.appendChild(buildStatusPill(ci.tone, ci.label));
+    card.appendChild(top);
+
+    card.appendChild(el('p', 'repo-desc', repo.description));
+
+    const tags = el('div', 'tag-row');
+    if (repo.latestRelease) {
+      tags.appendChild(el('span', 'tag-pill is-accent', repo.latestRelease.tagName));
+    }
+    for (const topic of (repo.topics || []).slice(0, 6)) {
+      tags.appendChild(el('span', 'tag-pill', topic));
+    }
+    card.appendChild(tags);
+
+    const metrics = el('div', 'repo-metrics');
+    if (repo.language && repo.language !== 'Unknown') {
+      const langSpan = el('span');
+      const dot = el('span', 'lang-dot');
+      dot.style.background = LANGUAGE_COLORS[repo.language] || '#94a3b8';
+      langSpan.appendChild(dot);
+      langSpan.appendChild(document.createTextNode(repo.language));
+      metrics.appendChild(langSpan);
+    }
+    metrics.appendChild(el('span', '', `★ ${repo.stars}`));
+    metrics.appendChild(el('span', '', `Forks ${repo.forks}`));
+    if (repo.license) metrics.appendChild(el('span', '', repo.license));
+    metrics.appendChild(el('span', '', `Updated ${formatRelativeTime(repo.updatedAt)}`));
+    card.appendChild(metrics);
+
+    const actions = el('div', 'repo-actions');
+    actions.appendChild(safeExternalLink(repo.htmlUrl, 'btn btn-sm btn-primary', 'Repository'));
+    if (repo.docsUrl) {
+      actions.appendChild(safeExternalLink(repo.docsUrl, 'btn btn-sm', 'Docs'));
+    }
+    if (repo.latestRelease) {
+      const relBtn = el('button', 'btn btn-sm', `Release ${repo.latestRelease.tagName}`);
+      relBtn.type = 'button';
+      relBtn.addEventListener('click', () => onOpenRelease(repo));
+      actions.appendChild(relBtn);
+    }
+    card.appendChild(actions);
+
+    grid.appendChild(card);
+  }
+}
+
+export function renderDomainHealth(domainHealth) {
+  const tbody = document.getElementById('domain-health-tbody');
+  const sub = document.getElementById('domain-health-sub');
+  if (!tbody) return;
+  tbody.textContent = '';
+
+  const sites = domainHealth?.sites || [];
+  if (sub && domainHealth?.checkedAt) {
+    const stateLabel = domainHealth.status === 'ok' || domainHealth.status === 'operational' ? 'Operational' : domainHealth.status || 'Checked';
+    sub.textContent = `Cloudflare Worker (${domainHealth.host || 'health.helix-origin.club'}) • Overall: ${stateLabel} • Checked ${formatRelativeTime(domainHealth.checkedAt)}`;
+  }
+
+  if (sites.length === 0) {
+    const tr = el('tr');
+    const td = el('td', '', 'Awaiting Cloudflare Worker health data from health.helix-origin.club/health.');
+    td.colSpan = 5;
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+
+  for (const site of sites) {
+    const tr = el('tr');
+    tr.appendChild(el('td', '', site.label || site.host));
+
+    const tdHost = el('td');
+    tdHost.appendChild(safeExternalLink(`https://${site.host}/`, 'ci-link mono', site.host));
+    tr.appendChild(tdHost);
+
+    const tdSt = el('td');
+    tdSt.appendChild(buildStatusPill(site.ok ? 'ok' : 'fail', site.ok ? 'Operational' : 'Unhealthy'));
+    tr.appendChild(tdSt);
+
+    tr.appendChild(el('td', 'mono', site.status ? `HTTP ${site.status}` : 'ERR'));
+    tr.appendChild(el('td', 'mono', typeof site.latencyMs === 'number' ? `${site.latencyMs} ms` : '—'));
+    tbody.appendChild(tr);
+  }
+}
+
+export function renderCIMatrix(repos) {
+  const tbody = document.getElementById('ci-tbody');
+  if (!tbody) return;
+  tbody.textContent = '';
+
+  const rows = [];
+  for (const repo of repos) {
+    for (const run of repo.workflows || []) {
+      rows.push({ repo, run });
+    }
+  }
+
+  rows.sort((a, b) => Date.parse(b.run.updatedAt || 0) - Date.parse(a.run.updatedAt || 0));
+
+  if (rows.length === 0) {
+    const tr = el('tr');
+    const td = el('td', '', 'No GitHub Actions workflow runs found yet.');
+    td.colSpan = 6;
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+
+  for (const { repo, run } of rows) {
+    const tr = el('tr');
+
+    const tdRepo = el('td');
+    tdRepo.appendChild(safeExternalLink(repo.htmlUrl, 'ci-link', repo.displayName));
+    tr.appendChild(tdRepo);
+
+    const tdWf = el('td');
+    tdWf.appendChild(safeExternalLink(run.htmlUrl, 'ci-link', run.name));
+    if (run.commitTitle) {
+      const sub = el('div', 'asset-meta', run.commitTitle);
+      tdWf.appendChild(sub);
+    }
+    tr.appendChild(tdWf);
+
+    const tdStatus = el('td');
+    const st = classifyWorkflowStatus(run);
+    tdStatus.appendChild(buildStatusPill(st.tone, st.label));
+    tr.appendChild(tdStatus);
+
+    tr.appendChild(el('td', 'mono', `${run.branch || 'main'} @ ${run.sha || '—'}`));
+    tr.appendChild(el('td', 'mono', formatDuration(run.durationSec)));
+    tr.appendChild(el('td', '', formatRelativeTime(run.updatedAt)));
+
+    tbody.appendChild(tr);
+  }
+}
+
+export function renderReleasesFeed(repos, onOpenRelease) {
+  const list = document.getElementById('releases-list');
+  if (!list) return;
+  list.textContent = '';
+
+  const withReleases = repos.filter((r) => r.latestRelease);
+  if (withReleases.length === 0) {
+    list.appendChild(el('div', 'empty-box', 'No published releases found yet.'));
+    return;
+  }
+
+  for (const repo of withReleases) {
+    const rel = repo.latestRelease;
+    const card = el('article', 'release-card');
+
+    const head = el('div', 'release-head');
+    const left = el('div');
+    left.appendChild(el('h3', 'repo-name', `${repo.displayName} ${rel.tagName}`));
+    left.appendChild(
+      el(
+        'div',
+        'asset-meta',
+        `Published ${formatRelativeTime(rel.publishedAt)} • ${rel.totalDownloads.toLocaleString()} downloads`
+      )
+    );
+    head.appendChild(left);
+
+    const right = el('div', 'repo-actions');
+    const notesBtn = el('button', 'btn btn-sm', 'View Release Notes');
+    notesBtn.type = 'button';
+    notesBtn.addEventListener('click', () => onOpenRelease(repo));
+    right.appendChild(notesBtn);
+    right.appendChild(safeExternalLink(rel.htmlUrl, 'btn btn-sm btn-primary', 'Open on GitHub'));
+    head.appendChild(right);
+    card.appendChild(head);
+
+    if (rel.assets && rel.assets.length > 0) {
+      const grid = el('div', 'asset-grid');
+      for (const asset of rel.assets) {
+        const pill = safeExternalLink(asset.downloadUrl, 'asset-pill');
+        const info = el('div');
+        info.appendChild(el('div', 'asset-os', classifyAssetOS(asset.name)));
+        info.appendChild(el('div', 'asset-meta mono', asset.name));
+        pill.appendChild(info);
+
+        const sizeWrap = el('div', 'asset-meta mono', formatBytes(asset.size));
+        pill.appendChild(sizeWrap);
+        grid.appendChild(pill);
+      }
+      card.appendChild(grid);
+    }
+
+    list.appendChild(card);
+  }
+}
+
+export function openReleaseModal(repo) {
+  const backdrop = document.getElementById('release-modal');
+  const title = document.getElementById('release-modal-title');
+  const body = document.getElementById('release-modal-body');
+  const link = document.getElementById('release-modal-link');
+  if (!backdrop || !title || !body || !link || !repo?.latestRelease) return;
+
+  const rel = repo.latestRelease;
+  title.textContent = `${repo.displayName} ${rel.tagName}`;
+  link.href = /^https?:\/\//i.test(rel.htmlUrl) ? rel.htmlUrl : '#';
+  body.textContent = '';
+
+  const pre = el('pre', 'release-notes-pre', rel.body || 'No release notes body published.');
+  body.appendChild(pre);
+
+  backdrop.classList.add('is-open');
+  backdrop.setAttribute('aria-hidden', 'false');
+}
+
+export function closeReleaseModal() {
+  const backdrop = document.getElementById('release-modal');
+  if (!backdrop) return;
+  backdrop.classList.remove('is-open');
+  backdrop.setAttribute('aria-hidden', 'true');
+}

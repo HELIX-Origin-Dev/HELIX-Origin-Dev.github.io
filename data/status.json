@@ -1,0 +1,159 @@
+{
+  "generatedAt": "2026-12-09T17:39:42.765Z",
+  "org": "HELIX-Origin-Dev",
+  "orgDisplayName": "HELIX Origin",
+  "domainHealth": {
+    "status": "degraded",
+    "domain": "helix-origin.club",
+    "host": "health.helix-origin.club",
+    "checkedAt": "2026-12-09T17:39:45.400Z",
+    "sites": [
+      {
+        "host": "helix-origin.club",
+        "label": "Portal (apex)",
+        "ok": false,
+        "status": 404,
+        "latencyMs": 76
+      },
+      {
+        "host": "www.helix-origin.club",
+        "label": "Portal (www)",
+        "ok": false,
+        "status": 404,
+        "latencyMs": 66
+      }
+    ]
+  },
+  "repos": [
+    {
+      "name": "lewdzone-launcher",
+      "displayName": "LewdZone Launcher",
+      "fullName": "HELIX-Origin-Dev/lewdzone-launcher",
+      "description": "Clean cross-platform desktop storefront, multi-host download manager, game library, and Android companion for LewdZone",
+      "category": "Desktop & Mobile Launcher",
+      "featured": true,
+      "icon": "./assets/img/repos/lewdzone-launcher.png",
+      "previewImage": "./assets/img/repos/lewdzone-launcher-preview.png",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "Android"
+      ],
+      "htmlUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher",
+      "docsUrl": "https://lewdzone-launcher.helix-origin.club/",
+      "docsTitle": "LewdZone Launcher Docs",
+      "language": "TypeScript",
+      "license": "MIT",
+      "stars": 0,
+      "forks": 0,
+      "openIssues": 0,
+      "defaultBranch": "main",
+      "updatedAt": "2026-12-09T09:17:57Z",
+      "topics": [
+        "android",
+        "capacitor",
+        "electron",
+        "game-launcher",
+        "mdbook",
+        "react",
+        "scss",
+        "typescript"
+      ],
+      "workflows": [
+        {
+          "id": 48269295754,
+          "name": "CI",
+          "status": "completed",
+          "conclusion": "success",
+          "branch": "main",
+          "sha": "88fd35c",
+          "event": "push",
+          "commitTitle": "chore(assets): add 1280x640 GitHub social preview and generator script",
+          "htmlUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/actions/runs/48269295754",
+          "updatedAt": "2026-12-09T09:23:36Z",
+          "durationSec": 337
+        },
+        {
+          "id": 48265574037,
+          "name": "Release Multi-OS Packages",
+          "status": "completed",
+          "conclusion": "success",
+          "branch": "v0.1.0",
+          "sha": "19018d8",
+          "event": "push",
+          "commitTitle": "ci: use Node 24 and preinstalled Android SDK for Capacitor APK packaging",
+          "htmlUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/actions/runs/48265574037",
+          "updatedAt": "2026-12-09T09:00:11Z",
+          "durationSec": 264
+        },
+        {
+          "id": 48264175451,
+          "name": "Deploy Documentation (mdBook)",
+          "status": "completed",
+          "conclusion": "success",
+          "branch": "main",
+          "sha": "fa338f8",
+          "event": "push",
+          "commitTitle": "feat: add branded Windows/macOS installers, Defender-safe signing hoo…",
+          "htmlUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/actions/runs/48264175451",
+          "updatedAt": "2026-12-09T08:47:33Z",
+          "durationSec": 26
+        }
+      ],
+      "latestRelease": {
+        "tagName": "v0.1.0",
+        "name": "LewdZone Launcher v0.1.0",
+        "publishedAt": "2026-12-09T09:02:19Z",
+        "htmlUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/releases/tag/v0.1.0",
+        "prerelease": false,
+        "body": "# 🎉 LewdZone Launcher v0.1.0\r\n\r\n> Initial public multi-OS release of **LewdZone Launcher** by **HELIX Origin** — a clean, account-free desktop storefront, multi-host download manager, game library, and Android companion for LewdZone.com.\r\n\r\n## 📊 Release at a glance\r\n\r\n| Field | Value |\r\n|---|---|\r\n| Version | `v0.1.0` |\r\n| Released | `2026-12-09` |\r\n| Previous version | None (initial release) |\r\n| Bump | `minor` (initial pre-1.0 public release) |\r\n| Reason | First public multi-OS release delivering the desktop storefront, two-tier download engine, save/mod management, cross-OS security hardening, branded installers, Android companion APK, and mdBook documentation. |\r\n| Comparison | https://github.com/HELIX-Origin-Dev/lewdzone-launcher/releases/tag/v0.1.0 |\r\n\r\n## ✨ Highlights\r\n\r\n- **Clean Account-Free Storefront** — Browse 24,200+ LewdZone titles with Discover spotlights, full server-backed catalog filters, 118+ dynamically synced tags, full-resolution screenshot lightboxes, ratings, sanitized changelogs, and Grid / Compact List view modes.\r\n- **Automated Transfer & Two-Tier Multi-Host Downloads** — Decodes `/go/#t=v1` links and resolves `/go/api.php` directly with Tier 1 native streaming (`Pixeldrain`, `Gofile`, `MEGA`, `Anonzip`, `Catbox`, `FileKnot`, `Transfaze`) and Tier 2 AdShield Safe Download View (`Buzzheavier`, `MediaFire`, `Vikingfile`, `AkiraBox`, `DataNodes`, `Workupload`, `UploadHaven`, `UploadNow`, `Mixdrop`).\r\n- **Power Library, Saves & Mods** — Engine-aware launching (Windows, macOS, Linux, Android ADB, HTML/Web, CG Packs), custom Collections, automated pre-update save backups/restore, 1-click Walkthrough & Mod placement, and RPG Maker RTP diagnostics.\r\n- **Built-In Privacy & Cross-OS Security** — Multi-layer AdShield, SFW Cover Blur, salted SHA-256 Launch PIN Lock, global `Ctrl+Shift+B` Boss Key, OS-encrypted Credentials Vault, full Electron renderer sandboxing, Windows SHA-256 Authenticode signing, macOS Hardened Runtime, and Android 11–16+ Scoped Storage + `PackageInstaller.Session`.\r\n- **Native Android Companion App** — Reuses the shared React + Modular SCSS UI and shared parsers with a responsive mobile bottom bar, native HTTPS downloader, `PackageInstaller` APK install flow, and mobile AdShield Safe Download View.\r\n\r\n## 🔎 What changed\r\n\r\n### 🆕 Added\r\n- **Desktop Storefront & Catalog** — Live `Discover`, `Browse Catalog`, and `Game Detail` views with TTL caching, 118+ dynamic tag sync, and decoded Walkthroughs & Extras naming/classification.\r\n- **Two-Tier Download Engine** — Smart Install failover, split-part archive group installs, concurrent queue scheduler (1–4), queue priority reordering, HTTP `Range` & MEGA pause/resume with `.part` persistence, live token-bucket bandwidth throttling, Live Mirror Health badges, and `7za` extraction with anti Zip-Slip checks.\r\n- **Game Library & Save Management** — Multi-OS executable discovery, playtime tracking, custom Collections & Shelves, local game imports, update checks, engine-aware save backup/restore (`Ren'Py`, `RPG Maker`, `Unity`, `Wolf RPG`, custom folders), and in-place save preservation on updates.\r\n- **Privacy, Appearance & System Tray** — System Tray with minimize-to-tray background downloads, native completion notifications, SFW Cover Blur, Launch PIN Lock, `Ctrl+Shift+B` Boss Key, 5 live CSS-variable accent presets (`Crimson`, `LZ Cyan`, `Violet`, `Emerald`, `Amber`), and OS-encrypted Host Credentials Vault.\r\n- **Native Android Companion App** — Capacitor Android app with `LewdZoneNativePlugin`, `ApkInstallReceiver`, and `SafeDownloadActivity`.\r\n- **Branded Installers & Documentation** — Windows NSIS Setup & Portable installers, macOS DMG & ZIP packages, Linux AppImage & DEB packages, Android APK, and full modular User & Developer mdBook documentation.\r\n\r\n### 🔐 Security\r\n- **AdShield & Artifact Safety** — EasyList/EasyPrivacy + custom LewdZone/file-host rules, pop-under kill, navigation domain guards, SHA-256/MD5 checksum verification, high-risk artifact screening, and strict XSS sanitization for scraped `changelogHtml`.\r\n- **Desktop Process Hardening** — Electron `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`, global `<webview>` block, session permission & device-permission denials, main-window navigation lock, directory-only `openFolder`, Windows `asInvoker` + SHA-256 RFC3161 signing, macOS Hardened Runtime + HTTPS-only ATS entitlements, and Linux `0700`/`0600` vault permissions.\r\n- **Android 11–16+ Hardening** — Scoped Storage app-private directories only, `PackageInstaller.Session` with explicit non-exported `ApkInstallReceiver`, HTTPS-only `network_security_config.xml`, cloud/device backup exclusion (`data_extraction_rules.xml`), hardened Edge-to-Edge `SafeDownloadActivity`, and R8 ProGuard keep rules.\r\n\r\n### 🛠 Fixed\r\n- **Walkthroughs & Extras Classification** — Displays decoded filenames/titles with item-first category labels (`Walkthrough`, `Guide`, `Mod`, `Save`, `Extra`) and filters out non-downloadable adblock-whitelist prompts.\r\n- **CSP & Theme Consistency** — Broadened renderer `img-src` to `'self' https: data: blob:`, unified all accent styles onto `--lz-accent*` CSS variables, propagated Credentials Vault cookies across FileKnot/Transfaze steps, and cleaned stale download queue IDs.\r\n\r\n## 🧭 Upgrade and action required\r\n\r\n| Platform | Package | Install Notes |\r\n|---|---|---|\r\n| **Windows (x64)** | `LewdZone-Launcher-0.1.0-win-x64-setup.exe` *(or `...-portable.exe`)* | Authenticode SHA-256 signed per-user install (`%LOCALAPPDATA%`, no Administrator UAC required). Games and saves stay safely inside OS AppData directories. |\r\n| **macOS (Apple Silicon)** | `LewdZone-Launcher-0.1.0-mac-arm64.dmg` *(or `...-.zip`)* | Requires macOS 12 Monterey or newer. Drag **LewdZone Launcher.app** into `Applications`. |\r\n| **Linux (x64)** | `LewdZone-Launcher-0.1.0-linux-x86_64.AppImage` *(or `...-amd64.deb`)* | Mark AppImage executable (`chmod +x`) or install via `sudo apt install ./LewdZone-Launcher-0.1.0-linux-amd64.deb`. |\r\n| **Android (11–16+)** | `LewdZone-Launcher-android-debug.apk` | Initial companion APK build. Enable *Install unknown apps* when prompted so Android can launch the system `PackageInstaller` for downloaded game APKs. |\r\n\r\n## ✅ Verification\r\n\r\n| Check | Result | Evidence |\r\n|---|---|---|\r\n| Multi-OS CI (Win / Linux / macOS) | Passed | GitHub Actions CI run `48265542106` (`check::type`, `build::all`, `build::android::sync`) |\r\n| Multi-OS Release Packaging & Windows Signing | Passed | GitHub Actions Release run `48265574037` (Windows signed NSIS + Portable, macOS DMG + ZIP, Linux AppImage + DEB, Android APK) |\r\n| Live Integration Smoke Test | Passed | `npm run check::live` (Home, Catalog, Game Detail, 118 live tags, Pixeldrain API, URL sanitizer) |\r\n| Documentation & Pages Deploy | Passed | mdBook site live via GitHub Actions Pages + 0 broken links across 16 Markdown chapters |\r\n| Secret Hygiene | Passed | No secrets, tokens, or local machine paths in tracked files or release notes |\r\n\r\n## 🔗 Links\r\n\r\n- Documentation: https://lewdzone-launcher.helix-origin.club/\r\n- Repository: https://github.com/HELIX-Origin-Dev/lewdzone-launcher\r\n- Changelog: https://github.com/HELIX-Origin-Dev/lewdzone-launcher/blob/main/CHANGELOG.md\r\n- Tag: https://github.com/HELIX-Origin-Dev/lewdzone-launcher/releases/tag/v0.1.0\r\n\r\n## 🙏 Thanks\r\n\r\nThanks to everyone supporting and testing **LewdZone Launcher** by **HELIX Origin**.",
+        "totalDownloads": 16,
+        "assets": [
+          {
+            "name": "LewdZone-Launcher-0.1.0-linux-amd64.deb",
+            "size": 94766324,
+            "downloadCount": 1,
+            "downloadUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/releases/download/v0.1.0/LewdZone-Launcher-0.1.0-linux-amd64.deb"
+          },
+          {
+            "name": "LewdZone-Launcher-0.1.0-linux-x86_64.AppImage",
+            "size": 121649485,
+            "downloadCount": 1,
+            "downloadUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/releases/download/v0.1.0/LewdZone-Launcher-0.1.0-linux-x86_64.AppImage"
+          },
+          {
+            "name": "LewdZone-Launcher-0.1.0-mac-arm64.dmg",
+            "size": 116330441,
+            "downloadCount": 1,
+            "downloadUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/releases/download/v0.1.0/LewdZone-Launcher-0.1.0-mac-arm64.dmg"
+          },
+          {
+            "name": "LewdZone-Launcher-0.1.0-mac-arm64.zip",
+            "size": 112160629,
+            "downloadCount": 1,
+            "downloadUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/releases/download/v0.1.0/LewdZone-Launcher-0.1.0-mac-arm64.zip"
+          },
+          {
+            "name": "LewdZone-Launcher-0.1.0-win-x64-portable.exe",
+            "size": 90519560,
+            "downloadCount": 1,
+            "downloadUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/releases/download/v0.1.0/LewdZone-Launcher-0.1.0-win-x64-portable.exe"
+          },
+          {
+            "name": "LewdZone-Launcher-0.1.0-win-x64-setup.exe",
+            "size": 97905832,
+            "downloadCount": 2,
+            "downloadUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/releases/download/v0.1.0/LewdZone-Launcher-0.1.0-win-x64-setup.exe"
+          },
+          {
+            "name": "LewdZone-Launcher-android-debug.apk",
+            "size": 4853431,
+            "downloadCount": 2,
+            "downloadUrl": "https://github.com/HELIX-Origin-Dev/lewdzone-launcher/releases/download/v0.1.0/LewdZone-Launcher-android-debug.apk"
+          }
+        ]
+      }
+    }
+  ]
+}

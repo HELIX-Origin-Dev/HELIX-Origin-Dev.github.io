@@ -1,0 +1,63 @@
+/**
+ * HELIX Origin Organization Portal — Central Configuration
+ * Edit `repoMeta` whenever flagship repos, icons, or custom docs titles change.
+ */
+
+export const PORTAL_CONFIG = {
+  orgLogin: 'HELIX-Origin-Dev',
+  orgDisplayName: 'HELIX Origin',
+  portalDomain: 'www.helix-origin.club',
+  healthWorkerUrl: 'https://health.helix-origin.club/health',
+  healthDashboardUrl: 'https://health.helix-origin.club/',
+  wildcardDocsBase: 'helix-origin.club',
+  cacheTtlMs: 5 * 60 * 1000, // 5-minute client-side cache for live GitHub API calls
+
+  // Meta repositories automatically hidden from the public project catalog
+  excludedRepos: ['.github', 'helix-origin-dev.github.io'],
+
+  // Giscus single-thread community integration (bound to HELIX-Origin-Dev/.github)
+  giscus: {
+    repo: 'HELIX-Origin-Dev/.github',
+    repoId: 'R_kgDOWCsWNg',
+    category: 'General',
+    categoryId: 'DIC_kwDOWCsWNs4DMY99',
+    mapping: 'specific',
+    term: 'HELIX Origin Community Portal',
+    strict: '1',
+    reactionsEnabled: '1',
+    emitMetadata: '0',
+    inputPosition: 'top',
+    lang: 'en',
+  },
+
+  // Per-repository curated metadata overrides (any unlisted org repo is still discovered automatically)
+  repoMeta: {
+    'lewdzone-launcher': {
+      displayName: 'LewdZone Launcher',
+      featured: true,
+      category: 'Desktop & Mobile Launcher',
+      fallbackDescription:
+        'Clean, account-free cross-platform storefront, two-tier multi-host download manager, game library, and native Android companion for LewdZone.',
+      docsTitle: 'LewdZone Launcher Docs',
+      docsUrl: 'https://lewdzone-launcher.helix-origin.club/',
+      icon: './assets/img/repos/lewdzone-launcher.png',
+      previewImage: './assets/img/repos/lewdzone-launcher-preview.png',
+      platforms: ['Windows', 'macOS', 'Linux', 'Android'],
+      topics: ['electron', 'react', 'typescript', 'capacitor', 'android', 'game-launcher'],
+    },
+  },
+};
+
+export const LANGUAGE_COLORS = {
+  TypeScript: '#3178c6',
+  JavaScript: '#f1e05a',
+  SCSS: '#c6538c',
+  CSS: '#563d7c',
+  HTML: '#e34c26',
+  Java: '#b07219',
+  Kotlin: '#A97BFF',
+  Rust: '#dea584',
+  Python: '#3572A5',
+  Shell: '#89e051',
+  PowerShell: '#012456',
+};

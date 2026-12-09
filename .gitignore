@@ -1,0 +1,15 @@
+# Local untracked helpers
+init-repo.bat
+HANDOFF.md
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+.env
+.env.*
+!.env.example
