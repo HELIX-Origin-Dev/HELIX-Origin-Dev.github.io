@@ -5,10 +5,10 @@
 # HELIX Origin — Organization Portal
 
 <p>
-  <a href="https://github.com/HELIX-Origin-Dev/HELIX-Origin-Dev.github.io/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/HELIX-Origin-Dev.github.io/pages.yml?branch=main&amp;label=Portal%20Deploy&amp;style=flat-square&amp;labelColor=090b12" alt="Portal Deploy" height="22" /></a>
-  <a href="https://github.com/HELIX-Origin-Dev/HELIX-Origin-Dev.github.io/actions/workflows/update-status.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/HELIX-Origin-Dev.github.io/update-status.yml?branch=main&amp;label=Status%20Sync&amp;style=flat-square&amp;labelColor=090b12" alt="Status Sync" height="22" /></a>
-  <a href="https://www.helix-origin.club/"><img src="https://img.shields.io/badge/Portal-www.helix--origin.club-f43f5e?style=flat-square&amp;labelColor=090b12" alt="Portal URL" height="22" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=flat-square&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/HELIX-Origin-Dev.github.io/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/HELIX-Origin-Dev.github.io/pages.yml?branch=main&amp;label=Portal%20Deploy&amp;style=plastic&amp;labelColor=090b12" alt="Portal Deploy" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/HELIX-Origin-Dev.github.io/actions/workflows/update-status.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/HELIX-Origin-Dev.github.io/update-status.yml?branch=main&amp;label=Status%20Sync&amp;style=plastic&amp;labelColor=090b12" alt="Status Sync" height="22" /></a>
+  <a href="https://www.helix-origin.club/"><img src="https://img.shields.io/badge/Portal-www.helix--origin.club-f43f5e?style=plastic&amp;labelColor=090b12" alt="Portal URL" height="22" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=plastic&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
 </p>
 
 Zero-build, modular static organization hub for **HELIX Origin** (`HELIX-Origin-Dev`), published via GitHub Actions Pages to **[www.helix-origin.club](https://www.helix-origin.club/)**.
