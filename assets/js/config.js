@@ -87,6 +87,19 @@ export const PORTAL_CONFIG = {
       platforms: ['Windows', 'PowerShell 5.1', 'PowerShell 7+'],
       topics: ['windows', 'powershell', 'tui', 'mklink', 'symlinks', 'ntfs'],
     },
+    'helix-standards': {
+      displayName: 'HELIX Standards',
+      featured: false,
+      category: 'Antigravity Plugin',
+      fallbackDescription:
+        'Official HELIX Origin Antigravity plugin containing always-on engineering guardrails, per-OS security baselines, Git/GitHub CLI rules, and cross-OS installers.',
+      docsTitle: 'HELIX Standards Docs',
+      docsUrl: 'https://helix-standards.helix-origin.club/',
+      icon: './assets/img/repos/helix-standards.png',
+      previewImage: './assets/img/repos/helix-standards-preview.png',
+      platforms: ['Windows', 'macOS', 'Linux'],
+      topics: ['antigravity', 'plugin', 'standards', 'skills', 'git', 'security'],
+    },
   },
 };
 
