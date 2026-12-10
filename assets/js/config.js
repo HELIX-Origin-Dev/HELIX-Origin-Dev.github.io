@@ -61,6 +61,19 @@ export const PORTAL_CONFIG = {
       platforms: ['Windows', 'macOS', 'Linux'],
       topics: ['electron', 'react', 'typescript', 'nhentai', 'doujin-reader', 'cbz'],
     },
+    'r34v-player': {
+      displayName: 'R34V Player',
+      featured: true,
+      category: 'Desktop & Mobile Video Client',
+      fallbackDescription:
+        'Ad-free cross-platform desktop & Android client with an enhanced HTML5 video player, progressive stream proxy, two-layer hard-filtering, account sync, and offline MP4 library for rule34video.com.',
+      docsTitle: 'R34V Player Docs',
+      docsUrl: 'https://r34v-player.helix-origin.club/',
+      icon: './assets/img/repos/r34v-player.png',
+      previewImage: './assets/img/repos/r34v-player-preview.png',
+      platforms: ['Windows', 'macOS', 'Linux', 'Android'],
+      topics: ['electron', 'react', 'typescript', 'capacitor', 'android', 'video-player', 'adblock'],
+    },
     'windows-cfa-manager': {
       displayName: 'Windows CFA Manager',
       featured: false,

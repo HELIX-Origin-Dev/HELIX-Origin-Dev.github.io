@@ -9,6 +9,7 @@ import {
   renderOrgHealthAndKpis,
   renderReleasesFeed,
   renderRepoGrid,
+  renderStatusKpis,
 } from './render.js';
 import { giscusThemeFor, initThemeToggle } from './theme.js';
 
@@ -89,6 +90,7 @@ function getFilteredRepos() {
 function renderAll() {
   const repos = currentPayload.repos || [];
   renderOrgHealthAndKpis(currentPayload);
+  renderStatusKpis(currentPayload);
   renderFeaturedSpotlight(repos, openReleaseModal);
   populateCategories(repos);
   renderRepoGrid(getFilteredRepos(), openReleaseModal);
@@ -141,6 +143,8 @@ async function refreshLive(force = false) {
       renderAll();
     } else if (health) {
       currentPayload = { ...currentPayload, domainHealth: health };
+      renderOrgHealthAndKpis(currentPayload);
+      renderStatusKpis(currentPayload);
       renderDomainHealth(health);
     }
   } catch (err) {

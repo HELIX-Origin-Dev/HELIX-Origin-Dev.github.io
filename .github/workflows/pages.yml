@@ -46,7 +46,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html CNAME health _site/
-          cp -r assets data _site/
+          cp -r assets data status _site/
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3

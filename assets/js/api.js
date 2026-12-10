@@ -58,7 +58,9 @@ export async function fetchDomainHealth(signal) {
  */
 export async function loadStaticSnapshot() {
   try {
-    const res = await fetch(`./data/status.json?t=${Math.floor(Date.now() / 60000)}`, {
+    const url = new URL('../../data/status.json', import.meta.url);
+    url.searchParams.set('t', String(Math.floor(Date.now() / 60000)));
+    const res = await fetch(url, {
       cache: 'no-cache',
     });
     if (!res.ok) return null;

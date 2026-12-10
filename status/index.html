@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://giscus.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://giscus.app; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self' https://api.github.com https://health.helix-origin.club; frame-src https://giscus.app;"
+    />
+    <title>HELIX Origin — System Status &amp; Live CI</title>
+    <meta
+      name="description"
+      content="Real-time Cloudflare domain &amp; edge health and live GitHub Actions CI workflow status across HELIX Origin projects."
+    />
+    <meta property="og:title" content="HELIX Origin — System Status &amp; Live CI" />
+    <meta
+      property="og:description"
+      content="Real-time domain edge health (*.helix-origin.club) and live GitHub Actions workflow runs for HELIX Origin."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.helix-origin.club/status/" />
+    <meta property="og:image" content="https://www.helix-origin.club/assets/img/og-card.png" />
+    <link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg" />
+    <link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/tokens.css" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/responsive.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../" aria-label="HELIX Origin Home">
+          <img src="../assets/img/logo.svg" alt="HELIX Origin" />
+          <span>HELIX Origin</span>
+          <span class="brand-tag">Status</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="../#spotlight-section">Flagships</a>
+          <a href="../#projects">Projects</a>
+          <a href="../#releases">Releases</a>
+          <a href="../#community">Community</a>
+        </nav>
+
+        <div class="header-actions">
+          <a
+            id="org-health-pill"
+            class="btn btn-icon status-icon-btn"
+            href="./"
+            aria-current="page"
+            aria-label="System Status: Checking..."
+            title="System Status: Checking..."
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span class="status-dot" aria-hidden="true"></span>
+          </a>
+          <button
+            id="theme-toggle"
+            class="btn btn-icon"
+            type="button"
+            aria-label="Toggle color theme"
+            title="Toggle Dark / Light Theme"
+          >
+            ☀
+          </button>
+          <a
+            class="btn btn-sm btn-primary"
+            href="https://github.com/HELIX-Origin-Dev"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub Org
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Status Overview Hero & KPIs -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-card">
+            <div class="hero-eyebrow">HELIX Origin • Infrastructure &amp; CI Telemetry</div>
+            <h1>System Status &amp; Live CI</h1>
+            <p>
+              Real-time Cloudflare edge health checks for <span class="mono">*.helix-origin.club</span> endpoints and
+              live GitHub Actions workflow runs across CI, Multi-OS Releases, and Documentation builds.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="../">← Back to Portal</a>
+              <a
+                class="btn"
+                href="https://health.helix-origin.club/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Raw Edge Health Worker
+              </a>
+              <button id="refresh-btn" class="btn" type="button">↻ Refresh Live</button>
+            </div>
+            <p id="sync-meta-text" class="section-subtitle" style="margin-top: 14px;">Loading live status...</p>
+            <div id="status-kpi-grid" class="kpi-grid" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Domain Edge Health (Cloudflare Worker) -->
+      <section id="domain-health" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Domain &amp; Edge Health (*.helix-origin.club)</h2>
+              <p id="domain-health-sub" class="section-subtitle">
+                Powered live by the <span class="mono">helix-health</span> Cloudflare Worker.
+              </p>
+            </div>
+            <a
+              class="btn btn-sm"
+              href="https://health.helix-origin.club/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Full Status Dashboard
+            </a>
+          </div>
+
+          <div class="ci-panel">
+            <div class="ci-table-wrap">
+              <table class="ci-table">
+                <thead>
+                  <tr>
+                    <th>Site</th>
+                    <th>Host</th>
+                    <th>Status</th>
+                    <th>HTTP</th>
+                    <th>Edge Latency</th>
+                  </tr>
+                </thead>
+                <tbody id="domain-health-tbody">
+                  <tr>
+                    <td colspan="5">Loading Cloudflare Worker health status...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live CI / Workflow Status Matrix -->
+      <section id="ci-status" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Live CI &amp; Workflow Status</h2>
+              <p class="section-subtitle">
+                Real-time latest GitHub Actions runs across CI, Multi-OS Releases, and Documentation builds.
+              </p>
+            </div>
+          </div>
+
+          <div class="ci-panel">
+            <div class="ci-table-wrap">
+              <table class="ci-table">
+                <thead>
+                  <tr>
+                    <th>Repository</th>
+                    <th>Workflow</th>
+                    <th>Status</th>
+                    <th>Ref / Commit</th>
+                    <th>Duration</th>
+                    <th>Updated</th>
+                  </tr>
+                </thead>
+                <tbody id="ci-tbody">
+                  <tr>
+                    <td colspan="6">Loading live workflow status...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>HELIX Origin</strong> (<span class="mono">HELIX-Origin-Dev</span>) •
+          <a href="https://www.helix-origin.club/">www.helix-origin.club</a>
+        </div>
+        <div class="footer-links">
+          <a href="../">Portal Home</a>
+          <a href="https://github.com/HELIX-Origin-Dev" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://health.helix-origin.club/" target="_blank" rel="noopener noreferrer">Edge Health Worker</a>
+          <a href="https://github.com/HELIX-Origin-Dev/.github/discussions" target="_blank" rel="noopener noreferrer">
+            Discussions
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="../assets/js/app.js"></script>
+  </body>
+</html>

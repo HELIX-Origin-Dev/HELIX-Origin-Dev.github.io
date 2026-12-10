@@ -45,16 +45,22 @@
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#spotlight-section">Flagships</a>
           <a href="#projects">Projects</a>
-          <a href="#ci-status">Live CI</a>
           <a href="#releases">Releases</a>
           <a href="#community">Community</a>
-          <a href="https://health.helix-origin.club/">Status</a>
         </nav>
 
         <div class="header-actions">
-          <a id="org-health-pill" class="status-pill" href="#ci-status" title="Live GitHub Actions Health">
-            <span class="status-dot"></span>
-            <span class="status-text-long">Checking CI...</span>
+          <a
+            id="org-health-pill"
+            class="btn btn-icon status-icon-btn"
+            href="./status/"
+            aria-label="System Status: Checking..."
+            title="System Status: Checking..."
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span class="status-dot" aria-hidden="true"></span>
           </a>
           <button
             id="theme-toggle"
@@ -91,7 +97,7 @@
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="#projects">Browse Projects</a>
-              <a class="btn" href="#ci-status">Live CI Status</a>
+              <a class="btn" href="./status/">System Status</a>
               <a class="btn" href="#releases">Latest Releases</a>
               <a class="btn btn-ghost" href="#community">Community Discussion</a>
             </div>
@@ -156,85 +162,6 @@
           </div>
 
           <div id="repo-grid" class="repo-grid" aria-live="polite"></div>
-        </div>
-      </section>
-
-      <!-- Live Domain Edge Health (Cloudflare Worker) -->
-      <section id="domain-health" class="section">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">Domain &amp; Edge Health (*.helix-origin.club)</h2>
-              <p id="domain-health-sub" class="section-subtitle">
-                Powered live by the <span class="mono">helix-health</span> Cloudflare Worker.
-              </p>
-            </div>
-            <a
-              class="btn btn-sm"
-              href="https://health.helix-origin.club/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open Full Status Dashboard
-            </a>
-          </div>
-
-          <div class="ci-panel">
-            <div class="ci-table-wrap">
-              <table class="ci-table">
-                <thead>
-                  <tr>
-                    <th>Site</th>
-                    <th>Host</th>
-                    <th>Status</th>
-                    <th>HTTP</th>
-                    <th>Edge Latency</th>
-                  </tr>
-                </thead>
-                <tbody id="domain-health-tbody">
-                  <tr>
-                    <td colspan="5">Loading Cloudflare Worker health status...</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Live CI / Workflow Status Matrix -->
-      <section id="ci-status" class="section">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">Live CI &amp; Workflow Status</h2>
-              <p class="section-subtitle">
-                Real-time latest GitHub Actions runs across CI, Multi-OS Releases, and Documentation builds.
-              </p>
-            </div>
-          </div>
-
-          <div class="ci-panel">
-            <div class="ci-table-wrap">
-              <table class="ci-table">
-                <thead>
-                  <tr>
-                    <th>Repository</th>
-                    <th>Workflow</th>
-                    <th>Status</th>
-                    <th>Ref / Commit</th>
-                    <th>Duration</th>
-                    <th>Updated</th>
-                  </tr>
-                </thead>
-                <tbody id="ci-tbody">
-                  <tr>
-                    <td colspan="6">Loading live workflow status...</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -310,7 +237,7 @@
         <div class="footer-links">
           <a href="https://github.com/HELIX-Origin-Dev" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="https://lewdzone-launcher.helix-origin.club/" target="_blank" rel="noopener noreferrer">Docs</a>
-          <a href="https://health.helix-origin.club/" target="_blank" rel="noopener noreferrer">Health Status</a>
+          <a href="./status/">System Status</a>
           <a href="https://github.com/HELIX-Origin-Dev/.github/discussions" target="_blank" rel="noopener noreferrer">
             Discussions
           </a>

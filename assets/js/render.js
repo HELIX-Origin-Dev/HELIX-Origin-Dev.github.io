@@ -105,6 +105,16 @@ function classifyAssetOS(fileName) {
   return 'Package';
 }
 
+function getFilteredHealthSites(domainHealth) {
+  const excludedHosts = new Set([
+    ...(PORTAL_CONFIG.excludedHealthHosts || []).map((h) => h.toLowerCase()),
+    String(window.location.hostname || '').toLowerCase(),
+  ]);
+  return (domainHealth?.sites || []).filter(
+    (s) => !excludedHosts.has(String(s.host || '').toLowerCase())
+  );
+}
+
 export function renderOrgHealthAndKpis(payload) {
   const repos = payload.repos || [];
   const allRuns = repos.flatMap((r) => r.workflows || []);
@@ -112,35 +122,53 @@ export function renderOrgHealthAndKpis(payload) {
   const failingRuns = allRuns.filter((w) => w.conclusion === 'failure' || w.conclusion === 'timed_out').length;
   const activeRuns = allRuns.filter((w) => w.status === 'in_progress' || w.status === 'queued').length;
 
+  const sites = getFilteredHealthSites(payload.domainHealth);
+  const unhealthyDomains = sites.filter((s) => !s.ok).length;
+
   const totalStars = repos.reduce((sum, r) => sum + (r.stars || 0), 0);
   const totalDownloads = repos.reduce((sum, r) => sum + (r.latestRelease?.totalDownloads || 0), 0);
   const latestRel = repos.map((r) => r.latestRelease).filter(Boolean)[0] || null;
 
-  // Header overall health pill
+  const tone =
+    failingRuns > 0 || unhealthyDomains > 0
+      ? 'fail'
+      : activeRuns > 0
+        ? 'warn'
+        : allRuns.length > 0 || sites.length > 0
+          ? 'ok'
+          : '';
+
+  let summary = 'Checking Status...';
+  if (failingRuns > 0 || unhealthyDomains > 0) {
+    const parts = [];
+    if (unhealthyDomains > 0) {
+      parts.push(`${unhealthyDomains} Domain${unhealthyDomains === 1 ? '' : 's'} Unhealthy`);
+    }
+    if (failingRuns > 0) {
+      parts.push(`${failingRuns} Workflow${failingRuns === 1 ? '' : 's'} Failing`);
+    }
+    summary = parts.join(' • ');
+  } else if (activeRuns > 0) {
+    summary = `${activeRuns} Build Running`;
+  } else if (allRuns.length > 0 || sites.length > 0) {
+    summary = 'All Systems Operational';
+  }
+
+  // Header overall health indicator
   const headerPill = document.getElementById('org-health-pill');
   if (headerPill) {
-    headerPill.className =
-      failingRuns > 0
-        ? 'status-pill is-fail'
-        : activeRuns > 0
-          ? 'status-pill is-warn'
-          : allRuns.length > 0
-            ? 'status-pill is-ok'
-            : 'status-pill';
-    headerPill.textContent = '';
-    headerPill.appendChild(el('span', 'status-dot'));
-    const txt = el(
-      'span',
-      'status-text-long',
-      failingRuns > 0
-        ? `${failingRuns} Workflow Failing`
-        : activeRuns > 0
-          ? `${activeRuns} Build Running`
-          : allRuns.length > 0
-            ? 'All Systems Operational'
-            : 'Live Status Ready'
-    );
-    headerPill.appendChild(txt);
+    if (headerPill.classList.contains('status-icon-btn')) {
+      headerPill.classList.remove('is-ok', 'is-warn', 'is-fail');
+      if (tone) headerPill.classList.add(`is-${tone}`);
+      const label = `System Status: ${summary}`;
+      headerPill.title = label;
+      headerPill.setAttribute('aria-label', label);
+    } else {
+      headerPill.className = tone ? `status-pill is-${tone}` : 'status-pill';
+      headerPill.textContent = '';
+      headerPill.appendChild(el('span', 'status-dot'));
+      headerPill.appendChild(el('span', 'status-text-long', summary));
+    }
   }
 
   // KPI strip
@@ -185,6 +213,54 @@ export function renderOrgHealthAndKpis(payload) {
         ? ` • API quota ${payload.rateLimit.remaining}/${payload.rateLimit.limit}`
         : '';
     syncEl.textContent = `${srcLabel} • Updated ${formatRelativeTime(payload.generatedAt)}${rl}`;
+  }
+}
+
+export function renderStatusKpis(payload) {
+  const kpiWrap = document.getElementById('status-kpi-grid');
+  if (!kpiWrap) return;
+
+  const repos = payload.repos || [];
+  const allRuns = repos.flatMap((r) => r.workflows || []);
+  const passingRuns = allRuns.filter((w) => w.conclusion === 'success').length;
+  const failingRuns = allRuns.filter((w) => w.conclusion === 'failure' || w.conclusion === 'timed_out').length;
+  const activeRuns = allRuns.filter((w) => w.status === 'in_progress' || w.status === 'queued').length;
+
+  const sites = getFilteredHealthSites(payload.domainHealth);
+  const okSites = sites.filter((s) => s.ok).length;
+  const unhealthySites = sites.length - okSites;
+  const latencies = sites.map((s) => s.latencyMs).filter((ms) => typeof ms === 'number' && ms >= 0);
+  const avgMs = latencies.length ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length) : null;
+
+  kpiWrap.textContent = '';
+  const items = [
+    {
+      label: 'Domains Operational',
+      value: sites.length ? `${okSites}/${sites.length}` : '—',
+      sub: unhealthySites ? `${unhealthySites} unhealthy` : sites.length ? 'All endpoints healthy' : 'Waiting on worker',
+    },
+    {
+      label: 'CI Workflows Passing',
+      value: allRuns.length ? `${passingRuns}/${allRuns.length}` : '—',
+      sub: failingRuns ? `${failingRuns} need attention` : 'Latest workflow runs',
+    },
+    {
+      label: 'Active Runs',
+      value: String(activeRuns),
+      sub: activeRuns ? 'Currently queued or running' : 'Idle across org',
+    },
+    {
+      label: 'Avg Edge Latency',
+      value: avgMs !== null ? `${avgMs} ms` : '—',
+      sub: sites.length ? 'Measured from Cloudflare edge' : 'Waiting on edge telemetry',
+    },
+  ];
+  for (const item of items) {
+    const card = el('div', 'kpi-card');
+    card.appendChild(el('div', 'kpi-label', item.label));
+    card.appendChild(el('div', 'kpi-value', item.value));
+    card.appendChild(el('div', 'kpi-sub', item.sub));
+    kpiWrap.appendChild(card);
   }
 }
 
@@ -366,13 +442,7 @@ export function renderDomainHealth(domainHealth) {
   if (!tbody) return;
   tbody.textContent = '';
 
-  const excludedHosts = new Set([
-    ...(PORTAL_CONFIG.excludedHealthHosts || []).map((h) => h.toLowerCase()),
-    String(window.location.hostname || '').toLowerCase(),
-  ]);
-  const sites = (domainHealth?.sites || []).filter(
-    (s) => !excludedHosts.has(String(s.host || '').toLowerCase())
-  );
+  const sites = getFilteredHealthSites(domainHealth);
 
   if (sub && domainHealth?.checkedAt) {
     const allOk = sites.length > 0 && sites.every((s) => s.ok);

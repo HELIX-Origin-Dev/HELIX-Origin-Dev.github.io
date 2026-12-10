@@ -134,6 +134,52 @@
   background: var(--fail);
 }
 
+/* Header Status Icon Button */
+.status-icon-btn {
+  position: relative;
+}
+
+.status-icon-btn svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.status-icon-btn .status-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  box-shadow: 0 0 0 2px var(--bg-elevated);
+}
+
+.status-icon-btn.is-ok .status-dot {
+  background: var(--ok);
+}
+
+.status-icon-btn.is-warn .status-dot {
+  background: var(--warn);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.status-icon-btn.is-fail {
+  border-color: var(--fail-border);
+  color: var(--fail);
+}
+
+.status-icon-btn.is-fail .status-dot {
+  background: var(--fail);
+}
+
+.status-icon-btn[aria-current='page'] {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
