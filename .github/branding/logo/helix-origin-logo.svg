@@ -10,7 +10,7 @@
       <stop offset="100%" stop-color="#f43f5e"/>
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#hxBg)" stroke="url(#hxAccent)" stroke-width="2.5"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="13.75" fill="url(#hxBg)" stroke="url(#hxAccent)" stroke-width="1.75"/>
   <path d="M18 16C18 28 46 36 46 48" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
   <path d="M46 16C46 28 18 36 18 48" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round"/>
   <line x1="22" y1="22" x2="42" y2="22" stroke="#e2e8f0" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
