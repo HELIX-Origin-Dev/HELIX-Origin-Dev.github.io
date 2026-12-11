@@ -56,3 +56,14 @@ Official logos, icons, banners, avatars, and social preview images for **HELIX O
 ```bash
 node scripts/generate-brand-assets.mjs
 ```
+
+## Regeneration (brand-only)
+
+Social cards and banners contain no UI screenshots, version numbers, or account claims, so they never go stale. Regenerate from the repo root:
+
+```powershell
+node scripts/assets/generate-social-preview.mjs
+node scripts/assets/generate-banners.mjs
+```
+
+Both require Windows (.NET System.Drawing).
