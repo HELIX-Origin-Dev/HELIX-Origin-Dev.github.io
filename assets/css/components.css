@@ -3,6 +3,15 @@
    ========================================================================== */
 
 /* Top Navigation Bar */
+/* Include placeholders must not become layout boxes: a wrapper div
+   around the sticky header confines stickiness to the wrapper's own
+   height, so the bar (and hamburger) scrolls away. display:contents
+   lets the injected header participate directly in page layout. */
+[data-include="header"],
+[data-include="footer"] {
+  display: contents;
+}
+
 .site-header {
   position: sticky;
   top: 0;
