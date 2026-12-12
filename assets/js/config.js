@@ -93,8 +93,8 @@ export const PORTAL_CONFIG = {
   // the thread TITLE by the generator; explicit title
   // prefixes ([Help], [Troubleshooting], [Feature Request]) win.
   // Threads matching nothing fall back to the General topic.
-  // Legacy "<Project> — Q&A" threads classify to General (they are
-  // threads, not per-project categories).
+  // Non-announcement categories each have a single seeded purpose
+  // thread (e.g. the one Q&A thread) — no per-project threads.
   discussionTopics: [
     {
       name: 'Help & Support',

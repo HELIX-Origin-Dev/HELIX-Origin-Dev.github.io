@@ -265,7 +265,7 @@ export function renderStatusKpis(payload) {
   }
 }
 
-export function renderFeaturedSpotlight(repos, onOpenRelease, qaByProject = {}) {
+export function renderFeaturedSpotlight(repos, onOpenRelease) {
   const container = document.getElementById('spotlight-container');
   const section = document.getElementById('spotlight-section');
   if (!container || !section) return;
@@ -356,9 +356,6 @@ export function renderFeaturedSpotlight(repos, onOpenRelease, qaByProject = {}) 
     if (item.docsUrl) {
       actions.appendChild(safeExternalLink(item.docsUrl, 'btn btn-sm', 'Docs'));
     }
-    if (qaByProject[item.name]) {
-      actions.appendChild(safeExternalLink(qaByProject[item.name].url, 'btn btn-sm', 'Q&A'));
-    }
     actions.appendChild(safeExternalLink(item.htmlUrl, 'btn btn-sm btn-ghost', 'GitHub Repo'));
     body.appendChild(actions);
 
@@ -369,7 +366,7 @@ export function renderFeaturedSpotlight(repos, onOpenRelease, qaByProject = {}) 
   container.appendChild(grid);
 }
 
-export function renderRepoGrid(repos, onOpenRelease, qaByProject = {}) {
+export function renderRepoGrid(repos, onOpenRelease) {
   const grid = document.getElementById('repo-grid');
   if (!grid) return;
   grid.textContent = '';
@@ -431,9 +428,6 @@ export function renderRepoGrid(repos, onOpenRelease, qaByProject = {}) {
     actions.appendChild(safeExternalLink(repo.htmlUrl, 'btn btn-sm btn-primary', 'Repository'));
     if (repo.docsUrl) {
       actions.appendChild(safeExternalLink(repo.docsUrl, 'btn btn-sm', 'Docs'));
-    }
-    if (qaByProject[repo.name]) {
-      actions.appendChild(safeExternalLink(qaByProject[repo.name].url, 'btn btn-sm', 'Q&A'));
     }
     if (repo.latestRelease) {
       const relBtn = el('button', 'btn btn-sm', `Release ${repo.latestRelease.tagName}`);

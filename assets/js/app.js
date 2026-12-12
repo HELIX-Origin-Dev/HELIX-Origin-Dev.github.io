@@ -93,9 +93,9 @@ function renderAll() {
   const repos = currentPayload.repos || [];
   renderOrgHealthAndKpis(currentPayload);
   renderStatusKpis(currentPayload);
-  renderFeaturedSpotlight(repos, openReleaseModal, qaByProject());
+  renderFeaturedSpotlight(repos, openReleaseModal);
   populateCategories(repos);
-  renderRepoGrid(getFilteredRepos(), openReleaseModal, qaByProject());
+  renderRepoGrid(getFilteredRepos(), openReleaseModal);
   renderDomainHealth(currentPayload.domainHealth || null);
   renderCIMatrix(repos);
   renderReleasesFeed(repos, openReleaseModal, releasesThread());
@@ -185,20 +185,6 @@ function handleDiscussionSelect(thread) {
 
 let discussionsData = null;
 
-function qaByProject() {
-  // Legacy per-project "<Project> — Q&A" threads (now ordinary
-  // threads inside Q&A > General topic) still power the card
-  // Q&A shortcut buttons; matched by exact title, not by any
-  // per-project category (there are none anymore).
-  const map = {};
-  const qa = discussionsData?.threads?.qa || [];
-  for (const [repoKey, meta] of Object.entries(PORTAL_CONFIG.repoMeta || {})) {
-    const hit = qa.find((t) => t.title === `${meta.displayName} — Q&A`);
-    if (hit) map[repoKey] = hit;
-  }
-  return map;
-}
-
 function releasesThread() {
   // Standing Releases purpose thread in Announcements (release
   // announcements are comments posted into it).
@@ -272,17 +258,17 @@ async function bootstrap() {
 
   searchInput?.addEventListener('input', (e) => {
     filterState.query = e.target.value || '';
-    renderRepoGrid(getFilteredRepos(), openReleaseModal, qaByProject());
+    renderRepoGrid(getFilteredRepos(), openReleaseModal);
   });
 
   categoryFilter?.addEventListener('change', (e) => {
     filterState.category = e.target.value || 'all';
-    renderRepoGrid(getFilteredRepos(), openReleaseModal, qaByProject());
+    renderRepoGrid(getFilteredRepos(), openReleaseModal);
   });
 
   sortSelect?.addEventListener('change', (e) => {
     filterState.sort = e.target.value || 'featured';
-    renderRepoGrid(getFilteredRepos(), openReleaseModal, qaByProject());
+    renderRepoGrid(getFilteredRepos(), openReleaseModal);
   });
 
   refreshBtn?.addEventListener('click', () => void refreshLive(true));

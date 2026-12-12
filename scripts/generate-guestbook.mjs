@@ -30,9 +30,9 @@
  *
  * data/discussions.json is generated at deploy time and gitignored,
  * exactly like data/status.json. Thread routing is deterministic:
- * Q&A threads are found by exact "<Project> — Q&A" title + category,
- * announcement threads by subcategory membership (exact release-name
- * titles for announcer-created releases).
+ * every thread in the Q&A/General primaries is collected and
+ * topic-classified; announcement purpose threads are found by
+ * exact title (Releases/Docs/General) in Announcements.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -298,7 +298,7 @@ const TOPIC_PREFIX_MAP = [
  *  model): explicit [prefix] in the title wins, then keyword match
  *  against the TITLE only (config discussionTopics), else the
  *  General fallback. Title-only keeps seeded boilerplate bodies
- *  from misclassifying threads (legacy "<Project> — Q&A" threads
+ *  from misclassifying threads (the single seeded Q&A thread
  *  land in the General topic). */
 function classifyTopic(summary) {
   const title = String(summary.title || '');
@@ -412,7 +412,7 @@ async function main() {
         qaThreads.push({ project: repoKey, projectName: meta.displayName, ...(await shapeThread(found)) });
       }
       threads[def.key] = qaThreads;
-      console.log(`Thread group ${def.key} (${def.category}, per-project): ${qaThreads.length} thread(s)`);
+      console.log(`Thread group ${def.key} (${def.category}): ${qaThreads.length} thread(s)`);
       continue;
     }
 
