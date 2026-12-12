@@ -17,8 +17,12 @@ body {
   margin: 0;
   min-height: 100vh;
   /* Guardrail: decorative layers must never create a horizontal
-     scrollbar on small screens (page scrolls vertically only). */
+     scrollbar on small screens (page scrolls vertically only).
+     `clip` (not `hidden`) so position:sticky header keeps working:
+     overflow:hidden on an ancestor creates a scroll container that
+     breaks sticky in some engines. */
   overflow-x: hidden;
+  overflow-x: clip;
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.6;
