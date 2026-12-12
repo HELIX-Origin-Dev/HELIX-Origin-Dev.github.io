@@ -27,6 +27,7 @@ Zero-build, modular static organization hub for **HELIX Origin** (`HELIX-Origin-
 ```text
 HELIX-Origin-Dev.github.io/
 ├── CNAME                           # www.helix-origin.club
+├── _config.yml                     # Site config (just-the-docs-style; runtime-loaded, config.js defaults as fallback)
 ├── index.html                      # Portal home (hero, Flagships, Community) & strict CSP
 ├── projects/index.html             # /projects/ — Organization Repositories directory (own page)
 ├── releases/index.html             # /releases/ — Latest Releases & Downloads (own page)
@@ -35,7 +36,9 @@ HELIX-Origin-Dev.github.io/
 ├── data/discussions.json           # CI-generated discussion threads + roles (gitignored, never committed)
 ├── assets/
 │   ├── css/                        # Modular CSS (tokens, base, components, responsive)
-│   ├── js/                         # Modular ESM JS (config, api, render, theme, app)
+│   ├── js/                         # Modular ESM JS (config, site-config, api, render, theme, app)
+│   │   ├── includes/               # _includes/ analogue: header/footer partials (nav from _config.yml)
+│   │   └── vendor/                 # Vendored js-yaml (MIT; see js-yaml-LICENSE.txt)
 │   └── img/                        # Brand SVG logo + 256x256 per-repo icons
 ├── scripts/
 │   ├── update-status.mjs           # Node snapshot updater used by GitHub Actions

@@ -1,0 +1,60 @@
+# HELIX Origin portal site configuration
+#
+# Modeled on Jekyll / just-the-docs `_config.yml` conventions, adapted
+# to this zero-build site: the file is fetched at runtime by
+# assets/js/site-config.js, parsed with the vendored js-yaml
+# (assets/js/vendor/), and merged over the defaults in
+# assets/js/config.js. If this file is missing or invalid, the site
+# falls back to the config.js defaults unchanged.
+#
+# Layout/data conventions mirrored from just-the-docs:
+#   _config.yml        this file (site config + nav + aux links)
+#   _includes/         assets/js/includes/ (header/footer partials)
+#   _layouts/          page shells (index.html, projects/, releases/,
+#                      status/ <index.html> with front-matter comments)
+#   _sass/             assets/css/ modules (tokens/base/components/responsive)
+
+title: HELIX Origin
+description: Official organization hub for HELIX Origin — live GitHub Actions CI status, open-source project catalog, multi-OS releases, documentation, and community discussions.
+logo: /assets/img/logo.svg
+color_scheme: dark
+
+# Auxiliary links shown in the header (just-the-docs `aux_links`).
+aux_links:
+  GitHub Org: https://github.com/HELIX-Origin-Dev
+
+org:
+  login: HELIX-Origin-Dev
+  display_name: HELIX Origin
+
+portal:
+  domain: www.helix-origin.club
+  health_worker_url: https://health.helix-origin.club/health
+  health_dashboard_url: https://health.helix-origin.club/
+  wildcard_docs_base: helix-origin.club
+
+# Top navigation (just-the-docs `nav_order` ordering). URLs are
+# site-root-relative; the header include rebases them per page depth.
+# System Status is intentionally NOT a nav item: the header status
+# button already links there on every page.
+nav:
+  - title: Flagships
+    url: /#spotlight-section
+    nav_order: 1
+  - title: Projects
+    url: /projects/
+    nav_order: 2
+  - title: Releases
+    url: /releases/
+    nav_order: 3
+  - title: Community
+    url: /#community
+    nav_order: 4
+
+footer:
+  content: HELIX Origin (HELIX-Origin-Dev) — www.helix-origin.club
+
+search:
+  enabled: false
+
+heading_anchors: true

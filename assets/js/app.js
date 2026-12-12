@@ -14,6 +14,8 @@ import {
   renderStatusKpis,
 } from './render.js';
 import { giscusThemeFor, initThemeToggle } from './theme.js';
+import { loadSiteConfig } from './site-config.js';
+import { renderIncludes } from './includes/render.js';
 
 let currentPayload = {
   generatedAt: new Date().toISOString(),
@@ -312,6 +314,13 @@ async function refreshLive(force = false) {
 }
 
 async function bootstrap() {
+  // Site config (_config.yml, just-the-docs style) merges over
+  // config.js defaults; any failure leaves defaults untouched.
+  // Includes (header/footer partials) render next, before theme
+  // toggle / hamburger wiring attaches to the injected controls.
+  await loadSiteConfig();
+  renderIncludes();
+
   const initialTheme = initThemeToggle();
 
   // Mobile hamburger menu (button/panel only rendered <=980px via

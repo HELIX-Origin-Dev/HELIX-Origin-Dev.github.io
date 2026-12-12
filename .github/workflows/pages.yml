@@ -51,7 +51,7 @@ jobs:
       - name: Assemble clean site directory
         run: |
           mkdir -p _site
-          cp index.html CNAME _site/
+          cp index.html CNAME _config.yml _site/
           cp -r assets data status projects releases _site/
           printf '{"status":"ok","service":"helix-origin-portal","domain":"www.helix-origin.club"}\n' > _site/health
 

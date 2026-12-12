@@ -1,4 +1,13 @@
 <!doctype html>
+<!--
+---
+title: System Status & Live CI
+permalink: /status/
+layout: page
+nav_order: 4
+parent: Portal
+---
+-->
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
@@ -34,70 +43,7 @@
     <link rel="stylesheet" href="../assets/css/responsive.css?v=20261212g" />
   </head>
   <body>
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="brand" href="../" aria-label="HELIX Origin Home">
-          <img src="../assets/img/logo.svg" alt="HELIX Origin" />
-          <span>HELIX Origin</span>
-        </a>
-
-        <nav class="nav-links" aria-label="Primary navigation">
-          <a href="../#spotlight-section">Flagships</a>
-          <a href="../projects/">Projects</a>
-          <a href="../releases/">Releases</a>
-          <a href="../#community">Community</a>
-        </nav>
-
-        <div class="header-actions">
-          <button
-            id="nav-toggle"
-            class="btn btn-icon nav-toggle"
-            type="button"
-            aria-label="Toggle navigation menu"
-            aria-expanded="false"
-            aria-controls="mobile-nav"
-          >
-            ☰
-          </button>
-          <a
-            id="org-health-pill"
-            class="btn btn-icon status-icon-btn"
-            href="./"
-            aria-current="page"
-            aria-label="System Status: Checking..."
-            title="System Status: Checking..."
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-            </svg>
-            <span class="status-dot" aria-hidden="true"></span>
-          </a>
-          <button
-            id="theme-toggle"
-            class="btn btn-icon"
-            type="button"
-            aria-label="Toggle color theme"
-            title="Toggle Dark / Light Theme"
-          >
-            ☀
-          </button>
-          <a
-            class="btn btn-sm btn-primary"
-            href="https://github.com/HELIX-Origin-Dev"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub Org
-          </a>
-        </div>
-      </div>
-      <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
-        <a href="../#spotlight-section">Flagships</a>
-        <a href="../projects/">Projects</a>
-        <a href="../releases/">Releases</a>
-        <a href="../#community">Community</a>
-      </nav>
-    </header>
+    <div data-include="header" data-root="../" data-current="status"></div>
 
     <main id="top">
       <!-- Status Overview Hero & KPIs -->
@@ -208,22 +154,7 @@
       </section>
     </main>
 
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <div>
-          <strong>HELIX Origin</strong> (<span class="mono">HELIX-Origin-Dev</span>) •
-          <a href="https://www.helix-origin.club/">www.helix-origin.club</a>
-        </div>
-        <div class="footer-links">
-          <a href="../">Portal Home</a>
-          <a href="https://github.com/HELIX-Origin-Dev" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://health.helix-origin.club/" target="_blank" rel="noopener noreferrer">Edge Health Worker</a>
-          <a href="https://github.com/HELIX-Origin-Dev/.github/discussions" target="_blank" rel="noopener noreferrer">
-            Discussions
-          </a>
-        </div>
-      </div>
-    </footer>
+    <div data-include="footer" data-root="../"></div>
 
     <script type="module" src="../assets/js/app.js?v=20261212g"></script>
   </body>
