@@ -122,12 +122,15 @@ export const PORTAL_CONFIG = {
   // announcer comments. Announcements is additionally the only
   // category where only maintainers may create new threads
   // (GitHub category setting), panel-only, never a sidebar primary.
+  // Explainer threads are simply titled "Instructions" (one per
+  // category) so they are easy to tell apart from discussion
+  // threads; announcement purpose threads keep their purpose names.
   seededThreads: [
-    { category: 'Q&A', title: 'Q&A' },
-    { category: 'General', title: 'Guestbook & Comments' },
-    { category: 'Ideas', title: 'Ideas & Suggestions' },
-    { category: 'Polls', title: 'Community Polls' },
-    { category: 'Show and tell', title: 'Show and tell' },
+    { category: 'Q&A', title: 'Instructions' },
+    { category: 'General', title: 'Instructions' },
+    { category: 'Ideas', title: 'Instructions' },
+    { category: 'Polls', title: 'Instructions' },
+    { category: 'Show and tell', title: 'Instructions' },
     { category: 'Announcements', title: 'Releases' },
     { category: 'Announcements', title: 'Docs' },
     { category: 'Announcements', title: 'General' },

@@ -786,9 +786,8 @@
 }
 
 .explainer-body {
-  max-height: 180px;
-  overflow-y: auto;
-  padding-right: 4px;
+  /* Full instructions visible without inner scrolling: the block
+     grows with its content (page scrolls, block never crops). */
 }
 
 .disc-crumb {
@@ -1074,9 +1073,7 @@
 }
 
 .announcement-body {
-  max-height: 260px;
-  overflow-y: auto;
-  padding-right: 4px;
+  /* Full announcement comment visible without inner scrolling. */
 }
 
 /* Comment box: compact, in the right column beside/under the
