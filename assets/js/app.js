@@ -1,5 +1,5 @@
 import { PORTAL_CONFIG } from './config.js';
-import { fetchDomainHealth, fetchLiveOrgStatus, loadStaticSnapshot } from './api.js';
+import { enrichClientOs, fetchDomainHealth, fetchLiveOrgStatus, loadStaticSnapshot } from './api.js';
 import {
   closeReleaseModal,
   openReleaseModal,
@@ -202,6 +202,14 @@ async function bootstrap() {
       searchInput?.focus();
     }
   });
+
+  // Enrich OS detection with async high-entropy hints (Chromium) so the
+  // first paint already picks the correct-arch installer; bounded so a
+  // slow hint promise can never block rendering (sync detection is used).
+  await Promise.race([
+    enrichClientOs().catch(() => undefined),
+    new Promise((resolve) => setTimeout(resolve, 600)),
+  ]);
 
   // 1. Instant first paint from `data/status.json` snapshot
   const snap = await loadStaticSnapshot();

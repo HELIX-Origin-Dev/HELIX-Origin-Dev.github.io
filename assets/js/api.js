@@ -71,25 +71,87 @@ export async function loadStaticSnapshot() {
 }
 
 /**
- * Detects the visitor's OS (and a best-effort arch) from the user agent so
- * Download buttons can point straight at the right installer asset:
- * Windows -> setup .exe, macOS -> .dmg, Linux -> AppImage, Android -> .apk.
+ * Detects the visitor's OS (and a best-effort arch) so Download buttons can
+ * point straight at the right installer asset: Windows -> setup .exe,
+ * macOS -> .dmg, Linux -> AppImage, Android -> .apk.
+ *
+ * Layered, cross-browser strategy:
+ *  1. `navigator.userAgentData.platform` (Chromium browsers) — not frozen.
+ *  2. Async high-entropy hints (`architecture`) via enrichClientOs() —
+ *     the only reliable arch signal (UA strings are frozen; every modern
+ *     Mac UA claims "Intel Mac OS X", even on Apple Silicon).
+ *  3. UA-string parsing (Safari/Firefox): Android before Linux (Android UAs
+ *     contain "Linux"), iPadOS masquerading as macOS is caught via
+ *     multi-touch (`maxTouchPoints > 1` with a Macintosh UA), ChromeOS
+ *     (CrOS) counts as Linux (it runs Linux apps), ARM tokens map to arm64.
  */
 export function detectClientOs(nav = typeof navigator !== 'undefined' ? navigator : undefined) {
   if (!nav) return { os: 'unknown', arch: 'x64' };
   const ua = String(nav.userAgent || '');
-  const platform = String(nav.userAgentData?.platform || nav.platform || '');
-  const s = `${platform} ${ua}`.toLowerCase();
+  const uadPlatform = String(nav.userAgentData?.platform || '');
+  const s = `${uadPlatform} ${String(nav.platform || '')} ${ua}`.toLowerCase();
   if (/android/.test(s)) return { os: 'android', arch: 'arm64' };
   if (/iphone|ipad|ipod/.test(s)) return { os: 'ios', arch: 'arm64' };
-  if (/windows|win32|win64/.test(s)) return { os: 'windows', arch: 'x64' };
-  // UA string is frozen ("Intel Mac OS X" even on Apple Silicon), so the
-  // high-entropy architecture hint would be needed for certainty; default
-  // to arm64, which matches current macOS assets (picker falls back to any
-  // mac .dmg when no arch-specific asset exists).
-  if (/macintosh|mac os/.test(s)) return { os: 'macos', arch: 'arm64' };
-  if (/linux/.test(s)) return { os: 'linux', arch: 'x64' };
+  if (/windows|win32|win64/.test(s)) return { os: 'windows', arch: /arm/.test(s) ? 'arm64' : 'x64' };
+  if (/cros|chrome os/.test(s)) return { os: 'linux', arch: /aarch64|arm/.test(s) ? 'arm64' : 'x64' };
+  if (/macintosh|mac os|macintel/.test(s)) {
+    // iPadOS Safari sends a desktop Macintosh UA; multi-touch is the
+    // standard discriminator (Macs have no touchscreens in practice).
+    if (Number(nav.maxTouchPoints || 0) > 1) return { os: 'ios', arch: 'arm64' };
+    return { os: 'macos', arch: 'arm64' };
+  }
+  if (/linux/.test(s))
+    return { os: 'linux', arch: /aarch64|armv[78]/.test(s) ? 'arm64' : 'x64' };
   return { os: 'unknown', arch: 'x64' };
+}
+
+function osFromPlatformToken(platform) {
+  const s = String(platform || '').toLowerCase();
+  if (/android/.test(s)) return 'android';
+  if (/ios/.test(s)) return 'ios';
+  if (/windows/.test(s)) return 'windows';
+  if (/chrome os|cros/.test(s)) return 'linux';
+  if (/macos|mac/.test(s)) return 'macos';
+  if (/linux/.test(s)) return 'linux';
+  return null;
+}
+
+/**
+ * Full detection: sync layered detection plus async high-entropy
+ * architecture (Chromium only; silently skipped elsewhere/on error).
+ */
+export async function detectClientOsAsync(nav = typeof navigator !== 'undefined' ? navigator : undefined) {
+  const info = detectClientOs(nav);
+  const uad = nav?.userAgentData;
+  if (uad && typeof uad.getHighEntropyValues === 'function') {
+    try {
+      const hi = await uad.getHighEntropyValues(['architecture', 'bitness', 'platform']);
+      const arch = String(hi?.architecture || '').toLowerCase();
+      if (arch === 'x86') info.arch = 'x64';
+      else if (arch === 'arm') info.arch = 'arm64';
+      else if (arch) info.arch = arch;
+      if (info.os === 'unknown' && hi?.platform) {
+        const os = osFromPlatformToken(hi.platform);
+        if (os) info.os = os;
+      }
+    } catch {
+      // High-entropy hints are best-effort; sync detection already ran.
+    }
+  }
+  return info;
+}
+
+// Cached client OS shared by all renders. getClientOs() is sync (falls back
+// to layered UA detection); enrichClientOs() upgrades it in place once the
+// async hints resolve.
+let clientOsCache = null;
+export function getClientOs() {
+  if (!clientOsCache) clientOsCache = detectClientOs();
+  return clientOsCache;
+}
+export async function enrichClientOs(nav) {
+  clientOsCache = await detectClientOsAsync(nav);
+  return clientOsCache;
 }
 
 /**
