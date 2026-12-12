@@ -185,7 +185,20 @@ function commentTargetFor(thread) {
         (b.commentCount || 0) - (a.commentCount || 0) ||
         Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0)
     );
-  return dedicated[0] || pool.find((t) => !t.seeded) || null;
+  if (dedicated[0]) return dedicated[0];
+  const firstUserThread = pool.find((t) => !t.seeded);
+  if (firstUserThread) return firstUserThread;
+  // No discussion thread exists in this category yet and none is
+  // seeded: synthesize the dedicated target — giscus creates the
+  // "<Primary> discussion" thread on the first comment posted.
+  return {
+    title: `${primary} discussion`,
+    category: primary,
+    categoryId: thread.categoryId || pool[0]?.categoryId || null,
+    primary,
+    seeded: false,
+    synthetic: true,
+  };
 }
 
 /** Points the comment UI at the selected discussion.
