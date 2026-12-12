@@ -854,6 +854,7 @@ export function renderDiscussions(data, onSelectThread) {
     row.appendChild(el('span', 'disc-item-title', t.title));
     const metaBits = [`${t.commentCount || 0} comment${t.commentCount === 1 ? '' : 's'}`];
     if (t.latestComment) metaBits.push(`latest ${formatRelativeTime(t.latestComment.createdAt)}`);
+    if (t.seeded) metaBits.push('seeded · read-only');
     row.appendChild(el('span', 'disc-item-meta', metaBits.join(' · ')));
     row.addEventListener('click', () => {
       activeDiscussionKey = discussionKey(t);
@@ -870,6 +871,7 @@ export function renderDiscussions(data, onSelectThread) {
   const subBits = [];
   if (active.category) subBits.push(active.category);
   subBits.push(`${active.commentCount || 0} comment${active.commentCount === 1 ? '' : 's'}`);
+  if (active.seeded) subBits.push('Seeded thread · read-only for non-maintainers');
   titleBlock.appendChild(el('p', 'disc-meta', subBits.join(' · ')));
   head.appendChild(titleBlock);
   head.appendChild(safeExternalLink(active.url, 'btn btn-sm', 'Open on GitHub'));

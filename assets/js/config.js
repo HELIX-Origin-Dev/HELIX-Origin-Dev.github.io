@@ -110,6 +110,28 @@ export const PORTAL_CONFIG = {
     },
   ],
 
+  // Seeded purpose threads (exact category + title). Each
+  // non-announcement category has ONE seeded thread explaining the
+  // section; Announcements has the three purpose threads
+  // (Releases/Docs/General). Seeded threads are READ-ONLY for
+  // everyone except maintainers: the site never targets the
+  // comment box at them — instead it offers "Start a new
+  // discussion" in the selected category (GitHub prefilled
+  // category URL). User-created threads are commentable normally.
+  // Announcements is additionally the only category where only
+  // maintainers may create new threads (GitHub category setting),
+  // which is why it is panel-only, never a sidebar primary.
+  seededThreads: [
+    { category: 'Q&A', title: 'Q&A' },
+    { category: 'General', title: 'Guestbook & Comments' },
+    { category: 'Ideas', title: 'Ideas & Suggestions' },
+    { category: 'Polls', title: 'Community Polls' },
+    { category: 'Show and tell', title: 'Show and tell' },
+    { category: 'Announcements', title: 'Releases' },
+    { category: 'Announcements', title: 'Docs' },
+    { category: 'Announcements', title: 'General' },
+  ],
+
   // Discussion role badges (server-resolved): GitHub's API does not expose the
   // Discussions "Post as Admin" alias choice, so scripts/generate-guestbook.mjs
   // resolves each comment author's highest ACTUAL role/group via the PAT (org

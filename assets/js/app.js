@@ -151,11 +151,54 @@ function postGiscusThread(thread) {
   return true;
 }
 
-/** Points the giscus comment box at the selected discussion. Retries
- *  briefly while the lazy iframe loads; repeated identical setConfig
- *  messages are harmless no-ops once giscus is listening. */
+function newDiscussionUrl(thread) {
+  const slug =
+    thread.categorySlug ||
+    String(thread.category || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  const base = `https://github.com/${PORTAL_CONFIG.giscus.repo}/discussions/new`;
+  return slug ? `${base}?category=${encodeURIComponent(slug)}` : base;
+}
+
+/** Points the comment UI at the selected discussion.
+ *  Seeded threads are read-only for non-maintainers: hide the
+ *  giscus box and offer starting a NEW thread in the chosen
+ *  category instead (GitHub prefilled-category URL). User-created
+ *  threads keep the giscus box (login/posting transport only),
+ *  retargeted via setConfig with brief retries while the lazy
+ *  iframe loads; repeated identical messages are harmless. */
 function syncGiscusThread(thread) {
   if (!thread) return;
+
+  const loginBlock = document.getElementById('giscus-login-block');
+  const newRow = document.getElementById('new-discussion-row');
+  if (thread.seeded) {
+    pendingGiscusThread = null;
+    if (giscusSyncTimer) {
+      clearInterval(giscusSyncTimer);
+      giscusSyncTimer = null;
+    }
+    if (loginBlock) loginBlock.hidden = true;
+    if (newRow) {
+      newRow.hidden = false;
+      const label = thread.primary || thread.category || 'this category';
+      const note = document.getElementById('new-discussion-note');
+      if (note) {
+        note.textContent = `“${thread.title}” is a seeded thread — read-only for non-maintainers. Start a new discussion in ${label} instead:`;
+      }
+      const link = document.getElementById('new-discussion-link');
+      if (link) {
+        link.href = newDiscussionUrl(thread);
+        link.textContent = `Start a new discussion in ${label}`;
+      }
+    }
+    return;
+  }
+
+  if (loginBlock) loginBlock.hidden = false;
+  if (newRow) newRow.hidden = true;
   pendingGiscusThread = thread;
 
   const note = document.getElementById('giscus-signin-note');

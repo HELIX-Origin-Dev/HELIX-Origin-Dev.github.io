@@ -204,7 +204,23 @@
             <div id="discussions-threads" class="discussions-wrap">
               <p class="discussions-loading">Loading discussions…</p>
             </div>
-            <div class="giscus-login">
+            <!-- Seeded threads are read-only for non-maintainers: instead of the
+                 comment box, offer starting a NEW thread in the chosen category. -->
+            <div id="new-discussion-row" class="giscus-login new-discussion-row" hidden>
+              <p id="new-discussion-note" class="discussions-signin-note">
+                This is a seeded thread — read-only for non-maintainers. Start a new discussion in the selected category instead:
+              </p>
+              <a
+                id="new-discussion-link"
+                class="btn btn-sm"
+                href="https://github.com/HELIX-Origin-Dev/.github/discussions/new"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Start a new discussion
+              </a>
+            </div>
+            <div id="giscus-login-block" class="giscus-login">
               <p id="giscus-signin-note" class="discussions-signin-note">Select a discussion, then sign in with GitHub to comment:</p>
               <div id="giscus-container" class="giscus-wrap"></div>
               <p class="disc-meta">New comments appear above after the next sync — or view the thread instantly on GitHub.</p>

@@ -185,7 +185,7 @@ async function fetchDiscussionList() {
       repository(owner: $owner, name: $name) {
         discussions(first: 100, after: $cursor, orderBy: { field: CREATED_AT, direction: ASC }) {
           pageInfo { hasNextPage endCursor }
-          nodes { id number title url body bodyHTML createdAt category { id name } }
+          nodes { id number title url body bodyHTML createdAt category { id name slug } }
         }
       }
     }`;
@@ -354,6 +354,12 @@ async function shapeThread(summary) {
     url: summary.url,
     category: summary.category?.name || null,
     categoryId: summary.category?.id || null,
+    categorySlug: summary.category?.slug || null,
+    seeded: (PORTAL_CONFIG.seededThreads || []).some(
+      (s) =>
+        String(s.category || '').toLowerCase() === String(summary.category?.name || '').toLowerCase() &&
+        s.title === summary.title
+    ),
     bodyHTML: stripBadgeFromHtml(String(summary.bodyHTML || '')),
     // Site-side purpose subcategory for Announcements threads
     // (Releases/Documentation/News/General); for other primaries
