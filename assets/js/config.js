@@ -100,6 +100,19 @@ export const PORTAL_CONFIG = {
       platforms: ['Windows', 'PowerShell 5.1', 'PowerShell 7+'],
       topics: ['windows', 'powershell', 'tui', 'mklink', 'symlinks', 'ntfs'],
     },
+    'windows-utility-manager': {
+      displayName: 'Windows Utility Manager',
+      featured: true,
+      category: 'Windows Utility TUI',
+      fallbackDescription:
+        'Compact PowerShell 5.1 & 7+ TUI and CLI catalog for built-in Windows admin tools — native utilities, Sysinternals per-tool, PowerToys per-module, and Optional Features with safety gates plus explicit opt-in installs.',
+      docsTitle: 'Windows Utility Manager Docs',
+      docsUrl: 'https://windows-utility-manager.helix-origin.club/',
+      icon: './assets/img/repos/windows-utility-manager.png',
+      previewImage: './assets/img/repos/windows-utility-manager-preview.png',
+      platforms: ['Windows', 'PowerShell 5.1', 'PowerShell 7+'],
+      topics: ['windows', 'powershell', 'tui', 'sysinternals', 'powertoys', 'winget'],
+    },
     'helix-standards': {
       displayName: 'HELIX Standards',
       featured: false,
