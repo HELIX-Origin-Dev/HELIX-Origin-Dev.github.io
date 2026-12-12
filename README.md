@@ -18,9 +18,9 @@ Zero-build, modular static organization hub for **HELIX Origin** (`HELIX-Origin-
 - **Automatic Repository Discovery**: Queries the GitHub REST API for all public active repositories under `HELIX-Origin-Dev` while excluding meta repositories (`.github` and `HELIX-Origin-Dev.github.io`).
 - **Live CI & Workflow Status Matrix**: Displays real-time latest GitHub Actions runs across CI, Multi-OS Release, and Documentation workflows with health badges, branch/commit metadata, and durations.
 - **Hybrid Zero-Blank Caching**: Pairs an Actions-refreshed `data/status.json` snapshot (generated site-side on every deploy and every 30 minutes, never committed to git, so stale health/CI data can never be served as current) with live browser GitHub API refreshes and 5-minute `localStorage` caching.
-- **Release Announcements**: A scheduled announcer (`scripts/announce-releases.mjs`) posts each project's latest stable release once as a comment in the Guestbook & Comments discussion below, so new releases appear right in the community thread. Drafts/prereleases are never announced; re-runs are deduped by an announcement marker. Comments also display each author's highest actual role/group (org role → teams → repo permission → association) as a synced HELIX badge (`scripts/sync-guestbook-badges.mjs`; custom giscus themes in `assets/css/giscus-*.css` hide the default association pill entirely, so only the actual-role badge shows).
+- **Release Announcements**: A scheduled announcer (`scripts/announce-releases.mjs`) opens each project's latest stable release as its own thread in the Announcements discussion category (title = release name), linked from the release card. Drafts/prereleases are never announced; re-runs are deduped by title/marker/URL (including the legacy guestbook announcements).
 - **Latest Releases & Multi-OS Asset Picker**: Surfaces direct OS-labeled download pills and an XSS-safe Release Notes viewer modal.
-- **Unified Community Discussions (Giscus)**: Embeds Giscus bound strictly to the single pinned group discussion thread (`Guestbook & Comments`) hosted in `HELIX-Origin-Dev/.github`, synced live with the portal's Dark/Light theme toggle.
+- **Community Discussions (routed threads)**: No single catch-all guestbook — each project has a `<Project> — Q&A` thread (Q&A category) rendered as a card in the Community Discussions section, plus the per-release Announcement threads above. Thread data (including each comment author's highest actual role/group — org role → teams → repo permission → association) is generated site-side into `data/discussions.json` (`scripts/generate-guestbook.mjs`) and rendered by the portal as header role pills, never comment-body lines. Giscus is retained only as the hybrid GitHub sign-in/posting box below the threads (custom themes in `assets/css/giscus-*.css` hide its timeline), synced with the portal's Dark/Light toggle.
 
 ## Modular Structure
 
@@ -29,11 +29,15 @@ HELIX-Origin-Dev.github.io/
 ├── CNAME                           # www.helix-origin.club
 ├── index.html                      # Portal shell & strict CSP
 ├── data/status.json                # CI-generated status snapshot (gitignored, never committed)
+├── data/discussions.json           # CI-generated discussion threads + roles (gitignored, never committed)
 ├── assets/
 │   ├── css/                        # Modular CSS (tokens, base, components, responsive)
 │   ├── js/                         # Modular ESM JS (config, api, render, theme, app)
 │   └── img/                        # Brand SVG logo + 256x256 per-repo icons
-├── scripts/update-status.mjs       # Node 24 snapshot updater used by GitHub Actions
+├── scripts/
+│   ├── update-status.mjs           # Node snapshot updater used by GitHub Actions
+│   ├── generate-guestbook.mjs      # Discussion threads + server-resolved role pills → data/discussions.json
+│   └── announce-releases.mjs       # Per-release Announcement discussion creator (30-min scheduled)
 └── .github/
     ├── branding/                   # Full HELIX Origin brand kit (logos, icons, banners, social cards)
     ├── social-preview.png          # 1280x640 GitHub repository social preview

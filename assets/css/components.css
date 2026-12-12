@@ -676,8 +676,102 @@
 }
 
 .giscus-wrap {
-  margin-top: 16px;
-  min-height: 220px;
+  margin-top: 8px;
+}
+
+/* Community Discussions (portal-rendered threads + role pills) */
+.discussions-wrap {
+  min-height: 120px;
+}
+
+.discussions-loading {
+  color: var(--text-muted);
+}
+
+.discussions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.discussion-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+}
+
+.discussion-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.discussion-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.discussion-title:hover {
+  color: var(--accent-alt);
+}
+
+.disc-count {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.disc-excerpt {
+  margin: 0;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.disc-meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.discussion-card .btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
+    linear-gradient(90deg, #38bdf8, #818cf8, #f43f5e) border-box;
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+
+.giscus-login {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.discussions-signin-note {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--text-muted);
 }
 
 /* Modal */

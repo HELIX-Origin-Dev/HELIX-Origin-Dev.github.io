@@ -18,7 +18,9 @@ export const PORTAL_CONFIG = {
   // Portal's own hostnames excluded from the Domain Health table (if you're viewing the portal, it's up!)
   excludedHealthHosts: ['www.helix-origin.club', 'helix-origin.club', 'helix-origin-dev.github.io'],
 
-  // Giscus single-thread community integration (bound to HELIX-Origin-Dev/.github)
+  // Giscus hybrid sign-in/posting box ONLY (bound to HELIX-Origin-Dev/.github).
+  // Its timeline is hidden by the custom themes; thread display/routing is
+  // handled by generate-guestbook.mjs + the portal renderer (see below).
   giscus: {
     repo: 'HELIX-Origin-Dev/.github',
     repoId: 'R_kgDOWCsWNg',
@@ -33,20 +35,36 @@ export const PORTAL_CONFIG = {
     lang: 'en',
   },
 
-  // Standard: each project's latest stable release is auto-announced as a comment in the
-  // Guestbook & Comments discussion above (scripts/announce-releases.mjs, scheduled workflow).
-  // Set enabled=false to stop all announcements without removing the workflow.
+  // Standard: each project's latest stable release gets its OWN discussion thread in
+  // the Announcements category (scripts/announce-releases.mjs, scheduled workflow),
+  // linked from the portal's release cards. Set enabled=false to disable.
   releaseAnnouncements: {
     enabled: true,
+    category: 'Announcements',
+    limit: 20,
   },
 
-  // Guestbook role badges (hybrid sync): GitHub's API does not expose the Discussions
-  // "Post as Admin" alias choice, so scripts/sync-guestbook-badges.mjs resolves each
-  // comment author's highest ACTUAL role/group via the PAT (org membership role,
-  // org teams, discussions-repo permission, association fallback — nothing hardcoded)
-  // and syncs it into the comment body as a HELIX badge line. The custom giscus
-  // themes (assets/css/giscus-*.css) hide the default association pill entirely, so
-  // only this actual-role badge displays. A comment can opt out with
+  // Discussion routing (deterministic, one thread per purpose — no single
+  // catch-all guestbook thread anymore):
+  //  - announcements: one thread per release (title = release name)
+  //  - qa:            one "<Project> — Q&A" thread per repoMeta project
+  // Generated site-side into data/discussions.json by
+  // scripts/generate-guestbook.mjs; missing threads are skipped with a
+  // warning (seed them via the .github repo's seed-discussions workflow).
+  // The legacy "Guestbook & Comments" thread remains on GitHub with its
+  // comments intact but is no longer surfaced on the portal.
+  discussionThreads: [
+    { key: 'announcements', category: 'Announcements', listAll: true, limit: 20 },
+    { key: 'qa', category: 'Q&A', perProject: true },
+  ],
+
+  // Discussion role badges (server-resolved): GitHub's API does not expose the
+  // Discussions "Post as Admin" alias choice, so scripts/generate-guestbook.mjs
+  // resolves each comment author's highest ACTUAL role/group via the PAT (org
+  // membership role, org teams, discussions-repo permission, association fallback
+  // — nothing hardcoded) into data/discussions.json, rendered by the portal as a
+  // header pill. Roles are never written into comment bodies; legacy badge lines
+  // are stripped. A comment can opt out of its pill with
   // <!-- helix-role-badge:off --> in its body.
   commentBadges: {
     enabled: true,

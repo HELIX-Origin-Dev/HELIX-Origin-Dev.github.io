@@ -4,6 +4,7 @@ import {
   closeReleaseModal,
   openReleaseModal,
   renderCIMatrix,
+  renderDiscussions,
   renderDomainHealth,
   renderFeaturedSpotlight,
   renderOrgHealthAndKpis,
@@ -91,14 +92,18 @@ function renderAll() {
   const repos = currentPayload.repos || [];
   renderOrgHealthAndKpis(currentPayload);
   renderStatusKpis(currentPayload);
-  renderFeaturedSpotlight(repos, openReleaseModal);
+  renderFeaturedSpotlight(repos, openReleaseModal, qaByProject());
   populateCategories(repos);
-  renderRepoGrid(getFilteredRepos(), openReleaseModal);
+  renderRepoGrid(getFilteredRepos(), openReleaseModal, qaByProject());
   renderDomainHealth(currentPayload.domainHealth || null);
   renderCIMatrix(repos);
-  renderReleasesFeed(repos, openReleaseModal);
+  renderReleasesFeed(repos, openReleaseModal, announcementsByTitle());
+  renderDiscussions(discussionsData);
 }
 
+// Hybrid giscus: retained ONLY as the GitHub sign-in + comment box
+// (its timeline is hidden by the custom themes). Thread display and
+// routing are handled by our generated discussions data + renderer.
 function mountGiscus(initialTheme) {
   const host = document.getElementById('giscus-container');
   if (!host || host.querySelector('script')) return;
@@ -122,6 +127,32 @@ function mountGiscus(initialTheme) {
   script.setAttribute('data-lang', g.lang);
   script.setAttribute('data-loading', 'lazy');
   host.appendChild(script);
+}
+
+let discussionsData = null;
+
+function qaByProject() {
+  const map = {};
+  for (const t of discussionsData?.threads?.qa || []) map[t.project] = t;
+  return map;
+}
+
+function announcementsByTitle() {
+  const map = {};
+  for (const t of discussionsData?.threads?.announcements || []) map[t.title] = t;
+  return map;
+}
+
+async function loadDiscussions() {
+  try {
+    const url = new URL('data/discussions.json', document.baseURI);
+    url.searchParams.set('t', String(Math.floor(Date.now() / 60000)));
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
 }
 
 async function refreshLive(force = false) {
@@ -175,17 +206,17 @@ async function bootstrap() {
 
   searchInput?.addEventListener('input', (e) => {
     filterState.query = e.target.value || '';
-    renderRepoGrid(getFilteredRepos(), openReleaseModal);
+    renderRepoGrid(getFilteredRepos(), openReleaseModal, qaByProject());
   });
 
   categoryFilter?.addEventListener('change', (e) => {
     filterState.category = e.target.value || 'all';
-    renderRepoGrid(getFilteredRepos(), openReleaseModal);
+    renderRepoGrid(getFilteredRepos(), openReleaseModal, qaByProject());
   });
 
   sortSelect?.addEventListener('change', (e) => {
     filterState.sort = e.target.value || 'featured';
-    renderRepoGrid(getFilteredRepos(), openReleaseModal);
+    renderRepoGrid(getFilteredRepos(), openReleaseModal, qaByProject());
   });
 
   refreshBtn?.addEventListener('click', () => void refreshLive(true));
@@ -210,6 +241,8 @@ async function bootstrap() {
     enrichClientOs().catch(() => undefined),
     new Promise((resolve) => setTimeout(resolve, 600)),
   ]);
+
+  discussionsData = await loadDiscussions();
 
   // 1. Instant first paint from `data/status.json` snapshot
   const snap = await loadStaticSnapshot();

@@ -5,25 +5,10 @@
 
   /*! Extensions from @primer/css/alerts/flash.scss */--color-social-reaction-bg-hover:var(--color-scale-gray-7);--color-social-reaction-bg-reacted-hover:var(--color-scale-blue-8)}main .pagination-loader-container{background-image:url(https://github.com/images/modules/pulls/progressive-disclosure-line-dark.svg)}main .gsc-loading-image{background-image:url(https://github.githubassets.com/images/mona-loading-dimmed.gif)}
 /*! HELIX Origin overrides — appended to the giscus dark_dimmed base theme.
-    Hides the default association pill and highlights the synced role-badge
-    blockquote (highest actual role/group) that heads roled comments
-    (see scripts/sync-guestbook-badges.mjs). */
-/* Hide giscus's default association pill (Member/Owner/…) entirely.
-   The only badge displayed is the synced HELIX role badge blockquote
-   (highest actual role/group, see scripts/sync-guestbook-badges.mjs). */
-.gsc-comment-author > div {
+    Hybrid integration: giscus provides ONLY the GitHub sign-in button
+    and comment box; its timeline is hidden because thread display,
+    role badges, and routing are handled by the portal's own
+    discussions renderer (scripts/generate-guestbook.mjs). */
+.gsc-timeline {
   display: none !important;
-}
-.gsc-comment-content blockquote:first-child {
-  display: inline-block;
-  width: auto;
-  max-width: 100%;
-  margin: 0 0 8px;
-  border-left: 3px solid #818cf8;
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.12), rgba(129, 140, 248, 0.12), rgba(244, 63, 94, 0.12));
-  border-radius: 0 8px 8px 0;
-  padding: 3px 10px;
-}
-.gsc-comment-content blockquote:first-child p {
-  margin: 0 !important;
 }

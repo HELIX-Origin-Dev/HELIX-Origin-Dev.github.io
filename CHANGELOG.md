@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - OS-aware Download buttons on flagship cards (Windows setup `.exe`, macOS `.dmg`, Linux AppImage, Android `.apk` via `detectClientOs`/`pickReleaseAsset`).
-- Guestbook release announcer + actual-role badge sync (`scripts/announce-releases.mjs`, `scripts/sync-guestbook-badges.mjs`).
+- Routed Community Discussions: per-project `<Project> — Q&A` threads and per-release Announcement threads generated site-side into `data/discussions.json` (`scripts/generate-guestbook.mjs`) with server-resolved actual-role header pills (never comment-body lines; legacy badge lines stripped); the announcer now opens one Announcement thread per release instead of guestbook comments, and the legacy Guestbook thread is no longer surfaced on the portal. Giscus remains only as the hybrid GitHub sign-in/posting box (timeline hidden by the custom themes).
 - Windows Utility Manager flagship card, icon, and preview.
 
 ### Fixed

@@ -5,8 +5,10 @@ HANDOFF.md
 # Generated site-side at deploy time (never committed — stale copies would
 # present outdated CI/domain-health data as current)
 # data/status.json  -> scripts/update-status.mjs in Pages workflows
+# data/discussions.json -> scripts/generate-guestbook.mjs in Pages workflows
 # health            -> generated into _site by workflow assemble steps
 /data/status.json
+/data/discussions.json
 /health
 
 # OS & editor artifacts

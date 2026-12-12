@@ -265,7 +265,7 @@ export function renderStatusKpis(payload) {
   }
 }
 
-export function renderFeaturedSpotlight(repos, onOpenRelease) {
+export function renderFeaturedSpotlight(repos, onOpenRelease, qaByProject = {}) {
   const container = document.getElementById('spotlight-container');
   const section = document.getElementById('spotlight-section');
   if (!container || !section) return;
@@ -356,6 +356,9 @@ export function renderFeaturedSpotlight(repos, onOpenRelease) {
     if (item.docsUrl) {
       actions.appendChild(safeExternalLink(item.docsUrl, 'btn btn-sm', 'Docs'));
     }
+    if (qaByProject[item.name]) {
+      actions.appendChild(safeExternalLink(qaByProject[item.name].url, 'btn btn-sm', 'Q&A'));
+    }
     actions.appendChild(safeExternalLink(item.htmlUrl, 'btn btn-sm btn-ghost', 'GitHub Repo'));
     body.appendChild(actions);
 
@@ -366,7 +369,7 @@ export function renderFeaturedSpotlight(repos, onOpenRelease) {
   container.appendChild(grid);
 }
 
-export function renderRepoGrid(repos, onOpenRelease) {
+export function renderRepoGrid(repos, onOpenRelease, qaByProject = {}) {
   const grid = document.getElementById('repo-grid');
   if (!grid) return;
   grid.textContent = '';
@@ -428,6 +431,9 @@ export function renderRepoGrid(repos, onOpenRelease) {
     actions.appendChild(safeExternalLink(repo.htmlUrl, 'btn btn-sm btn-primary', 'Repository'));
     if (repo.docsUrl) {
       actions.appendChild(safeExternalLink(repo.docsUrl, 'btn btn-sm', 'Docs'));
+    }
+    if (qaByProject[repo.name]) {
+      actions.appendChild(safeExternalLink(qaByProject[repo.name].url, 'btn btn-sm', 'Q&A'));
     }
     if (repo.latestRelease) {
       const relBtn = el('button', 'btn btn-sm', `Release ${repo.latestRelease.tagName}`);
@@ -533,7 +539,7 @@ export function renderCIMatrix(repos) {
   }
 }
 
-export function renderReleasesFeed(repos, onOpenRelease) {
+export function renderReleasesFeed(repos, onOpenRelease, announcementsByTitle = {}) {
   const list = document.getElementById('releases-list');
   if (!list) return;
   list.textContent = '';
@@ -565,6 +571,12 @@ export function renderReleasesFeed(repos, onOpenRelease) {
     notesBtn.type = 'button';
     notesBtn.addEventListener('click', () => onOpenRelease(repo));
     right.appendChild(notesBtn);
+    const announcementThread = announcementsByTitle[rel.name];
+    if (announcementThread) {
+      const discBtn = safeExternalLink(announcementThread.url, 'btn btn-sm', 'Discussion');
+      discBtn.title = `${announcementThread.commentCount || 0} comment(s) on this release`;
+      right.appendChild(discBtn);
+    }
     right.appendChild(safeExternalLink(rel.htmlUrl, 'btn btn-sm btn-primary', 'Open on GitHub'));
     head.appendChild(right);
     card.appendChild(head);
@@ -606,6 +618,59 @@ export function openReleaseModal(repo) {
 
   backdrop.classList.add('is-open');
   backdrop.setAttribute('aria-hidden', 'false');
+}
+
+function buildRolePill(role) {
+  return el('span', 'role-badge', role);
+}
+
+/**
+ * Renders the Community Discussions section from generated
+ * data/discussions.json: one card per project Q&A thread with the
+ * latest activity and the author's server-resolved role pill.
+ * Posting happens on GitHub (each card links to its thread).
+ */
+export function renderDiscussions(data) {
+  const host = document.getElementById('discussions-threads');
+  if (!host) return;
+  host.textContent = '';
+
+  const qaThreads = data?.threads?.qa || [];
+  if (!qaThreads.length) {
+    const empty = el('div', 'empty-box');
+    empty.appendChild(document.createTextNode('Per-project Q&A threads are being seeded — check back shortly, or join the conversation on '));
+    empty.appendChild(safeExternalLink('https://github.com/HELIX-Origin-Dev/.github/discussions', '', 'GitHub Discussions'));
+    empty.appendChild(document.createTextNode('.'));
+    host.appendChild(empty);
+    return;
+  }
+
+  const grid = el('div', 'discussions-grid');
+  for (const thread of qaThreads) {
+    const card = el('article', 'discussion-card');
+
+    const head = el('div', 'discussion-head');
+    const titleLink = safeExternalLink(thread.url, 'discussion-title', thread.title);
+    head.appendChild(titleLink);
+    head.appendChild(el('span', 'disc-count', `${thread.commentCount || 0} comment${thread.commentCount === 1 ? '' : 's'}`));
+    card.appendChild(head);
+
+    if (thread.latestComment) {
+      const lc = thread.latestComment;
+      card.appendChild(el('p', 'disc-excerpt', lc.excerpt || ''));
+      const meta = el('div', 'disc-meta');
+      meta.appendChild(document.createTextNode(`Latest by @${lc.author} `));
+      if (lc.role) meta.appendChild(buildRolePill(lc.role));
+      meta.appendChild(document.createTextNode(` · ${formatRelativeTime(lc.createdAt)}`));
+      card.appendChild(meta);
+    } else {
+      card.appendChild(el('p', 'disc-meta', 'No comments yet — ask the first question.'));
+    }
+
+    card.appendChild(safeExternalLink(thread.url, 'btn btn-sm', 'Open discussion'));
+    grid.appendChild(card);
+  }
+  host.appendChild(grid);
 }
 
 export function closeReleaseModal() {

@@ -1,10 +1,10 @@
-name: Announce Releases & Sync Guestbook Badges
+name: Announce Releases & Clean Guestbook Badges
 
 # Standard (HELIX release announcements): every project's latest stable
-# release is announced once as a comment in the hub Guestbook & Comments
-# discussion (HELIX-Origin-Dev/.github), which renders in the portal's
-# Guestbook & Comments section. Drafts/prereleases are never announced;
-# re-runs are idempotent (marker/URL dedupe inside the script).
+# release gets its own discussion thread in the Announcements category
+# (HELIX-Origin-Dev/.github), linked from the portal's release cards.
+# Drafts/prereleases are never announced; re-runs are idempotent
+# (title/marker/URL dedupe, including legacy guestbook announcements).
 # The discussion-write mutation runs with PAT_TOKEN because the default
 # GITHUB_TOKEN cannot comment on discussions in another repository.
 
@@ -35,18 +35,17 @@ jobs:
         with:
           node-version: 26
 
-      - name: Announce Latest Stable Releases to Guestbook
+      - name: Announce Latest Stable Releases (Announcements Discussions)
         env:
           PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
         run: node scripts/announce-releases.mjs
 
-      # Hybrid role badges: GitHub's API does not expose the Discussions
-      # "Post as Admin" alias choice, so official comments (admin logins /
-      # OWNERs, PAT-verified) get a synced HELIX badge line in their body,
-      # visible on GitHub and in the site's giscus embed alike.
-      - name: Sync Guestbook Role Badges
+      # Role badges are portal-rendered header pills derived server-side
+      # from generated data (scripts/generate-guestbook.mjs) — never body
+      # lines. This step strips legacy badge lines from existing comments.
+      - name: Clean Legacy Guestbook Badges
         env:
           PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
-        run: node scripts/sync-guestbook-badges.mjs
+        run: node scripts/generate-guestbook.mjs --clean-bodies

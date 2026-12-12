@@ -38,6 +38,12 @@ jobs:
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
         run: node scripts/update-status.mjs
 
+      - name: Generate Discussions Data
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node scripts/generate-guestbook.mjs
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
         with:

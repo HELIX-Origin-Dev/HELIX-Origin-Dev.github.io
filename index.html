@@ -183,10 +183,10 @@
         <div class="container">
           <div class="section-head">
             <div>
-              <h2 class="section-title">Guestbook &amp; Comments</h2>
+              <h2 class="section-title">Community Discussions</h2>
               <p class="section-subtitle">
-                Leave a note, question, or feedback — powered by GitHub Discussions &amp; Giscus in
-                <span class="mono">HELIX-Origin-Dev/.github</span>.
+                Per-project Q&amp;A threads and release announcements, powered by GitHub Discussions in
+                <span class="mono">HELIX-Origin-Dev/.github</span>. Sign in below or on GitHub to join in.
               </p>
             </div>
             <a
@@ -200,7 +200,13 @@
           </div>
 
           <div class="community-card">
-            <div id="giscus-container" class="giscus-wrap"></div>
+            <div id="discussions-threads" class="discussions-wrap">
+              <p class="discussions-loading">Loading discussions…</p>
+            </div>
+            <div class="giscus-login">
+              <p class="discussions-signin-note">General comments — sign in with GitHub:</p>
+              <div id="giscus-container" class="giscus-wrap"></div>
+            </div>
           </div>
         </div>
       </section>

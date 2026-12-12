@@ -1,18 +1,21 @@
 /**
- * HELIX Origin release announcer (standard: hub Guestbook announcements).
+ * HELIX Origin release announcer (standard: hub discussion routing).
  *
  * For every active org repo that is not excluded in assets/js/config.js,
  * fetch its latest stable (non-draft, non-prerelease) GitHub release and
- * post one comment announcing it in the hub Guestbook & Comments
- * discussion (HELIX-Origin-Dev/.github — the giscus thread embedded on
- * the portal site), unless that release was already announced.
+ * create its OWN discussion thread in the Announcements category
+ * (HELIX-Origin-Dev/.github; title = release name), unless that release
+ * was already announced. The portal links the thread from the release
+ * card; comments on the thread are the release discussion.
  *
- * Dedupe is marker/URL based, so re-runs are idempotent: a comment is
- * skipped when any existing Guestbook comment contains the announcement
- * marker (`<!-- helix-release-announce:owner/repo@tag -->`) or the
- * release URL. Drafts and prereleases are never announced. On the first
- * run each project's current latest stable release is announced once
- * (backfill); afterwards only newly published releases are posted.
+ * Dedupe is title/marker/URL based, so re-runs are idempotent: a release
+ * is skipped when an Announcement thread with its exact release-name
+ * title (or containing its URL) already exists, or when any legacy
+ * Guestbook comment contains the announcement marker
+ * (`<!-- helix-release-announce:owner/repo@tag -->`) or the release URL.
+ * Drafts and prereleases are never announced. On the first run each
+ * project's current latest stable release gets a thread once, except
+ * releases previously announced in the legacy guestbook (deduped).
  *
  * Usage:
  *   node scripts/announce-releases.mjs            # announce missing releases
@@ -115,6 +118,27 @@ async function findGuestbookDiscussion(owner, name, title) {
   }
 }
 
+async function fetchAllDiscussions(owner, name) {
+  const query = `
+    query($owner: String!, $name: String!, $cursor: String) {
+      repository(owner: $owner, name: $name) {
+        discussions(first: 100, after: $cursor, orderBy: { field: CREATED_AT, direction: ASC }) {
+          pageInfo { hasNextPage endCursor }
+          nodes { id number title url body category { name } }
+        }
+      }
+    }`;
+  const all = [];
+  let cursor = null;
+  for (;;) {
+    const data = await ghGraphQL(query, { owner, name, cursor });
+    const conn = data?.repository?.discussions;
+    for (const d of conn?.nodes || []) all.push(d);
+    if (!conn?.pageInfo?.hasNextPage) return all;
+    cursor = conn.pageInfo.endCursor;
+  }
+}
+
 async function fetchDiscussionCommentBodies(discussionId) {
   const query = `
     query($id: ID!, $cursor: String) {
@@ -146,8 +170,9 @@ function buildAnnouncementBody({ repoName, displayName, release }) {
   );
   const totalDownloads = (release.assets || []).reduce((sum, a) => sum + (a.download_count || 0), 0);
   const releasedDate = (release.publishedAt || '').slice(0, 10);
-  // No role badge here: scripts/sync-guestbook-badges.mjs (same workflow) adds the
-  // author's highest actual role/group badge right after posting.
+  // No role badge in the body: the portal renders the author's highest
+  // actual role/group as a header pill from generated discussion data
+  // (scripts/generate-guestbook.mjs).
   return [
     marker,
     `## 🚀 ${release.name} is out!`,
@@ -206,10 +231,44 @@ async function main() {
   // Chronological order so a first-run backfill reads oldest → newest.
   candidates.sort((a, b) => Date.parse(a.release.publishedAt || 0) - Date.parse(b.release.publishedAt || 0));
 
+  // One discussion thread per release in the Announcements category,
+  // routed deterministically by exact release-name title. Dedupe covers
+  // both new announcement threads and legacy guestbook comments.
+  const announcementsCategory =
+    (PORTAL_CONFIG.releaseAnnouncements && PORTAL_CONFIG.releaseAnnouncements.category) || 'Announcements';
+  const repoMetaGraphQL = await ghGraphQL(
+    `query($owner: String!, $name: String!) {
+      repository(owner: $owner, name: $name) {
+        id
+        discussionCategories(first: 50) { nodes { id name } }
+      }
+    }`,
+    { owner: discussionsOwner, name: discussionsRepo }
+  );
+  const repositoryId = repoMetaGraphQL?.repository?.id;
+  const announcementsCat = (repoMetaGraphQL?.repository?.discussionCategories?.nodes || []).find(
+    (x) => String(x.name).toLowerCase() === announcementsCategory.toLowerCase()
+  );
+  if (!repositoryId || !announcementsCat) {
+    throw new Error(
+      `Announcements category "${announcementsCategory}" (or repository id) not found on ${PORTAL_CONFIG.giscus.repo}.`
+    );
+  }
+  const allDiscussions = await fetchAllDiscussions(discussionsOwner, discussionsRepo);
+  const announcementThreads = allDiscussions.filter(
+    (d) => String(d.category?.name || '').toLowerCase() === announcementsCategory.toLowerCase()
+  );
+  console.log(`Announcements category: ${announcementsCat.name} (${announcementThreads.length} existing thread(s))`);
+
   const mutation = `
-    mutation($discussionId: ID!, $body: String!) {
-      addDiscussionComment(input: { discussionId: $discussionId, body: $body }) {
-        comment { url }
+    mutation($repositoryId: ID!, $categoryId: ID!, $title: String!, $body: String!) {
+      createDiscussion(input: {
+        repositoryId: $repositoryId,
+        categoryId: $categoryId,
+        title: $title,
+        body: $body
+      }) {
+        discussion { id number title url }
       }
     }`;
 
@@ -218,23 +277,32 @@ async function main() {
   let failed = 0;
   for (const c of candidates) {
     const marker = `helix-release-announce:${ORG}/${c.repoName}@${c.release.tagName}`;
-    const already = existingBodies.some((b) => b.includes(marker) || b.includes(c.release.htmlUrl));
-    if (already) {
+    const alreadyLegacy = existingBodies.some((b) => b.includes(marker) || b.includes(c.release.htmlUrl));
+    const alreadyThread =
+      announcementThreads.some((d) => d.title === c.release.name) ||
+      announcementThreads.some((d) => String(d.body || '').includes(c.release.htmlUrl));
+    if (alreadyLegacy || alreadyThread) {
       skipped += 1;
       console.log(`SKIP (already announced): ${c.repoName} ${c.release.tagName}`);
       continue;
     }
     const body = buildAnnouncementBody(c);
     if (DRY_RUN) {
+      announcementThreads.push({ title: c.release.name, body }); // keep dedupe accurate within this run
       posted += 1;
-      console.log(`WOULD POST: ${c.repoName} ${c.release.tagName}\n---\n${body}\n---`);
+      console.log(`WOULD CREATE DISCUSSION: ${c.release.name}\n---\n${body}\n---`);
       continue;
     }
     try {
-      const data = await ghGraphQL(mutation, { discussionId: guestbook.id, body });
-      existingBodies.push(body); // keep dedupe accurate within this run
+      const data = await ghGraphQL(mutation, {
+        repositoryId,
+        categoryId: announcementsCat.id,
+        title: c.release.name,
+        body,
+      });
+      announcementThreads.push({ title: c.release.name, body }); // keep dedupe accurate within this run
       posted += 1;
-      console.log(`POSTED: ${c.repoName} ${c.release.tagName} -> ${data.addDiscussionComment.comment.url}`);
+      console.log(`CREATED: ${c.repoName} ${c.release.tagName} -> ${data.createDiscussion.discussion.url}`);
     } catch (err) {
       failed += 1;
       console.error(`FAILED: ${c.repoName} ${c.release.tagName}: ${err.message}`);
