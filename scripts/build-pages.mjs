@@ -151,6 +151,17 @@ for (const page of PAGES) {
     throw new Error(`${page.src}: unresolved layout tokens ${[...new Set(leftover)].join(', ')}`);
   }
 
+  // Regression guard: token substitution must never duplicate
+  // document structure (e.g. token syntax listed inside an HTML
+  // comment in a layout gets substituted there too, and the first
+  // --> in the injected content then dumps a duplicate copy).
+  for (const tag of ['<header', '<main', '<footer']) {
+    const occurrences = html.split(tag).length - 1;
+    if (occurrences !== 1) {
+      throw new Error(`${page.src}: expected exactly 1 "${tag}" in assembled output, found ${occurrences}`);
+    }
+  }
+
   const outPath = path.join(OUT_DIR, page.out);
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, html, 'utf8');
