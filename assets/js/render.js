@@ -876,9 +876,6 @@ export function renderDiscussions(data, onSelectThread) {
   // this primary (see app.js comment target resolution).
   if (explainer) {
     const block = el('div', 'explainer-block');
-    block.appendChild(
-      el('div', 'disc-group-label', `About ${active.primary} · seeded thread — read-only for non-maintainers`)
-    );
     const explainerBody = el('div', 'disc-body explainer-body');
     explainerBody.innerHTML = explainer.bodyHTML || '';
     block.appendChild(explainerBody);
@@ -959,7 +956,6 @@ export function renderDiscussions(data, onSelectThread) {
   const subBits = [];
   if (active.category) subBits.push(active.category);
   subBits.push(`${active.commentCount || 0} comment${active.commentCount === 1 ? '' : 's'}`);
-  if (active.seeded) subBits.push('Seeded thread · read-only for non-maintainers');
   titleBlock.appendChild(el('p', 'disc-meta', subBits.join(' · ')));
   head.appendChild(titleBlock);
   head.appendChild(safeExternalLink(active.url, 'btn btn-sm', 'Open on GitHub'));
