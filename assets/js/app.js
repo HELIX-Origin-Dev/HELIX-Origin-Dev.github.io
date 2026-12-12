@@ -15,7 +15,6 @@ import {
 } from './render.js';
 import { giscusThemeFor, initThemeToggle } from './theme.js';
 import { loadSiteConfig } from './site-config.js';
-import { renderIncludes } from './includes/render.js';
 
 let currentPayload = {
   generatedAt: new Date().toISOString(),
@@ -316,10 +315,10 @@ async function refreshLive(force = false) {
 async function bootstrap() {
   // Site config (_config.yml, just-the-docs style) merges over
   // config.js defaults; any failure leaves defaults untouched.
-  // Includes (header/footer partials) render next, before theme
-  // toggle / hamburger wiring attaches to the injected controls.
+  // Header/footer partials are inlined at build time
+  // (scripts/build-pages.mjs), so controls exist in the served
+  // HTML before theme/hamburger wiring below.
   await loadSiteConfig();
-  renderIncludes();
 
   const initialTheme = initThemeToggle();
 

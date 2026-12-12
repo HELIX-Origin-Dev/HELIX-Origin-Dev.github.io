@@ -1,0 +1,59 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="{{BRAND_HREF}}" aria-label="HELIX Origin Home">
+      <img src="{{ROOT}}assets/img/logo.svg" alt="HELIX Origin" />
+      <span>HELIX Origin</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary navigation">
+      {{NAV_DESKTOP}}
+    </nav>
+
+    <div class="header-actions">
+      <button
+        id="nav-toggle"
+        class="btn btn-icon nav-toggle"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+      >
+        ☰
+      </button>
+      <a
+        id="org-health-pill"
+        class="btn btn-icon status-icon-btn"
+        href="{{STATUS_HREF}}"
+        aria-label="System Status: Checking..."
+        title="System Status: Checking..."
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        <span class="status-dot" aria-hidden="true"></span>
+      </a>
+      <button
+        id="theme-toggle"
+        class="btn btn-icon"
+        type="button"
+        aria-label="Toggle color theme"
+        title="Toggle Dark / Light Theme"
+      >
+        ☀
+      </button>
+      <a
+        id="github-org-link"
+        class="btn btn-sm btn-primary"
+        href="{{GITHUB_ORG_URL}}"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub Org
+      </a>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    {{NAV_MOBILE}}
+  </nav>
+</header>

@@ -81,8 +81,10 @@
   color: var(--text-primary);
 }
 
-/* Hamburger (mobile only, see responsive.css) */
-.nav-toggle {
+/* Hamburger (mobile only, see responsive.css). Specificity must
+   beat the later .btn/.btn-icon display rules, or the button
+   leaks onto desktop. */
+.btn.nav-toggle {
   display: none;
 }
 

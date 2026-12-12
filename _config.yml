@@ -33,23 +33,10 @@ portal:
   health_dashboard_url: https://health.helix-origin.club/
   wildcard_docs_base: helix-origin.club
 
-# Top navigation (just-the-docs `nav_order` ordering). URLs are
-# site-root-relative; the header include rebases them per page depth.
-# System Status is intentionally NOT a nav item: the header status
-# button already links there on every page.
-nav:
-  - title: Flagships
-    url: /#spotlight-section
-    nav_order: 1
-  - title: Projects
-    url: /projects/
-    nav_order: 2
-  - title: Releases
-    url: /releases/
-    nav_order: 3
-  - title: Community
-    url: /#community
-    nav_order: 4
+# Top navigation lives in _data/nav.yml (just-the-docs `_data/`
+# convention; nav_order ordering, consumed at build time by
+# scripts/build-pages.mjs). System Status is intentionally NOT a
+# nav item: the header status button already links there.
 
 footer:
   content: HELIX Origin (HELIX-Origin-Dev) — www.helix-origin.club

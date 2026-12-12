@@ -12,23 +12,9 @@ export const PORTAL_CONFIG = {
   wildcardDocsBase: 'helix-origin.club',
   cacheTtlMs: 5 * 60 * 1000, // 5-minute client-side cache for live GitHub API calls
 
-  // Fallback site navigation (just-the-docs `nav` + `nav_order` model).
-  // Overridden by _config.yml `nav` when the runtime loader succeeds
-  // (assets/js/site-config.js); mirrored there — keep both in sync.
-  // System Status is intentionally absent: the header status button
-  // already links there on every page.
-  navItems: [
-    { title: 'Flagships', url: '/#spotlight-section', nav_order: 1 },
-    { title: 'Projects', url: '/projects/', nav_order: 2 },
-    { title: 'Releases', url: '/releases/', nav_order: 3 },
-    { title: 'Community', url: '/#community', nav_order: 4 },
-  ],
-
-  // Fallback auxiliary links (just-the-docs `aux_links`), overridden
-  // by _config.yml `aux_links` when loaded.
-  auxLinks: {
-    'GitHub Org': 'https://github.com/HELIX-Origin-Dev',
-  },
+  // Site navigation lives in _data/nav.yml (build-time); aux links
+  // in _config.yml. System Status is intentionally not a nav item:
+  // the header status button already links there on every page.
 
   // Meta repositories automatically hidden from the public project catalog & CI matrix
   excludedRepos: ['.github', 'helix-origin-dev.github.io'],

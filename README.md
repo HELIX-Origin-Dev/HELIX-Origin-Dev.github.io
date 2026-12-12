@@ -28,6 +28,10 @@ Zero-build, modular static organization hub for **HELIX Origin** (`HELIX-Origin-
 HELIX-Origin-Dev.github.io/
 ├── CNAME                           # www.helix-origin.club
 ├── _config.yml                     # Site config (just-the-docs-style; runtime-loaded, config.js defaults as fallback)
+├── _layouts/                       # Page skeletons (default/page/home) composed at build time
+├── _includes/                      # Header/footer/modal partials (build-time inlined)
+├── _data/nav.yml                   # Navigation list (nav_order), consumed at build time
+├── _sass/                          # CSS modules (tokens/base/components/responsive/giscus themes) → built to assets/css/
 ├── index.html                      # Portal home (hero, Flagships, Community) & strict CSP
 ├── projects/index.html             # /projects/ — Organization Repositories directory (own page)
 ├── releases/index.html             # /releases/ — Latest Releases & Downloads (own page)
@@ -37,10 +41,10 @@ HELIX-Origin-Dev.github.io/
 ├── assets/
 │   ├── css/                        # Modular CSS (tokens, base, components, responsive)
 │   ├── js/                         # Modular ESM JS (config, site-config, api, render, theme, app)
-│   │   ├── includes/               # _includes/ analogue: header/footer partials (nav from _config.yml)
 │   │   └── vendor/                 # Vendored js-yaml (MIT; see js-yaml-LICENSE.txt)
 │   └── img/                        # Brand SVG logo + 256x256 per-repo icons
 ├── scripts/
+│   ├── build-pages.mjs             # Assemble pages from _layouts + _includes + _data/nav.yml + _config.yml → _site
 │   ├── update-status.mjs           # Node snapshot updater used by GitHub Actions
 │   ├── generate-guestbook.mjs      # Discussion threads + server-resolved role pills → data/discussions.json
 │   └── announce-releases.mjs       # Per-release Announcement discussion creator (30-min scheduled)

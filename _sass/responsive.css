@@ -16,7 +16,7 @@
     display: none;
   }
 
-  .nav-toggle {
+  .btn.nav-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
