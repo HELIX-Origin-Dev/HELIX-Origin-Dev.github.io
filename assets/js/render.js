@@ -624,53 +624,179 @@ function buildRolePill(role) {
   return el('span', 'role-badge', role);
 }
 
+let activeDiscussionKey = null;
+
+function discussionKey(thread) {
+  return thread.url || `${thread.category}:${thread.title}`;
+}
+
+/** All selectable discussions: the per-project Q&A threads only.
+ *  Announcement threads are read-only for everyone except
+ *  maintainers, so they are never sidebar-selectable and the
+ *  comment box never targets them; instead the newest one is
+ *  shown in a read-only panel (see latestAnnouncement). */
+export function allDiscussionThreads(data) {
+  const qa = data?.threads?.qa || [];
+  return qa.map((t) => ({ ...t, group: 'Q&A' }));
+}
+
+/** Newest Announcement thread (generated data is oldest-first), or null. */
+export function latestAnnouncement(data) {
+  const announcements = data?.threads?.announcements || [];
+  return announcements[announcements.length - 1] || null;
+}
+
+/** Default active (commentable) discussion: first Q&A thread. */
+export function pickDefaultDiscussion(data) {
+  return allDiscussionThreads(data)[0] || null;
+}
+
+function buildAnnouncementPanel(thread) {
+  const panel = el('article', 'announcement-panel');
+
+  const head = el('div', 'announcement-head');
+  const titleBlock = el('div', 'disc-title-block');
+  titleBlock.appendChild(el('div', 'disc-group-label', 'Latest announcement'));
+  titleBlock.appendChild(el('h3', 'disc-title', thread.title));
+  const metaBits = [];
+  if (thread.createdAt) metaBits.push(formatRelativeTime(thread.createdAt));
+  metaBits.push(`${thread.commentCount || 0} comment${thread.commentCount === 1 ? '' : 's'}`);
+  metaBits.push('Maintainers only — read-only');
+  titleBlock.appendChild(el('p', 'disc-meta', metaBits.join(' · ')));
+  head.appendChild(titleBlock);
+  head.appendChild(safeExternalLink(thread.url, 'btn btn-sm', 'Open announcement'));
+  panel.appendChild(head);
+
+  if (thread.bodyHTML) {
+    const body = el('div', 'disc-body announcement-body');
+    // GitHub-rendered/sanitized server-side, badge blockquote stripped.
+    body.innerHTML = thread.bodyHTML;
+    panel.appendChild(body);
+  }
+  return panel;
+}
+
+function buildCommentNode(comment, isReply) {
+  const wrap = el('div', isReply ? 'disc-comment is-reply' : 'disc-comment');
+
+  const head = el('div', 'disc-comment-head');
+  const avatarUrl = comment.author?.avatarUrl || '';
+  if (/^https?:\/\//i.test(avatarUrl)) {
+    const avatar = el('img', 'disc-avatar');
+    avatar.src = avatarUrl;
+    avatar.alt = '';
+    avatar.loading = 'lazy';
+    const avatarLink = safeExternalLink(comment.author?.url || comment.url, '', '');
+    avatarLink.appendChild(avatar);
+    avatarLink.className = 'disc-avatar-link';
+    head.appendChild(avatarLink);
+  }
+  head.appendChild(
+    safeExternalLink(comment.author?.url || comment.url, 'disc-author', `@${comment.author?.login || 'unknown'}`)
+  );
+  if (comment.role) head.appendChild(buildRolePill(comment.role));
+  head.appendChild(el('span', 'disc-time', formatRelativeTime(comment.createdAt)));
+  if (comment.upvotes) head.appendChild(el('span', 'disc-upvotes', `▲ ${comment.upvotes}`));
+  const permalink = safeExternalLink(comment.url, 'disc-permalink', '↗');
+  permalink.title = 'View comment on GitHub';
+  head.appendChild(permalink);
+  wrap.appendChild(head);
+
+  const body = el('div', 'disc-body');
+  // bodyHTML is GitHub-rendered/sanitized server-side (GraphQL bodyHTML,
+  // badge blockquote already stripped by the generator).
+  body.innerHTML = comment.bodyHTML || '';
+  wrap.appendChild(body);
+
+  for (const reply of comment.replies || []) {
+    wrap.appendChild(buildCommentNode(reply, true));
+  }
+  return wrap;
+}
+
 /**
  * Renders the Community Discussions section from generated
- * data/discussions.json: one card per project Q&A thread with the
- * latest activity and the author's server-resolved role pill.
- * Posting happens on GitHub (each card links to its thread).
+ * data/discussions.json: the newest Announcement thread shows in a
+ * read-only panel (maintainer-post-only category — never selectable,
+ * never a comment target); a left sidebar selects the active Q&A
+ * discussion and the main pane renders its comments with
+ * server-resolved role pills. Selecting a Q&A thread invokes
+ * onSelectThread(thread) so the caller can point the giscus comment
+ * box (GitHub sign-in/posting transport only) at it. Returns the
+ * active Q&A thread.
  */
-export function renderDiscussions(data) {
+export function renderDiscussions(data, onSelectThread) {
   const host = document.getElementById('discussions-threads');
-  if (!host) return;
+  if (!host) return null;
   host.textContent = '';
 
-  const qaThreads = data?.threads?.qa || [];
-  if (!qaThreads.length) {
+  const threads = allDiscussionThreads(data);
+  const announcement = latestAnnouncement(data);
+  if (announcement) host.appendChild(buildAnnouncementPanel(announcement));
+
+  if (!threads.length) {
     const empty = el('div', 'empty-box');
-    empty.appendChild(document.createTextNode('Per-project Q&A threads are being seeded — check back shortly, or join the conversation on '));
+    empty.appendChild(document.createTextNode('No Q&A discussions yet — or join the conversation on '));
     empty.appendChild(safeExternalLink('https://github.com/HELIX-Origin-Dev/.github/discussions', '', 'GitHub Discussions'));
     empty.appendChild(document.createTextNode('.'));
     host.appendChild(empty);
-    return;
+    return null;
   }
 
-  const grid = el('div', 'discussions-grid');
-  for (const thread of qaThreads) {
-    const card = el('article', 'discussion-card');
+  const active =
+    threads.find((t) => discussionKey(t) === activeDiscussionKey) || pickDefaultDiscussion(data);
+  activeDiscussionKey = discussionKey(active);
 
-    const head = el('div', 'discussion-head');
-    const titleLink = safeExternalLink(thread.url, 'discussion-title', thread.title);
-    head.appendChild(titleLink);
-    head.appendChild(el('span', 'disc-count', `${thread.commentCount || 0} comment${thread.commentCount === 1 ? '' : 's'}`));
-    card.appendChild(head);
+  const layout = el('div', 'discussions-layout');
 
-    if (thread.latestComment) {
-      const lc = thread.latestComment;
-      card.appendChild(el('p', 'disc-excerpt', lc.excerpt || ''));
-      const meta = el('div', 'disc-meta');
-      meta.appendChild(document.createTextNode(`Latest by @${lc.author} `));
-      if (lc.role) meta.appendChild(buildRolePill(lc.role));
-      meta.appendChild(document.createTextNode(` · ${formatRelativeTime(lc.createdAt)}`));
-      card.appendChild(meta);
-    } else {
-      card.appendChild(el('p', 'disc-meta', 'No comments yet — ask the first question.'));
+  // Left sidebar: discussion selector grouped by purpose.
+  const sidebar = el('aside', 'disc-sidebar');
+  sidebar.setAttribute('aria-label', 'Select a discussion');
+  for (const group of ['Q&A']) {
+    const groupThreads = threads.filter((t) => t.group === group);
+    if (!groupThreads.length) continue;
+    sidebar.appendChild(el('div', 'disc-group-label', group));
+    for (const t of groupThreads) {
+      const item = el('button', discussionKey(t) === activeDiscussionKey ? 'disc-item is-active' : 'disc-item');
+      item.type = 'button';
+      item.appendChild(el('span', 'disc-item-title', t.title));
+      const metaBits = [`${t.commentCount || 0} comment${t.commentCount === 1 ? '' : 's'}`];
+      if (t.latestComment) metaBits.push(`latest ${formatRelativeTime(t.latestComment.createdAt)}`);
+      item.appendChild(el('span', 'disc-item-meta', metaBits.join(' · ')));
+      item.addEventListener('click', () => {
+        activeDiscussionKey = discussionKey(t);
+        renderDiscussions(data, onSelectThread);
+        if (onSelectThread) onSelectThread(t);
+      });
+      sidebar.appendChild(item);
     }
-
-    card.appendChild(safeExternalLink(thread.url, 'btn btn-sm', 'Open discussion'));
-    grid.appendChild(card);
   }
-  host.appendChild(grid);
+  layout.appendChild(sidebar);
+
+  // Main pane: active thread header + rendered comments.
+  const main = el('div', 'disc-main');
+  const head = el('div', 'disc-thread-head');
+  const titleBlock = el('div', 'disc-title-block');
+  titleBlock.appendChild(el('h3', 'disc-title', active.title));
+  const subBits = [];
+  if (active.category) subBits.push(active.category);
+  subBits.push(`${active.commentCount || 0} comment${active.commentCount === 1 ? '' : 's'}`);
+  titleBlock.appendChild(el('p', 'disc-meta', subBits.join(' · ')));
+  head.appendChild(titleBlock);
+  head.appendChild(safeExternalLink(active.url, 'btn btn-sm', 'Open on GitHub'));
+  main.appendChild(head);
+
+  const commentsWrap = el('div', 'disc-comments');
+  if (active.comments && active.comments.length) {
+    for (const c of active.comments) commentsWrap.appendChild(buildCommentNode(c, false));
+  } else {
+    commentsWrap.appendChild(el('p', 'disc-meta', 'No comments yet — be the first to comment below.'));
+  }
+  main.appendChild(commentsWrap);
+  layout.appendChild(main);
+
+  host.appendChild(layout);
+  return active;
 }
 
 export function closeReleaseModal() {

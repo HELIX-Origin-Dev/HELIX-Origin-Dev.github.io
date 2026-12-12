@@ -18,9 +18,13 @@ export const PORTAL_CONFIG = {
   // Portal's own hostnames excluded from the Domain Health table (if you're viewing the portal, it's up!)
   excludedHealthHosts: ['www.helix-origin.club', 'helix-origin.club', 'helix-origin-dev.github.io'],
 
-  // Giscus hybrid sign-in/posting box ONLY (bound to HELIX-Origin-Dev/.github).
-  // Its timeline is hidden by the custom themes; thread display/routing is
-  // handled by generate-guestbook.mjs + the portal renderer (see below).
+  // Giscus = GitHub login + posting transport ONLY (bound to
+  // HELIX-Origin-Dev/.github). Its timeline is hidden by the custom
+  // themes. The left sidebar selects the active discussion; app.js
+  // retargets this box at the selected thread via giscus setConfig
+  // (term/category/categoryId from generated data). The term/category
+  // below are only the pre-data fallback for the initial mount; the
+  // legacy Guestbook thread is never selected by the sidebar.
   giscus: {
     repo: 'HELIX-Origin-Dev/.github',
     repoId: 'R_kgDOWCsWNg',
@@ -49,8 +53,13 @@ export const PORTAL_CONFIG = {
   //  - announcements: one thread per release (title = release name)
   //  - qa:            one "<Project> — Q&A" thread per repoMeta project
   // Generated site-side into data/discussions.json by
-  // scripts/generate-guestbook.mjs; missing threads are skipped with a
-  // warning (seed them via the .github repo's seed-discussions workflow).
+  // scripts/generate-guestbook.mjs (incl. categoryId per thread, used
+  // to retarget the giscus comment box); missing threads are skipped
+  // with a warning (seed them via the .github repo's seed-discussions
+  // workflow). The portal's left sidebar lists the Q&A threads
+  // (selected thread's comments render in the main pane); the
+  // newest Announcement thread shows in a read-only panel above
+  // (maintainer-post-only category, never selectable/commentable).
   // The legacy "Guestbook & Comments" thread remains on GitHub with its
   // comments intact but is no longer surfaced on the portal.
   discussionThreads: [

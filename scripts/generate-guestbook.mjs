@@ -181,7 +181,7 @@ async function fetchDiscussionList() {
       repository(owner: $owner, name: $name) {
         discussions(first: 100, after: $cursor, orderBy: { field: CREATED_AT, direction: ASC }) {
           pageInfo { hasNextPage endCursor }
-          nodes { id number title url category { name } }
+          nodes { id number title url body bodyHTML createdAt category { id name } }
         }
       }
     }`;
@@ -301,6 +301,9 @@ async function shapeThread(summary) {
     title: summary.title,
     url: summary.url,
     category: summary.category?.name || null,
+    categoryId: summary.category?.id || null,
+    bodyHTML: stripBadgeFromHtml(String(summary.bodyHTML || '')),
+    createdAt: summary.createdAt || null,
     commentCount: flat.length,
     latestComment: last
       ? {

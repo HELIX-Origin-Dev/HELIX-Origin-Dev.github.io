@@ -3,6 +3,7 @@ import { enrichClientOs, fetchDomainHealth, fetchLiveOrgStatus, loadStaticSnapsh
 import {
   closeReleaseModal,
   openReleaseModal,
+  pickDefaultDiscussion,
   renderCIMatrix,
   renderDiscussions,
   renderDomainHealth,
@@ -98,13 +99,17 @@ function renderAll() {
   renderDomainHealth(currentPayload.domainHealth || null);
   renderCIMatrix(repos);
   renderReleasesFeed(repos, openReleaseModal, announcementsByTitle());
-  renderDiscussions(discussionsData);
+  const activeThread = renderDiscussions(discussionsData, handleDiscussionSelect);
+  if (activeThread) syncGiscusThread(activeThread);
 }
 
 // Hybrid giscus: retained ONLY as the GitHub sign-in + comment box
 // (its timeline is hidden by the custom themes). Thread display and
-// routing are handled by our generated discussions data + renderer.
-function mountGiscus(initialTheme) {
+// routing are handled by our generated discussions data + renderer:
+// the left sidebar selects the active discussion, and the comment
+// box posts into that selected discussion (giscus setConfig retargets
+// term/category; giscus itself only provides GitHub login + posting).
+function mountGiscus(initialTheme, thread) {
   const host = document.getElementById('giscus-container');
   if (!host || host.querySelector('script')) return;
 
@@ -115,10 +120,14 @@ function mountGiscus(initialTheme) {
   script.crossOrigin = 'anonymous';
   script.setAttribute('data-repo', g.repo);
   script.setAttribute('data-repo-id', g.repoId);
-  script.setAttribute('data-category', g.category);
-  script.setAttribute('data-category-id', g.categoryId);
+  script.setAttribute('data-category', thread?.category || g.category);
+  if (thread?.categoryId) {
+    script.setAttribute('data-category-id', thread.categoryId);
+  } else if (!thread) {
+    script.setAttribute('data-category-id', g.categoryId);
+  }
   script.setAttribute('data-mapping', g.mapping);
-  script.setAttribute('data-term', g.term);
+  script.setAttribute('data-term', thread?.title || g.term);
   script.setAttribute('data-strict', g.strict);
   script.setAttribute('data-reactions-enabled', g.reactionsEnabled);
   script.setAttribute('data-emit-metadata', g.emitMetadata);
@@ -127,6 +136,51 @@ function mountGiscus(initialTheme) {
   script.setAttribute('data-lang', g.lang);
   script.setAttribute('data-loading', 'lazy');
   host.appendChild(script);
+}
+
+let pendingGiscusThread = null;
+let giscusSyncTimer = null;
+
+function postGiscusThread(thread) {
+  const iframe = document.querySelector('iframe.giscus-frame');
+  if (!iframe?.contentWindow) return false;
+  const setConfig = { term: thread.title };
+  if (thread.category) setConfig.category = thread.category;
+  if (thread.categoryId) setConfig.categoryId = thread.categoryId;
+  iframe.contentWindow.postMessage({ giscus: { setConfig } }, 'https://giscus.app');
+  return true;
+}
+
+/** Points the giscus comment box at the selected discussion. Retries
+ *  briefly while the lazy iframe loads; repeated identical setConfig
+ *  messages are harmless no-ops once giscus is listening. */
+function syncGiscusThread(thread) {
+  if (!thread) return;
+  pendingGiscusThread = thread;
+
+  const note = document.getElementById('giscus-signin-note');
+  if (note) note.textContent = `Commenting in “${thread.title}” — sign in with GitHub:`;
+
+  postGiscusThread(thread);
+  if (giscusSyncTimer) clearInterval(giscusSyncTimer);
+  let attempts = 0;
+  giscusSyncTimer = setInterval(() => {
+    attempts += 1;
+    const done = !pendingGiscusThread || attempts > 40;
+    if (!done && postGiscusThread(pendingGiscusThread)) {
+      // Delivered at least once after the frame existed; keep retrying
+      // until the attempt budget ends so an early message sent before
+      // the giscus app started listening is not lost.
+    }
+    if (done) {
+      clearInterval(giscusSyncTimer);
+      giscusSyncTimer = null;
+    }
+  }, 250);
+}
+
+function handleDiscussionSelect(thread) {
+  syncGiscusThread(thread);
 }
 
 let discussionsData = null;
@@ -194,7 +248,6 @@ async function refreshLive(force = false) {
 
 async function bootstrap() {
   const initialTheme = initThemeToggle();
-  mountGiscus(initialTheme);
 
   // Wire controls
   const searchInput = document.getElementById('repo-search');
@@ -243,6 +296,9 @@ async function bootstrap() {
   ]);
 
   discussionsData = await loadDiscussions();
+  // Mount giscus aimed at the default active discussion; sidebar
+  // selections retarget it via syncGiscusThread (setConfig).
+  mountGiscus(initialTheme, pickDefaultDiscussion(discussionsData));
 
   // 1. Instant first paint from `data/status.json` snapshot
   const snap = await loadStaticSnapshot();

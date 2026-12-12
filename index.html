@@ -178,15 +178,16 @@
         </div>
       </section>
 
-      <!-- Community Discussions (Giscus Single Group Thread) -->
+      <!-- Community Discussions (sidebar-selected threads; giscus = GitHub sign-in/posting only) -->
       <section id="community" class="section">
         <div class="container">
           <div class="section-head">
             <div>
               <h2 class="section-title">Community Discussions</h2>
               <p class="section-subtitle">
-                Per-project Q&amp;A threads and release announcements, powered by GitHub Discussions in
-                <span class="mono">HELIX-Origin-Dev/.github</span>. Sign in below or on GitHub to join in.
+                The latest announcement is shown read-only above; pick a per-project Q&amp;A discussion in the
+                sidebar and sign in below to comment in it. Powered by GitHub Discussions in
+                <span class="mono">HELIX-Origin-Dev/.github</span>.
               </p>
             </div>
             <a
@@ -204,8 +205,9 @@
               <p class="discussions-loading">Loading discussions…</p>
             </div>
             <div class="giscus-login">
-              <p class="discussions-signin-note">General comments — sign in with GitHub:</p>
+              <p id="giscus-signin-note" class="discussions-signin-note">Select a discussion, then sign in with GitHub to comment:</p>
               <div id="giscus-container" class="giscus-wrap"></div>
+              <p class="disc-meta">New comments appear above after the next sync — or view the thread instantly on GitHub.</p>
             </div>
           </div>
         </div>
