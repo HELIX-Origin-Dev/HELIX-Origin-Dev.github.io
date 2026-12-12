@@ -7,8 +7,10 @@ on:
   push:
     branches: [main]
     paths: ['**.js', '**.cjs', '**.mjs', '**.ts', '**.tsx', '**.jsx']
+  # No paths filter on PRs: the required status check context must
+  # report on every PR (including YAML-only changes) or branch
+  # protection leaves them permanently BLOCKED.
   pull_request:
-    paths: ['**.js', '**.cjs', '**.mjs', '**.ts', '**.tsx', '**.jsx']
   schedule:
     - cron: "15 4 * * 1"
   workflow_dispatch:
