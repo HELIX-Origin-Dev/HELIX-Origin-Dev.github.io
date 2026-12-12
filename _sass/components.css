@@ -1139,6 +1139,14 @@
   color: #f43f5e;
 }
 
+/* Meta row (time · author · role pill) centered on one baseline. */
+.announcement-panel .disc-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .announcement-body {
   /* Compact preview: latest announcement comment clamped to a
      short excerpt — the full comment is one click away via

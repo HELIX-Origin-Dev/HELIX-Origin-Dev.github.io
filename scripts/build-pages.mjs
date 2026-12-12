@@ -28,7 +28,7 @@ const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const OUT_DIR = path.resolve(process.argv[2] || path.join(ROOT_DIR, '_site'));
 
 // Bump manually whenever CSS/JS assets change (cache-busting ?v=).
-const ASSET_VERSION = '20261212k';
+const ASSET_VERSION = '20261212l';
 
 const PAGES = [
   { src: 'index.html', out: 'index.html' },

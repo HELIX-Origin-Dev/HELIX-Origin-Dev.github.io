@@ -706,7 +706,6 @@ function buildAnnouncementPanel(latest) {
   if (comment?.createdAt) metaBits.push(formatRelativeTime(comment.createdAt));
   else if (thread.createdAt) metaBits.push(formatRelativeTime(thread.createdAt));
   if (comment?.author?.login) metaBits.push(`by @${comment.author.login}`);
-  metaBits.push('Maintainers only — read-only');
   meta.textContent = metaBits.join(' · ');
   if (comment?.role) {
     meta.appendChild(document.createTextNode(' '));
