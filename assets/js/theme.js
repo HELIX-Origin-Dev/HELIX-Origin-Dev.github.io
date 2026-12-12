@@ -12,8 +12,8 @@ export function giscusThemeFor(theme) {
   // CSS URL inside its iframe and swaps it on setConfig theme changes.
   const cssBase = new URL('/assets/css/', window.location.origin).href;
   return theme === 'light'
-    ? `${cssBase}giscus-light.css?v=20261212l`
-    : `${cssBase}giscus-dark_dimmed.css?v=20261212l`;
+    ? `${cssBase}giscus-light.css?v=20261212m`
+    : `${cssBase}giscus-dark_dimmed.css?v=20261212m`;
 }
 
 export function syncGiscusTheme(theme) {

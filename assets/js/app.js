@@ -100,7 +100,7 @@ function renderAll() {
   renderDomainHealth(currentPayload.domainHealth || null);
   renderCIMatrix(repos);
   renderReleasesFeed(repos, openReleaseModal, releasesThread());
-  const activeThread = renderDiscussions(discussionsData, handleDiscussionSelect, handleDiscussionReply);
+  const activeThread = renderDiscussions(discussionsData, handleDiscussionSelect);
   if (activeThread) syncGiscusThread(activeThread);
 }
 
@@ -256,18 +256,6 @@ function handleDiscussionSelect(thread) {
   syncGiscusThread(thread);
 }
 
-/** Reply button on a rendered comment: aim the box at that
- *  comment's thread, label it as a reply to the author, and
- *  scroll it into view. The posted message lands as a comment
- *  in the thread it replies to (giscus is login/posting only). */
-function handleDiscussionReply(thread, comment) {
-  syncGiscusThread(thread);
-  const note = document.getElementById('giscus-signin-note');
-  if (note) {
-    note.textContent = `Replying to @${comment?.author?.login || 'unknown'} in “${thread.title}” — sign in with GitHub:`;
-  }
-  document.getElementById('giscus-login-block')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
 
 let discussionsData = null;
 
