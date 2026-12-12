@@ -20,3 +20,10 @@ Desktop.ini
 .env
 .env.*
 !.env.example
+
+# Local agent/tooling artifacts - never commit (HELIX standard)
+/.opencode/
+AGENTS.md
+CLAUDE.md
+/.cursor/
+/.continue/
