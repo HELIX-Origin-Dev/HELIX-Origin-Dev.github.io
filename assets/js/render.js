@@ -354,7 +354,7 @@ export function renderFeaturedSpotlight(repos, onOpenRelease) {
       actions.appendChild(notesBtn);
     }
     if (item.docsUrl) {
-      actions.appendChild(safeExternalLink(item.docsUrl, 'btn btn-sm', item.docsTitle || 'Documentation'));
+      actions.appendChild(safeExternalLink(item.docsUrl, 'btn btn-sm', 'Docs'));
     }
     actions.appendChild(safeExternalLink(item.htmlUrl, 'btn btn-sm btn-ghost', 'GitHub Repo'));
     body.appendChild(actions);
