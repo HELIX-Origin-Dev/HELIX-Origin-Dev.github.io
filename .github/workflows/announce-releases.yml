@@ -1,0 +1,42 @@
+name: Announce Releases to Guestbook
+
+# Standard (HELIX release announcements): every project's latest stable
+# release is announced once as a comment in the hub Guestbook & Comments
+# discussion (HELIX-Origin-Dev/.github), which renders in the portal's
+# Guestbook & Comments section. Drafts/prereleases are never announced;
+# re-runs are idempotent (marker/URL dedupe inside the script).
+# The discussion-write mutation runs with PAT_TOKEN because the default
+# GITHUB_TOKEN cannot comment on discussions in another repository.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "announce-releases"
+  cancel-in-progress: false
+
+jobs:
+  announce:
+    name: Announce New Stable Releases
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Announce Latest Stable Releases to Guestbook
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node scripts/announce-releases.mjs

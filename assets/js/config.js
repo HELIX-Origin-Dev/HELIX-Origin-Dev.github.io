@@ -33,6 +33,13 @@ export const PORTAL_CONFIG = {
     lang: 'en',
   },
 
+  // Standard: each project's latest stable release is auto-announced as a comment in the
+  // Guestbook & Comments discussion above (scripts/announce-releases.mjs, scheduled workflow).
+  // Set enabled=false to stop all announcements without removing the workflow.
+  releaseAnnouncements: {
+    enabled: true,
+  },
+
   // Per-repository curated metadata overrides (any unlisted org repo is still discovered automatically)
   repoMeta: {
     'lewdzone-launcher': {
