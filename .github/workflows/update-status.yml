@@ -46,8 +46,9 @@ jobs:
       - name: Assemble clean site directory
         run: |
           mkdir -p _site
-          cp index.html CNAME health _site/
+          cp index.html CNAME _site/
           cp -r assets data status _site/
+          printf '{"status":"ok","service":"helix-origin-portal","domain":"www.helix-origin.club"}\n' > _site/health
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3

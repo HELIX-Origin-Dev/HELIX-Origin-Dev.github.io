@@ -17,7 +17,7 @@ Zero-build, modular static organization hub for **HELIX Origin** (`HELIX-Origin-
 
 - **Automatic Repository Discovery**: Queries the GitHub REST API for all public active repositories under `HELIX-Origin-Dev` while excluding meta repositories (`.github` and `HELIX-Origin-Dev.github.io`).
 - **Live CI & Workflow Status Matrix**: Displays real-time latest GitHub Actions runs across CI, Multi-OS Release, and Documentation workflows with health badges, branch/commit metadata, and durations.
-- **Hybrid Zero-Blank Caching**: Pairs an Actions-refreshed `data/status.json` snapshot (updated every 30 minutes without noisy Git commits) with live browser GitHub API refreshes and 5-minute `localStorage` caching.
+- **Hybrid Zero-Blank Caching**: Pairs an Actions-refreshed `data/status.json` snapshot (generated site-side on every deploy and every 30 minutes, never committed to git, so stale health/CI data can never be served as current) with live browser GitHub API refreshes and 5-minute `localStorage` caching.
 - **Latest Releases & Multi-OS Asset Picker**: Surfaces direct OS-labeled download pills and an XSS-safe Release Notes viewer modal.
 - **Unified Community Discussions (Giscus)**: Embeds Giscus bound strictly to the single pinned group discussion thread (`Guestbook & Comments`) hosted in `HELIX-Origin-Dev/.github`, synced live with the portal's Dark/Light theme toggle.
 
@@ -27,7 +27,7 @@ Zero-build, modular static organization hub for **HELIX Origin** (`HELIX-Origin-
 HELIX-Origin-Dev.github.io/
 ├── CNAME                           # www.helix-origin.club
 ├── index.html                      # Portal shell & strict CSP
-├── data/status.json                # Initial & CI-refreshed status snapshot
+├── data/status.json                # CI-generated status snapshot (gitignored, never committed)
 ├── assets/
 │   ├── css/                        # Modular CSS (tokens, base, components, responsive)
 │   ├── js/                         # Modular ESM JS (config, api, render, theme, app)
