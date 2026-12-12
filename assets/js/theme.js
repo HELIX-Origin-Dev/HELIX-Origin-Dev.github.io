@@ -11,7 +11,9 @@ export function giscusThemeFor(theme) {
   // and comment-badge overrides) hosted on this origin; giscus loads the
   // CSS URL inside its iframe and swaps it on setConfig theme changes.
   const cssBase = new URL('/assets/css/', window.location.origin).href;
-  return theme === 'light' ? `${cssBase}giscus-light.css` : `${cssBase}giscus-dark_dimmed.css`;
+  return theme === 'light'
+    ? `${cssBase}giscus-light.css?v=20261212b`
+    : `${cssBase}giscus-dark_dimmed.css?v=20261212b`;
 }
 
 export function syncGiscusTheme(theme) {
