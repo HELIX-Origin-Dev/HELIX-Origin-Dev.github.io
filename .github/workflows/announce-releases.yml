@@ -12,7 +12,12 @@ name: Announce Releases & Clean Guestbook Badges
 # announcement comment across the purpose threads.
 # Scheduled runs announce releases for all repos; sender workflows in
 # each project repo dispatch this workflow immediately on release /
-# docs events with targeted inputs.
+# docs events with targeted inputs. Every run ends by dispatching
+# update-status.yml (PAT_TOKEN — GITHUB_TOKEN-triggered dispatches do
+# not chain) so the portal's generated discussions data and
+# announcements panel refresh within a minute of a new announcement.
+# This exists because the */30 cron deploys proved unreliable
+# (multi-hour gaps), leaving the panel stale after announcements.
 # The discussion-write mutation runs with PAT_TOKEN because the default
 # GITHUB_TOKEN cannot write discussions in another repository.
 
@@ -113,3 +118,11 @@ jobs:
           PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
         run: node scripts/generate-guestbook.mjs --clean-bodies
+
+      # Regenerate portal data + redeploy so the announcements panel
+      # reflects comments just posted. Must use PAT_TOKEN: dispatches
+      # made with the default GITHUB_TOKEN do not trigger workflows.
+      - name: Refresh Portal After Announcement
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: gh workflow run update-status.yml --repo "$GITHUB_REPOSITORY"
