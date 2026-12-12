@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://giscus.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://giscus.app; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self' https://api.github.com https://health.helix-origin.club; frame-src https://giscus.app;"
+    />
+    <title>HELIX Origin — Projects</title>
+    <meta
+      name="description"
+      content="All public HELIX Origin repositories, automatically synced from GitHub with search, category filters, and sorting."
+    />
+    <meta property="og:title" content="HELIX Origin — Projects" />
+    <meta
+      property="og:description"
+      content="Browse every public HELIX Origin repository with live search, filters, and sorting."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.helix-origin.club/projects/" />
+    <meta property="og:image" content="https://www.helix-origin.club/assets/img/og-card.png" />
+    <link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg" />
+    <link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/tokens.css?v=20261212c" />
+    <link rel="stylesheet" href="../assets/css/base.css?v=20261212c" />
+    <link rel="stylesheet" href="../assets/css/components.css?v=20261212c" />
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=20261212c" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../" aria-label="HELIX Origin Home">
+          <img src="../assets/img/logo.svg" alt="HELIX Origin" />
+          <span>HELIX Origin</span>
+          <span class="brand-tag">Projects</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="../#spotlight-section">Flagships</a>
+          <a href="./" aria-current="page">Projects</a>
+          <a href="../releases/">Releases</a>
+          <a href="../#community">Community</a>
+        </nav>
+
+        <div class="header-actions">
+          <a
+            id="org-health-pill"
+            class="btn btn-icon status-icon-btn"
+            href="../status/"
+            aria-label="System Status: Checking..."
+            title="System Status: Checking..."
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span class="status-dot" aria-hidden="true"></span>
+          </a>
+          <button
+            id="theme-toggle"
+            class="btn btn-icon"
+            type="button"
+            aria-label="Toggle color theme"
+            title="Toggle Dark / Light Theme"
+          >
+            ☀
+          </button>
+          <a
+            class="btn btn-sm btn-primary"
+            href="https://github.com/HELIX-Origin-Dev"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub Org
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container">
+          <div class="hero-card">
+            <div class="hero-eyebrow">HELIX Origin • Organization Repositories</div>
+            <h1>Projects</h1>
+            <p>
+              Every public repository under <span class="mono">HELIX-Origin-Dev</span>, synced live from GitHub
+              (meta repositories excluded). Search, filter by category, and sort — flagship projects are
+              featured on the <a href="../#spotlight-section">portal home</a>.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="../">← Back to Portal</a>
+              <a class="btn" href="../releases/">Latest Releases</a>
+              <a class="btn" href="../status/">System Status</a>
+            </div>
+            <p id="sync-meta-text" class="section-subtitle" style="margin-top: 14px;">Loading live GitHub data...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Repositories Directory -->
+      <section id="projects" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Organization Repositories</h2>
+              <p class="section-subtitle">
+                Automatically synced from <span class="mono">HELIX-Origin-Dev</span> (meta repositories excluded).
+              </p>
+            </div>
+            <button id="refresh-btn" class="btn btn-sm" type="button">↻ Refresh Live</button>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-wrap">
+              <label class="sr-only" for="repo-search">Search repositories</label>
+              <input
+                id="repo-search"
+                class="search-input"
+                type="search"
+                placeholder="Search repositories, platforms, languages, or topics..."
+              />
+              <span class="search-kbd" aria-hidden="true">/</span>
+            </div>
+
+            <label class="sr-only" for="category-filter">Filter by category</label>
+            <select id="category-filter" class="select-input">
+              <option value="all">All Categories</option>
+            </select>
+
+            <label class="sr-only" for="repo-sort">Sort repositories</label>
+            <select id="repo-sort" class="select-input">
+              <option value="featured">Sort: Featured</option>
+              <option value="updated">Sort: Recently Updated</option>
+              <option value="stars">Sort: Most Stars</option>
+              <option value="name">Sort: Name (A–Z)</option>
+            </select>
+          </div>
+
+          <div id="repo-grid" class="repo-grid" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Release Notes Modal -->
+    <div id="release-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 id="release-modal-title" class="repo-name">Release Notes</h3>
+          <div class="repo-actions">
+            <a
+              id="release-modal-link"
+              class="btn btn-sm btn-primary"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View on GitHub
+            </a>
+            <button id="release-modal-close" class="btn btn-sm" type="button">Close</button>
+          </div>
+        </div>
+        <div id="release-modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>HELIX Origin</strong> (<span class="mono">HELIX-Origin-Dev</span>) •
+          <a href="https://www.helix-origin.club/">www.helix-origin.club</a>
+        </div>
+        <div class="footer-links">
+          <a href="../">Portal Home</a>
+          <a href="../releases/">Releases</a>
+          <a href="../status/">System Status</a>
+          <a href="https://github.com/HELIX-Origin-Dev" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/HELIX-Origin-Dev/.github/discussions" target="_blank" rel="noopener noreferrer">
+            Discussions
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="../assets/js/app.js?v=20261212c"></script>
+  </body>
+</html>

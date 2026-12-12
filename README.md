@@ -27,7 +27,10 @@ Zero-build, modular static organization hub for **HELIX Origin** (`HELIX-Origin-
 ```text
 HELIX-Origin-Dev.github.io/
 ├── CNAME                           # www.helix-origin.club
-├── index.html                      # Portal shell & strict CSP
+├── index.html                      # Portal home (hero, Flagships, Community) & strict CSP
+├── projects/index.html             # /projects/ — Organization Repositories directory (own page)
+├── releases/index.html             # /releases/ — Latest Releases & Downloads (own page)
+├── status/index.html               # /status/ — System Status & Live CI (own page)
 ├── data/status.json                # CI-generated status snapshot (gitignored, never committed)
 ├── data/discussions.json           # CI-generated discussion threads + roles (gitignored, never committed)
 ├── assets/
