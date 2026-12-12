@@ -791,6 +791,17 @@
      grows with its content (page scrolls, block never crops). */
 }
 
+.explainer-body h1:first-child,
+.explainer-body h2:first-child {
+  /* Clean display: the block's own label already names the
+     category; the seeded OP's leading heading is redundant. */
+  display: none;
+}
+
+.explainer-body {
+  font-size: 13.5px;
+}
+
 .explainer-body h1,
 .explainer-body h2 {
   font-size: 17px;
