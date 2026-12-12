@@ -1,4 +1,5 @@
 import { LANGUAGE_COLORS, PORTAL_CONFIG } from './config.js';
+import { detectClientOs, pickReleaseAsset } from './api.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -336,13 +337,17 @@ export function renderFeaturedSpotlight(repos, onOpenRelease) {
     actions.style.marginTop = 'auto';
     actions.style.paddingTop = '16px';
     if (item.latestRelease) {
-      actions.appendChild(
-        safeExternalLink(
-          item.latestRelease.htmlUrl,
-          'btn btn-primary btn-sm',
-          `Download ${item.latestRelease.tagName}`
-        )
+      // OS-aware download: point straight at the right installer asset
+      // (Windows setup .exe, macOS .dmg, Linux AppImage, Android .apk);
+      // fall back to the release page when nothing matches.
+      const pickedAsset = pickReleaseAsset(item.latestRelease.assets, detectClientOs());
+      const dlBtn = safeExternalLink(
+        pickedAsset?.downloadUrl || item.latestRelease.htmlUrl,
+        'btn btn-primary btn-sm',
+        `Download ${item.latestRelease.tagName}`
       );
+      if (pickedAsset) dlBtn.title = `Download ${pickedAsset.name} for your system`;
+      actions.appendChild(dlBtn);
       const notesBtn = el('button', 'btn btn-sm', 'Release Notes');
       notesBtn.type = 'button';
       notesBtn.addEventListener('click', () => onOpenRelease(item));

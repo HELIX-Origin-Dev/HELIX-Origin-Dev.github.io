@@ -70,6 +70,91 @@ export async function loadStaticSnapshot() {
   }
 }
 
+/**
+ * Detects the visitor's OS (and a best-effort arch) from the user agent so
+ * Download buttons can point straight at the right installer asset:
+ * Windows -> setup .exe, macOS -> .dmg, Linux -> AppImage, Android -> .apk.
+ */
+export function detectClientOs(nav = typeof navigator !== 'undefined' ? navigator : undefined) {
+  if (!nav) return { os: 'unknown', arch: 'x64' };
+  const ua = String(nav.userAgent || '');
+  const platform = String(nav.userAgentData?.platform || nav.platform || '');
+  const s = `${platform} ${ua}`.toLowerCase();
+  if (/android/.test(s)) return { os: 'android', arch: 'arm64' };
+  if (/iphone|ipad|ipod/.test(s)) return { os: 'ios', arch: 'arm64' };
+  if (/windows|win32|win64/.test(s)) return { os: 'windows', arch: 'x64' };
+  // UA string is frozen ("Intel Mac OS X" even on Apple Silicon), so the
+  // high-entropy architecture hint would be needed for certainty; default
+  // to arm64, which matches current macOS assets (picker falls back to any
+  // mac .dmg when no arch-specific asset exists).
+  if (/macintosh|mac os/.test(s)) return { os: 'macos', arch: 'arm64' };
+  if (/linux/.test(s)) return { os: 'linux', arch: 'x64' };
+  return { os: 'unknown', arch: 'x64' };
+}
+
+/**
+ * Picks the best release asset for a detected OS from a release's asset
+ * list ({ name, downloadUrl }). Returns null when nothing matches (caller
+ * falls back to the release page). Checksum sidecars are never picked.
+ * Single-artifact releases (e.g. the Windows tool zips) are returned for
+ * any OS so the button still downloads something useful.
+ */
+export function pickReleaseAsset(assets, osInfo) {
+  const list = (assets || []).filter(
+    (a) => a && a.downloadUrl && !/SHA256SUMS/i.test(a.name || '')
+  );
+  if (!list.length) return null;
+  const name = (a) => String(a.name || '').toLowerCase();
+  const find = (...preds) => {
+    for (const p of preds) {
+      const hit = list.find(p);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  const singleOrNull = () => (list.length === 1 ? list[0] : null);
+
+  switch (osInfo?.os) {
+    case 'windows':
+      return (
+        find(
+          (a) => /win/.test(name(a)) && /setup/.test(name(a)) && /\.exe$/.test(name(a)),
+          (a) => /win/.test(name(a)) && /\.exe$/.test(name(a)) && !/portable/.test(name(a)),
+          (a) => /setup\.exe$/.test(name(a)),
+          (a) => /win/.test(name(a)) && /\.exe$/.test(name(a)),
+          (a) => /win.*\.zip$/.test(name(a))
+        ) || singleOrNull()
+      );
+    case 'macos': {
+      const armFirst = osInfo.arch !== 'x64';
+      return (
+        find(
+          (a) =>
+            /mac/.test(name(a)) &&
+            /\.dmg$/.test(name(a)) &&
+            (armFirst ? /arm64|aarch64/.test(name(a)) : /x64|intel/.test(name(a))),
+          (a) => /mac/.test(name(a)) && /\.dmg$/.test(name(a)),
+          (a) => /mac/.test(name(a)) && /\.zip$/.test(name(a)),
+          (a) => /\.dmg$/.test(name(a))
+        ) || singleOrNull()
+      );
+    }
+    case 'linux':
+      return (
+        find(
+          (a) => /linux/.test(name(a)) && /\.appimage$/.test(name(a)),
+          (a) => /linux/.test(name(a)) && /\.deb$/.test(name(a)),
+          (a) => /linux/.test(name(a)),
+          (a) => /\.appimage$/.test(name(a))
+        ) || singleOrNull()
+      );
+    case 'android':
+      return find((a) => /\.apk$/.test(name(a))) || singleOrNull();
+    default:
+      return singleOrNull();
+  }
+}
+
 export function readClientCache() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
