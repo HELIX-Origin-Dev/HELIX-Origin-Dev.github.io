@@ -30,6 +30,20 @@
 import { PORTAL_CONFIG } from '../assets/js/config.js';
 
 const DRY_RUN = process.argv.includes('--dry-run');
+// Modes (env ANNOUNCE_MODE):
+//  - release (default): latest stable release per org repo -> Releases
+//    subcategory. Targeted via ANNOUNCE_REPO (+ optional ANNOUNCE_TAG)
+//    for per-repo release workflows; scheduled runs announce all repos.
+//  - docs: one Documentation-subcategory thread per docs push
+//    (ANNOUNCE_REPO / ANNOUNCE_SHA / ANNOUNCE_MESSAGE / ANNOUNCE_URL).
+//  - news: manual eligible-update announcement (ANNOUNCE_TITLE /
+//    ANNOUNCE_BODY / ANNOUNCE_ID) -> News subcategory.
+// All modes fall back to the Announcements category until the
+// preferred GitHub subcategory exists, and dedupe across every
+// announcement subcategory.
+const MODE = String(process.env.ANNOUNCE_MODE || 'release').toLowerCase();
+const ONLY_REPO = String(process.env.ANNOUNCE_REPO || '').trim();
+const ONLY_TAG = String(process.env.ANNOUNCE_TAG || '').trim();
 const TOKEN = process.env.GH_TOKEN || process.env.PAT_TOKEN || process.env.GITHUB_TOKEN || '';
 const API_BASE = 'https://api.github.com';
 const ORG = PORTAL_CONFIG.orgLogin;
@@ -187,7 +201,136 @@ function buildAnnouncementBody({ repoName, displayName, release }) {
   ].join('\n');
 }
 
+async function fetchRepositoryCategories(owner, name) {
+  const data = await ghGraphQL(
+    `query($owner: String!, $name: String!) {
+      repository(owner: $owner, name: $name) {
+        id
+        discussionCategories(first: 50) { nodes { id name } }
+      }
+    }`,
+    { owner, name }
+  );
+  return {
+    repositoryId: data?.repository?.id || null,
+    categories: data?.repository?.discussionCategories?.nodes || [],
+  };
+}
+
+/** Docs/news standalone announcements (event-driven from sender
+ *  workflows in each project repo via workflow_dispatch inputs). */
+async function announceStandalone() {
+  const [discussionsOwner, discussionsRepo] = String(PORTAL_CONFIG.giscus.repo).split('/');
+  const raConfig = PORTAL_CONFIG.releaseAnnouncements || {};
+  const fallbackCategory = raConfig.category || 'Announcements';
+  const announcementCategoryNames = new Set(
+    [...(raConfig.categories || []), fallbackCategory].filter(Boolean).map((c) => String(c).toLowerCase())
+  );
+
+  let preferredCategory;
+  let title;
+  let body;
+  let marker;
+  let dedupeByTitleInCategory = null;
+
+  if (MODE === 'docs') {
+    const repoName = ONLY_REPO;
+    if (!repoName) throw new Error('docs mode requires ANNOUNCE_REPO.');
+    const sha = String(process.env.ANNOUNCE_SHA || '').trim();
+    const meta = PORTAL_CONFIG.repoMeta[repoName] || {};
+    const displayName = meta.displayName || repoName;
+    const message =
+      String(process.env.ANNOUNCE_MESSAGE || 'Documentation updated').split(/\r?\n/)[0].trim() ||
+      'Documentation updated';
+    const commitUrl =
+      String(process.env.ANNOUNCE_URL || '').trim() ||
+      (sha ? `https://github.com/${ORG}/${repoName}/commit/${sha}` : '');
+    marker = `helix-docs-announce:${ORG}/${repoName}@${sha || 'unknown'}`;
+    title = `Documentation: ${displayName} docs updated${sha ? ` (${sha.slice(0, 7)})` : ''}`;
+    preferredCategory = 'Documentation';
+    dedupeByTitleInCategory = 'documentation';
+    body = [
+      `<!-- ${marker} -->`,
+      `## 📚 ${displayName} documentation updated`,
+      '',
+      message,
+      '',
+      commitUrl ? `**Commit:** ${commitUrl}` : '',
+      meta.docsUrl ? `**Docs:** ${meta.docsUrl}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+  } else {
+    // news
+    title = String(process.env.ANNOUNCE_TITLE || '').trim();
+    const text = String(process.env.ANNOUNCE_BODY || '').trim();
+    const announcementId = String(process.env.ANNOUNCE_ID || '').trim();
+    if (!title || !text || !announcementId) {
+      throw new Error('news mode requires ANNOUNCE_TITLE, ANNOUNCE_BODY and ANNOUNCE_ID.');
+    }
+    marker = `helix-news-announce:${announcementId}`;
+    preferredCategory = 'News';
+    dedupeByTitleInCategory = 'news';
+    body = [`<!-- ${marker} -->`, `## ${title}`, '', text].join('\n');
+  }
+
+  const { repositoryId, categories } = await fetchRepositoryCategories(discussionsOwner, discussionsRepo);
+  const category =
+    categories.find((x) => String(x.name).toLowerCase() === preferredCategory.toLowerCase()) ||
+    categories.find((x) => String(x.name).toLowerCase() === fallbackCategory.toLowerCase());
+  if (!repositoryId || !category) {
+    throw new Error(
+      `Neither preferred subcategory "${preferredCategory}" nor fallback "${fallbackCategory}" (or repository id) found on ${PORTAL_CONFIG.giscus.repo}.`
+    );
+  }
+
+  const allDiscussions = await fetchAllDiscussions(discussionsOwner, discussionsRepo);
+  const pool = allDiscussions.filter((d) =>
+    announcementCategoryNames.has(String(d.category?.name || '').toLowerCase())
+  );
+  const already = pool.some(
+    (d) =>
+      String(d.body || '').includes(marker) ||
+      (String(d.title || '') === title &&
+        String(d.category?.name || '').toLowerCase() === dedupeByTitleInCategory)
+  );
+  if (already) {
+    console.log(`SKIP (already announced): ${title}`);
+    return;
+  }
+
+  if (DRY_RUN) {
+    console.log(`WOULD CREATE DISCUSSION [${category.name}]: ${title}\n---\n${body}\n---`);
+    return;
+  }
+  const mutation = `
+    mutation($repositoryId: ID!, $categoryId: ID!, $title: String!, $body: String!) {
+      createDiscussion(input: {
+        repositoryId: $repositoryId,
+        categoryId: $categoryId,
+        title: $title,
+        body: $body
+      }) {
+        discussion { id number title url }
+      }
+    }`;
+  const data = await ghGraphQL(mutation, {
+    repositoryId,
+    categoryId: category.id,
+    title,
+    body,
+  });
+  console.log(`CREATED [${category.name}]: ${title} -> ${data.createDiscussion.discussion.url}`);
+}
+
 async function main() {
+  if (MODE === 'docs' || MODE === 'news') {
+    await announceStandalone();
+    return;
+  }
+  if (MODE !== 'release') {
+    throw new Error(`Unknown ANNOUNCE_MODE "${MODE}" (expected release|docs|news).`);
+  }
   const [discussionsOwner, discussionsRepo] = String(PORTAL_CONFIG.giscus.repo).split('/');
   const guestbookTitle = PORTAL_CONFIG.giscus.term;
   const guestbook = await findGuestbookDiscussion(discussionsOwner, discussionsRepo, guestbookTitle);
@@ -211,10 +354,21 @@ async function main() {
   );
 
   const candidates = [];
-  for (const repo of active) {
-    const rel = await ghRest(
-      `${API_BASE}/repos/${encodeURIComponent(ORG)}/${encodeURIComponent(repo.name)}/releases/latest`
-    );
+  const repoPool = ONLY_REPO
+    ? active.filter((r) => String(r.name).toLowerCase() === ONLY_REPO.toLowerCase())
+    : active;
+  if (ONLY_REPO && !repoPool.length) {
+    throw new Error(`Targeted repo "${ONLY_REPO}" not found among active org repos.`);
+  }
+  for (const repo of repoPool) {
+    const rel =
+      ONLY_REPO && ONLY_TAG
+        ? await ghRest(
+            `${API_BASE}/repos/${encodeURIComponent(ORG)}/${encodeURIComponent(repo.name)}/releases/tags/${encodeURIComponent(ONLY_TAG)}`
+          )
+        : await ghRest(
+            `${API_BASE}/repos/${encodeURIComponent(ORG)}/${encodeURIComponent(repo.name)}/releases/latest`
+          );
     if (!rel || rel.draft || rel.prerelease) continue; // stable releases only
     const meta = PORTAL_CONFIG.repoMeta[repo.name] || {};
     candidates.push({

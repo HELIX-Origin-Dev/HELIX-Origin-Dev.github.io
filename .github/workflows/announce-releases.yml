@@ -1,17 +1,70 @@
 name: Announce Releases & Clean Guestbook Badges
 
-# Standard (HELIX release announcements): every project's latest stable
-# release gets its own discussion thread in the Announcements category
-# (HELIX-Origin-Dev/.github), linked from the portal's release cards.
-# Drafts/prereleases are never announced; re-runs are idempotent
-# (title/marker/URL dedupe, including legacy guestbook announcements).
+# Standard (HELIX announcements): every project's latest stable release
+# gets its own discussion thread in the Releases announcement
+# subcategory (HELIX-Origin-Dev/.github), linked from the portal's
+# release cards. Docs pushes announce into Documentation and manual
+# eligible updates into News (same fallback to Announcements until
+# those GitHub subcategories exist). Drafts/prereleases are never
+# announced; re-runs are idempotent (title/marker/URL dedupe across
+# all announcement subcategories, including legacy guestbook posts).
+# Scheduled runs announce releases for all repos; sender workflows in
+# each project repo dispatch this workflow immediately on release /
+# docs events with targeted inputs.
 # The discussion-write mutation runs with PAT_TOKEN because the default
-# GITHUB_TOKEN cannot comment on discussions in another repository.
+# GITHUB_TOKEN cannot write discussions in another repository.
 
 on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Announcement mode"
+        type: choice
+        options: [release, docs, news]
+        default: release
+        required: true
+      repo:
+        description: "Target repo (release/docs modes; empty = all repos for release)"
+        type: string
+        required: false
+        default: ""
+      tag:
+        description: "Release tag (release mode, optional; default latest stable)"
+        type: string
+        required: false
+        default: ""
+      sha:
+        description: "Docs commit SHA (docs mode)"
+        type: string
+        required: false
+        default: ""
+      message:
+        description: "Docs commit message subject (docs mode)"
+        type: string
+        required: false
+        default: ""
+      url:
+        description: "Docs commit URL (docs mode, optional)"
+        type: string
+        required: false
+        default: ""
+      title:
+        description: "Announcement title (news mode)"
+        type: string
+        required: false
+        default: ""
+      body:
+        description: "Announcement body markdown (news mode)"
+        type: string
+        required: false
+        default: ""
+      announcement_id:
+        description: "Unique dedupe id, e.g. 2026-12-portal-redesign (news mode)"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -39,6 +92,15 @@ jobs:
         env:
           PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          ANNOUNCE_MODE: ${{ inputs.mode || 'release' }}
+          ANNOUNCE_REPO: ${{ inputs.repo }}
+          ANNOUNCE_TAG: ${{ inputs.tag }}
+          ANNOUNCE_SHA: ${{ inputs.sha }}
+          ANNOUNCE_MESSAGE: ${{ inputs.message }}
+          ANNOUNCE_URL: ${{ inputs.url }}
+          ANNOUNCE_TITLE: ${{ inputs.title }}
+          ANNOUNCE_BODY: ${{ inputs.body }}
+          ANNOUNCE_ID: ${{ inputs.announcement_id }}
         run: node scripts/announce-releases.mjs
 
       # Role badges are portal-rendered header pills derived server-side
