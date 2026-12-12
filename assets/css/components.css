@@ -667,11 +667,14 @@
 }
 
 /* Community / Giscus Card */
+/* Compact single-column layout: category pills row on top, then
+   explainer, thread list, comments, history, comment box stacked
+   full-width — no tall empty sidebar column (only two selectable
+   categories exist, so a left rail wastes most of the section). */
 .community-card {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  column-gap: 14px;
-  padding: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 16px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
@@ -713,9 +716,10 @@
 .disc-sidebar {
   grid-column: 1;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
   gap: 6px;
-  align-self: start;
+  margin-bottom: 10px;
 }
 
 .disc-group-label {
@@ -732,16 +736,14 @@
 }
 
 .disc-item {
-  display: flex;
+  display: inline-flex;
   flex-direction: row;
   gap: 8px;
   align-items: baseline;
-  justify-content: space-between;
-  width: 100%;
-  padding: 7px 10px;
+  width: auto;
+  padding: 6px 12px;
   border: 1px solid var(--border-subtle);
-  border-left: 3px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   background: var(--bg-elevated);
   color: var(--text-primary);
   font: inherit;
@@ -772,13 +774,13 @@
 }
 
 .disc-main {
-  grid-column: 2;
+  grid-column: 1;
   min-width: 0;
 }
 
 .explainer-block {
-  margin-bottom: 10px;
-  padding: 10px 12px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
@@ -787,6 +789,20 @@
 .explainer-body {
   /* Full instructions visible without inner scrolling: the block
      grows with its content (page scrolls, block never crops). */
+}
+
+.explainer-body h1,
+.explainer-body h2 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+
+.explainer-body p {
+  margin: 0 0 4px;
+}
+
+.explainer-body p:last-child {
+  margin-bottom: 0;
 }
 
 .disc-crumb {
@@ -1069,14 +1085,21 @@
 }
 
 .announcement-body {
-  /* Full announcement comment visible without inner scrolling. */
+  /* Compact preview: latest announcement comment clamped to a
+     short excerpt — the full comment is one click away via
+     "View announcement". Instructions (explainer) are never
+     clamped; this preview clamp only bounds the panel header
+     area so the section stays compact. */
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-/* Comment box: compact, in the right column beside/under the
-   viewer (aligned to the right of the sidebar), themed to match
-   via the giscus theme overrides. */
+/* Comment box: compact, full-width under the viewer, themed to
+   match via the giscus theme overrides. */
 .giscus-login {
-  grid-column: 2;
+  grid-column: 1;
   justify-self: start;
   width: 100%;
   max-width: 720px;
