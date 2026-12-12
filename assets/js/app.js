@@ -180,28 +180,28 @@ function commentTargetFor(thread) {
 }
 
 /** Points the comment UI at the selected discussion.
- *  Seeded explainer threads are read-only for non-maintainers:
- *  the comment box instead posts into the dedicated discussion
- *  thread for that primary category. If no dedicated thread
- *  exists yet, hide the box and offer starting a NEW thread in
- *  the category (GitHub prefilled-category URL). The giscus box
- *  is login/posting transport only, retargeted via setConfig
- *  with brief retries while the lazy iframe loads. */
+ *  The giscus box (GitHub login + posting transport) is ALWAYS
+ *  visible — users must have a way to sign in or they can never
+ *  comment. Seeded explainer threads are read-only for
+ *  non-maintainers: when one is viewed, the box retargets to
+ *  the dedicated discussion thread for that primary category;
+ *  if none exists yet, the box stays aimed at the explainer
+ *  (sign-in still works) and the "start a new discussion" link
+ *  is shown alongside. Retargeting via setConfig retries briefly
+ *  while the lazy iframe loads. */
 function syncGiscusThread(thread) {
   if (!thread) return;
 
   const loginBlock = document.getElementById('giscus-login-block');
   const newRow = document.getElementById('new-discussion-row');
+  const viewedSeeded = Boolean(thread.seeded);
   const target = commentTargetFor(thread);
-  if (!target) {
-    pendingGiscusThread = null;
-    if (giscusSyncTimer) {
-      clearInterval(giscusSyncTimer);
-      giscusSyncTimer = null;
-    }
-    if (loginBlock) loginBlock.hidden = true;
-    if (newRow) {
-      newRow.hidden = false;
+  const noDedicatedYet = viewedSeeded && !target;
+
+  if (loginBlock) loginBlock.hidden = false;
+  if (newRow) {
+    newRow.hidden = !noDedicatedYet;
+    if (noDedicatedYet) {
       const label = thread.primary || thread.category || 'this category';
       const note = document.getElementById('new-discussion-note');
       if (note) {
@@ -213,16 +213,19 @@ function syncGiscusThread(thread) {
         link.textContent = `Start a new discussion in ${label}`;
       }
     }
-    return;
   }
-  thread = target;
 
-  if (loginBlock) loginBlock.hidden = false;
-  if (newRow) newRow.hidden = true;
+  // Fall back to the viewed thread itself when no dedicated
+  // thread exists yet so the sign-in button is always present.
+  thread = target || thread;
   pendingGiscusThread = thread;
 
   const note = document.getElementById('giscus-signin-note');
-  if (note) note.textContent = `Commenting in “${thread.title}” — sign in with GitHub:`;
+  if (note) {
+    note.textContent = noDedicatedYet
+      ? `Sign in with GitHub (seeded thread — read-only for non-maintainers):`
+      : `Commenting in “${thread.title}” — sign in with GitHub:`;
+  }
 
   postGiscusThread(thread);
   if (giscusSyncTimer) clearInterval(giscusSyncTimer);

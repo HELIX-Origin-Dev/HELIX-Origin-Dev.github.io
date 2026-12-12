@@ -669,9 +669,9 @@
 /* Community / Giscus Card */
 .community-card {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  column-gap: 18px;
-  padding: 26px;
+  grid-template-columns: 200px minmax(0, 1fr);
+  column-gap: 14px;
+  padding: 18px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
@@ -714,10 +714,8 @@
   grid-column: 1;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  max-height: 560px;
-  overflow-y: auto;
-  padding-right: 4px;
+  gap: 6px;
+  align-self: start;
 }
 
 .disc-group-label {
@@ -735,11 +733,12 @@
 
 .disc-item {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  align-items: flex-start;
+  flex-direction: row;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
   width: 100%;
-  padding: 9px 12px;
+  padding: 7px 10px;
   border: 1px solid var(--border-subtle);
   border-left: 3px solid transparent;
   border-radius: var(--radius-md);
@@ -778,8 +777,8 @@
 }
 
 .explainer-block {
-  margin-bottom: 16px;
-  padding: 14px 16px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
@@ -829,7 +828,7 @@
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 9px 12px;
+  padding: 7px 10px;
   border: 1px solid var(--border-subtle);
   border-left: 3px solid transparent;
   border-radius: var(--radius-md);
@@ -854,16 +853,16 @@
 .disc-history {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 14px 0 18px;
+  gap: 5px;
+  margin: 10px 0 12px;
 }
 
 .disc-history-item {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   width: 100%;
-  padding: 9px 12px;
+  padding: 7px 10px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
@@ -904,8 +903,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
 .disc-title-block {
@@ -913,8 +912,8 @@
 }
 
 .disc-title {
-  margin: 0 0 4px;
-  font-size: 18px;
+  margin: 0 0 2px;
+  font-size: 16px;
   overflow-wrap: anywhere;
 }
 
@@ -927,14 +926,11 @@
 .disc-comments {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  max-height: 560px;
-  overflow-y: auto;
-  padding-right: 4px;
+  gap: 8px;
 }
 
 .disc-comment {
-  padding: 14px 16px;
+  padding: 10px 12px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: var(--bg-elevated);
@@ -1044,8 +1040,8 @@
    maintainer-post-only, so this is never sidebar-selectable and
    the comment box never targets it) */
 .announcement-panel {
-  margin-bottom: 18px;
-  padding: 16px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
   border: 1px solid var(--border-subtle);
   border-left: 3px solid #f43f5e;
   border-radius: var(--radius-md);
@@ -1084,8 +1080,8 @@
   justify-self: start;
   width: 100%;
   max-width: 720px;
-  margin-top: 16px;
-  padding-top: 14px;
+  margin-top: 10px;
+  padding-top: 10px;
   border-top: 1px solid var(--border-subtle);
 }
 

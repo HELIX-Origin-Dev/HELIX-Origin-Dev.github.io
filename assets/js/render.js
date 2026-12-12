@@ -816,49 +816,52 @@ export function renderDiscussions(data, onSelectThread) {
     threads.find((t) => discussionKey(t) === activeDiscussionKey) || pickDefaultDiscussion(data);
   // Seeded explainer threads are display-only (read-only block at
   // the top of the pane), never the viewed discussion: if the
-  // active sub has discussion threads, view the first of them.
+  // active category has discussion threads, view its dedicated
+  // discussion thread by default.
   const activeSubDiscussionThreads = threads.filter(
-    (t) => t.primary === active.primary && t.topic === active.topic && !t.seeded
+    (t) => t.primary === active.primary && !t.seeded
   );
   if (active.seeded && activeSubDiscussionThreads.length) {
-    active = activeSubDiscussionThreads[0];
+    active =
+      activeSubDiscussionThreads.find((t) => t.title === `${active.primary} discussion`) ||
+      activeSubDiscussionThreads[0];
   }
   activeDiscussionKey = discussionKey(active);
-  const subThreads = threads.filter(
-    (t) => t.primary === active.primary && t.topic === active.topic && !t.seeded
-  );
+  const subThreads = activeSubDiscussionThreads;
   const explainer =
     threads.find((t) => t.primary === active.primary && t.seeded) || null;
 
   const primaries = discussionPrimaries(data);
 
-  // Left sidebar: Primary > topic Sub selector. Appended directly
-  // to the host: the host is display:contents inside the card grid
-  // so sidebar/main align with the comment box column.
+  // Left sidebar: CATEGORY selector — one item per primary
+  // category (Q&A, General). The category is what is selected;
+  // its dedicated discussion thread is the default view.
+  // Appended directly to the host: the host is display:contents
+  // inside the card grid so sidebar/main align with the
+  // comment box column.
   const sidebar = el('aside', 'disc-sidebar');
   sidebar.setAttribute('aria-label', 'Select a category');
   for (const primary of primaries) {
-    sidebar.appendChild(el('div', 'disc-group-label', primary.name));
-    for (const sub of primary.subs) {
-      const isActiveSub = active.primary === primary.name && active.topic === sub.name;
-      const item = el('button', isActiveSub ? 'disc-item is-active' : 'disc-item');
-      item.type = 'button';
-      item.appendChild(el('span', 'disc-item-title', sub.name));
-      const discussionCount = sub.threads.filter((t) => !t.seeded).length;
-      item.appendChild(
-        el('span', 'disc-item-meta', `${discussionCount} thread${discussionCount === 1 ? '' : 's'}`)
-      );
-      item.addEventListener('click', () => {
-        const target =
-          sub.threads.find((t) => !t.seeded && discussionKey(t) === activeDiscussionKey) ||
-          sub.threads.find((t) => !t.seeded) ||
-          sub.threads[0];
-        activeDiscussionKey = discussionKey(target);
-        renderDiscussions(data, onSelectThread);
-        if (onSelectThread) onSelectThread(target);
-      });
-      sidebar.appendChild(item);
-    }
+    const primaryThreads = threads.filter((t) => t.primary === primary.name);
+    const discussions = primaryThreads.filter((t) => !t.seeded);
+    const isActiveCategory = active.primary === primary.name;
+    const item = el('button', isActiveCategory ? 'disc-item is-active' : 'disc-item');
+    item.type = 'button';
+    item.appendChild(el('span', 'disc-item-title', primary.name));
+    item.appendChild(
+      el('span', 'disc-item-meta', `${discussions.length} thread${discussions.length === 1 ? '' : 's'}`)
+    );
+    item.addEventListener('click', () => {
+      const target =
+        discussions.find((t) => t.title === `${primary.name} discussion`) ||
+        discussions.find((t) => discussionKey(t) === activeDiscussionKey) ||
+        discussions[0] ||
+        primaryThreads[0];
+      activeDiscussionKey = discussionKey(target);
+      renderDiscussions(data, onSelectThread);
+      if (onSelectThread) onSelectThread(target);
+    });
+    sidebar.appendChild(item);
   }
   host.appendChild(sidebar);
 
@@ -884,15 +887,13 @@ export function renderDiscussions(data, onSelectThread) {
 
   const crumb = el('div', 'disc-crumb');
   crumb.appendChild(el('span', 'disc-crumb-primary', active.primary));
-  crumb.appendChild(el('span', 'disc-crumb-sep', '›'));
-  crumb.appendChild(el('span', 'disc-crumb-sub', active.topic));
   crumb.appendChild(
     el('span', 'disc-meta', ` · ${subThreads.length} thread${subThreads.length === 1 ? '' : 's'}`)
   );
   main.appendChild(crumb);
 
   const threadList = el('div', 'disc-thread-list');
-  threadList.setAttribute('aria-label', 'Threads in this subcategory');
+  threadList.setAttribute('aria-label', 'Threads in this category');
   for (const t of subThreads) {
     const row = el('button', discussionKey(t) === activeDiscussionKey ? 'disc-thread-row is-active' : 'disc-thread-row');
     row.type = 'button';
@@ -909,13 +910,13 @@ export function renderDiscussions(data, onSelectThread) {
     threadList.appendChild(row);
   }
   if (!subThreads.length) {
-    threadList.appendChild(el('p', 'disc-meta', 'No discussion threads yet in this subcategory.'));
+    threadList.appendChild(el('p', 'disc-meta', 'No discussion threads yet in this category.'));
   }
   main.appendChild(threadList);
 
-  // Concise comment history for the selected subcategory: the
-  // last HISTORY_LIMIT comments across its threads, newest on
-  // top. Clicking an entry views that comment's thread.
+  // Concise comment history for the selected category: the
+  // last HISTORY_LIMIT comments across its discussion threads,
+  // newest on top. Clicking an entry views its thread.
   const historyEntries = [];
   for (const t of subThreads) {
     for (const c of t.comments || []) {
@@ -930,7 +931,7 @@ export function renderDiscussions(data, onSelectThread) {
   if (recentComments.length) {
     const historyWrap = el('div', 'disc-history');
     historyWrap.appendChild(
-      el('div', 'disc-group-label', `Recent comments · ${active.primary} › ${active.topic}`)
+      el('div', 'disc-group-label', `Recent comments · ${active.primary}`)
     );
     for (const { thread: t, comment: c } of recentComments) {
       const item = el('button', 'disc-history-item');

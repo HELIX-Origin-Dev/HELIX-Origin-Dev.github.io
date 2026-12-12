@@ -31,7 +31,7 @@ export const PORTAL_CONFIG = {
     category: 'General',
     categoryId: 'DIC_kwDOWCsWNs4DMY99',
     mapping: 'specific',
-    term: 'Guestbook & Comments',
+    term: 'Instructions',
     strict: '1',
     reactionsEnabled: '1',
     emitMetadata: '0',
