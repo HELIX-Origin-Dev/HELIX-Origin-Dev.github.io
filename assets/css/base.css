@@ -16,6 +16,9 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  /* Guardrail: decorative layers must never create a horizontal
+     scrollbar on small screens (page scrolls vertically only). */
+  overflow-x: hidden;
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.6;

@@ -16,6 +16,12 @@
     display: none;
   }
 
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .community-card {
     grid-template-columns: 1fr;
   }
@@ -43,6 +49,13 @@
 }
 
 @media (max-width: 640px) {
+  /* Keep the header uncrowded on phones: wordmark + hamburger +
+     status + theme fit; the GitHub Org button moves to the
+     mobile menu's page links/footer. */
+  .header-actions .btn-primary {
+    display: none;
+  }
+
   .container {
     padding: 0 16px;
   }
@@ -67,11 +80,68 @@
     padding: 18px;
   }
 
+  .release-card,
+  .repo-card {
+    padding: 16px;
+  }
+
+  .community-card {
+    padding: 14px;
+  }
+
+  .kpi-value {
+    font-size: 1.15rem;
+  }
+
+  .ci-table th,
+  .ci-table td {
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+
+  .disc-comment.is-reply {
+    margin-left: 14px;
+  }
+
+  .modal-dialog {
+    border-radius: var(--radius-md);
+    max-height: 92vh;
+  }
+
+  .modal-header,
+  .modal-body {
+    padding: 14px 16px;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .status-pill .status-text-long {
     display: none;
   }
 
   .section {
-    padding: 30px 0;
+    padding: 24px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero h1 {
+    font-size: 1.65rem;
+  }
+
+  .repo-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
   }
 }

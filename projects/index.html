@@ -28,10 +28,10 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="../assets/css/tokens.css?v=20261212d" />
-    <link rel="stylesheet" href="../assets/css/base.css?v=20261212d" />
-    <link rel="stylesheet" href="../assets/css/components.css?v=20261212d" />
-    <link rel="stylesheet" href="../assets/css/responsive.css?v=20261212d" />
+    <link rel="stylesheet" href="../assets/css/tokens.css?v=20261212f" />
+    <link rel="stylesheet" href="../assets/css/base.css?v=20261212f" />
+    <link rel="stylesheet" href="../assets/css/components.css?v=20261212f" />
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=20261212f" />
   </head>
   <body>
     <header class="site-header">
@@ -39,7 +39,6 @@
         <a class="brand" href="../" aria-label="HELIX Origin Home">
           <img src="../assets/img/logo.svg" alt="HELIX Origin" />
           <span>HELIX Origin</span>
-          <span class="brand-tag">Projects</span>
         </a>
 
         <nav class="nav-links" aria-label="Primary navigation">
@@ -50,6 +49,16 @@
         </nav>
 
         <div class="header-actions">
+          <button
+            id="nav-toggle"
+            class="btn btn-icon nav-toggle"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            ☰
+          </button>
           <a
             id="org-health-pill"
             class="btn btn-icon status-icon-btn"
@@ -82,6 +91,14 @@
         </div>
       </div>
     </header>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="../#spotlight-section">Flagships</a>
+      <a href="./" aria-current="page">Projects</a>
+      <a href="../releases/">Releases</a>
+      <a href="../#community">Community</a>
+      <a href="../status/">System Status</a>
+    </nav>
 
     <main id="top">
       <section class="hero">
@@ -188,6 +205,6 @@
       </div>
     </footer>
 
-    <script type="module" src="../assets/js/app.js?v=20261212d"></script>
+    <script type="module" src="../assets/js/app.js?v=20261212f"></script>
   </body>
 </html>

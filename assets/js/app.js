@@ -314,6 +314,23 @@ async function refreshLive(force = false) {
 async function bootstrap() {
   const initialTheme = initThemeToggle();
 
+  // Mobile hamburger menu (button/panel only rendered <=980px via
+  // CSS; wiring is guarded for pages without the elements).
+  const navToggle = document.getElementById('nav-toggle');
+  const mobileNav = document.getElementById('mobile-nav');
+  if (navToggle && mobileNav) {
+    const setOpen = (open) => {
+      mobileNav.hidden = !open;
+      navToggle.setAttribute('aria-expanded', String(open));
+      navToggle.textContent = open ? '✕' : '☰';
+    };
+    navToggle.addEventListener('click', () => setOpen(mobileNav.hidden));
+    mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !mobileNav.hidden) setOpen(false);
+    });
+  }
+
   // Wire controls
   const searchInput = document.getElementById('repo-search');
   const categoryFilter = document.getElementById('category-filter');
