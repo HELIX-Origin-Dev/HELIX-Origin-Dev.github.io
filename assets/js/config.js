@@ -54,16 +54,16 @@ export const PORTAL_CONFIG = {
 
   // Per-repository curated metadata overrides (any unlisted org repo is still discovered automatically)
   repoMeta: {
-    'lewdzone-launcher': {
-      displayName: 'LewdZone Launcher',
+    'lz-launcher': {
+      displayName: 'LZ Launcher',
       featured: true,
       category: 'Desktop & Mobile Launcher',
       fallbackDescription:
         'Clean, account-free cross-platform storefront, two-tier multi-host download manager, game library, and native Android companion for LewdZone.',
-      docsTitle: 'LewdZone Launcher Docs',
-      docsUrl: 'https://lewdzone-launcher.helix-origin.club/',
-      icon: './assets/img/repos/lewdzone-launcher.png',
-      previewImage: './assets/img/repos/lewdzone-launcher-preview.png',
+      docsTitle: 'LZ Launcher Docs',
+      docsUrl: 'https://lz-launcher.helix-origin.club/',
+      icon: './assets/img/repos/lz-launcher.png',
+      previewImage: './assets/img/repos/lz-launcher-preview.png',
       platforms: ['Windows', 'macOS', 'Linux', 'Android'],
       topics: ['helix-origin', 'electron', 'react', 'typescript', 'capacitor', 'android', 'game-launcher'],
     },
