@@ -65,7 +65,7 @@ export const PORTAL_CONFIG = {
       icon: './assets/img/repos/lewdzone-launcher.png',
       previewImage: './assets/img/repos/lewdzone-launcher-preview.png',
       platforms: ['Windows', 'macOS', 'Linux', 'Android'],
-      topics: ['electron', 'react', 'typescript', 'capacitor', 'android', 'game-launcher'],
+      topics: ['helix-origin', 'electron', 'react', 'typescript', 'capacitor', 'android', 'game-launcher'],
     },
     'nh-reader': {
       displayName: 'NH Reader',
@@ -78,7 +78,7 @@ export const PORTAL_CONFIG = {
       icon: './assets/img/repos/nh-reader.png',
       previewImage: './assets/img/repos/nh-reader-preview.png',
       platforms: ['Windows', 'macOS', 'Linux'],
-      topics: ['electron', 'react', 'typescript', 'nhentai', 'doujin-reader', 'cbz'],
+      topics: ['helix-origin', 'electron', 'react', 'typescript', 'nhentai', 'doujin-reader', 'cbz'],
     },
     'r34v-player': {
       displayName: 'R34V Player',
@@ -91,7 +91,7 @@ export const PORTAL_CONFIG = {
       icon: './assets/img/repos/r34v-player.png',
       previewImage: './assets/img/repos/r34v-player-preview.png',
       platforms: ['Windows', 'macOS', 'Linux', 'Android'],
-      topics: ['electron', 'react', 'typescript', 'capacitor', 'android', 'video-player', 'adblock'],
+      topics: ['helix-origin', 'electron', 'react', 'typescript', 'capacitor', 'android', 'video-player', 'adblock'],
     },
     'windows-cfa-manager': {
       displayName: 'Windows CFA Manager',
@@ -104,7 +104,7 @@ export const PORTAL_CONFIG = {
       icon: './assets/img/repos/windows-cfa-manager.png',
       previewImage: './assets/img/repos/windows-cfa-manager-preview.png',
       platforms: ['Windows', 'PowerShell 5.1', 'PowerShell 7+'],
-      topics: ['windows', 'powershell', 'tui', 'windows-defender', 'security', 'cfa'],
+      topics: ['helix-origin', 'windows', 'powershell', 'tui', 'windows-defender', 'security', 'cfa'],
     },
     'windows-mklink-tui': {
       displayName: 'Windows MKLink TUI',
@@ -117,7 +117,7 @@ export const PORTAL_CONFIG = {
       icon: './assets/img/repos/windows-mklink-tui.png',
       previewImage: './assets/img/repos/windows-mklink-tui-preview.png',
       platforms: ['Windows', 'PowerShell 5.1', 'PowerShell 7+'],
-      topics: ['windows', 'powershell', 'tui', 'mklink', 'symlinks', 'ntfs'],
+      topics: ['helix-origin', 'windows', 'powershell', 'tui', 'mklink', 'symlinks', 'ntfs'],
     },
     'windows-utility-manager': {
       displayName: 'Windows Utility Manager',
@@ -130,7 +130,7 @@ export const PORTAL_CONFIG = {
       icon: './assets/img/repos/windows-utility-manager.png',
       previewImage: './assets/img/repos/windows-utility-manager-preview.png',
       platforms: ['Windows', 'PowerShell 5.1', 'PowerShell 7+'],
-      topics: ['windows', 'powershell', 'tui', 'sysinternals', 'powertoys', 'winget'],
+      topics: ['helix-origin', 'windows', 'powershell', 'tui', 'sysinternals', 'powertoys', 'winget'],
     },
     'helix-standards': {
       displayName: 'HELIX Standards',
@@ -143,7 +143,7 @@ export const PORTAL_CONFIG = {
       icon: './assets/img/repos/helix-standards.png',
       previewImage: './assets/img/repos/helix-standards-preview.png',
       platforms: ['Windows', 'macOS', 'Linux'],
-      topics: ['antigravity', 'plugin', 'standards', 'skills', 'git', 'security'],
+      topics: ['helix-origin', 'antigravity', 'plugin', 'standards', 'skills', 'git', 'security'],
     },
   },
 };
