@@ -698,7 +698,9 @@ function buildAnnouncementPanel(latest) {
   const titleBlock = el('div', 'disc-title-block');
   const purpose = thread.purpose || thread.category || 'General';
   titleBlock.appendChild(el('div', 'disc-group-label', `Latest announcement · ${purpose}`));
-  titleBlock.appendChild(el('h3', 'disc-title', thread.title));
+  // No thread-title heading and never the thread's opening post
+  // (the seeded intro): the panel displays announcement COMMENTS
+  // only — the newest comment across the purpose threads.
   const meta = el('p', 'disc-meta');
   const metaBits = [];
   if (comment?.createdAt) metaBits.push(formatRelativeTime(comment.createdAt));
@@ -720,11 +722,11 @@ function buildAnnouncementPanel(latest) {
   head.appendChild(links);
   panel.appendChild(head);
 
-  const html = comment?.bodyHTML || thread.bodyHTML || '';
-  if (html) {
+  if (comment?.bodyHTML) {
     const body = el('div', 'disc-body announcement-body');
     // GitHub-rendered/sanitized server-side, badge blockquote stripped.
-    body.innerHTML = html;
+    // Comment only — never the thread's seeded opening post.
+    body.innerHTML = comment.bodyHTML;
     panel.appendChild(body);
   } else {
     panel.appendChild(el('p', 'disc-meta', 'No announcements yet — the next eligible update will post here.'));
