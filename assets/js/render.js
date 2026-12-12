@@ -683,6 +683,18 @@ export function latestAnnouncement(data) {
   return lastThread ? { thread: lastThread, comment: null } : null;
 }
 
+/** Dedicated discussion thread for a primary, preferring the
+ *  duplicate that actually carries comments if one exists. */
+export function preferredDedicatedThread(threads, primary) {
+  const candidates = (threads || []).filter((t) => t.title === `${primary} discussion`);
+  candidates.sort(
+    (a, b) =>
+      (b.commentCount || 0) - (a.commentCount || 0) ||
+      Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0)
+  );
+  return candidates[0] || null;
+}
+
 /** Default active (commentable) discussion: first non-seeded
  *  thread (dedicated/user threads), falling back to any thread. */
 export function pickDefaultDiscussion(data) {
@@ -733,7 +745,7 @@ function buildAnnouncementPanel(latest) {
   return panel;
 }
 
-function buildCommentNode(comment, isReply) {
+function buildCommentNode(comment, isReply, onReply) {
   const wrap = el('div', isReply ? 'disc-comment is-reply' : 'disc-comment');
 
   const head = el('div', 'disc-comment-head');
@@ -754,6 +766,13 @@ function buildCommentNode(comment, isReply) {
   if (comment.role) head.appendChild(buildRolePill(comment.role));
   head.appendChild(el('span', 'disc-time', formatRelativeTime(comment.createdAt)));
   if (comment.upvotes) head.appendChild(el('span', 'disc-upvotes', `▲ ${comment.upvotes}`));
+  const replyBtn = el('button', 'btn btn-sm btn-ghost disc-reply', 'Reply');
+  replyBtn.type = 'button';
+  replyBtn.title = 'Reply in this thread via the comment box below';
+  replyBtn.addEventListener('click', () => {
+    if (onReply) onReply(comment);
+  });
+  head.appendChild(replyBtn);
   const permalink = safeExternalLink(comment.url, 'disc-permalink', '↗');
   permalink.title = 'View comment on GitHub';
   head.appendChild(permalink);
@@ -766,7 +785,7 @@ function buildCommentNode(comment, isReply) {
   wrap.appendChild(body);
 
   for (const reply of comment.replies || []) {
-    wrap.appendChild(buildCommentNode(reply, true));
+    wrap.appendChild(buildCommentNode(reply, true, onReply));
   }
   return wrap;
 }
@@ -793,7 +812,7 @@ function htmlToText(html, max = 160) {
  * giscus comment box (GitHub sign-in/posting transport only) at
  * it. Returns the active thread.
  */
-export function renderDiscussions(data, onSelectThread) {
+export function renderDiscussions(data, onSelectThread, onReplyThread) {
   const host = document.getElementById('discussions-threads');
   if (!host) return null;
   host.textContent = '';
@@ -822,7 +841,7 @@ export function renderDiscussions(data, onSelectThread) {
   );
   if (active.seeded && activeSubDiscussionThreads.length) {
     active =
-      activeSubDiscussionThreads.find((t) => t.title === `${active.primary} discussion`) ||
+      preferredDedicatedThread(activeSubDiscussionThreads, active.primary) ||
       activeSubDiscussionThreads[0];
   }
   activeDiscussionKey = discussionKey(active);
@@ -852,12 +871,12 @@ export function renderDiscussions(data, onSelectThread) {
     );
     item.addEventListener('click', () => {
       const target =
-        discussions.find((t) => t.title === `${primary.name} discussion`) ||
+        preferredDedicatedThread(discussions, primary.name) ||
         discussions.find((t) => discussionKey(t) === activeDiscussionKey) ||
         discussions[0] ||
         primaryThreads[0];
       activeDiscussionKey = discussionKey(target);
-      renderDiscussions(data, onSelectThread);
+      renderDiscussions(data, onSelectThread, onReplyThread);
       if (onSelectThread) onSelectThread(target);
     });
     sidebar.appendChild(item);
@@ -900,7 +919,7 @@ export function renderDiscussions(data, onSelectThread) {
     row.appendChild(el('span', 'disc-item-meta', metaBits.join(' · ')));
     row.addEventListener('click', () => {
       activeDiscussionKey = discussionKey(t);
-      renderDiscussions(data, onSelectThread);
+      renderDiscussions(data, onSelectThread, onReplyThread);
       if (onSelectThread) onSelectThread(t);
     });
     threadList.appendChild(row);
@@ -941,7 +960,7 @@ export function renderDiscussions(data, onSelectThread) {
       item.appendChild(el('span', 'disc-history-excerpt', htmlToText(c.bodyHTML)));
       item.addEventListener('click', () => {
         activeDiscussionKey = discussionKey(t);
-        renderDiscussions(data, onSelectThread);
+        renderDiscussions(data, onSelectThread, onReplyThread);
         if (onSelectThread) onSelectThread(t);
       });
       historyWrap.appendChild(item);
@@ -962,7 +981,13 @@ export function renderDiscussions(data, onSelectThread) {
 
   const commentsWrap = el('div', 'disc-comments');
   if (active.comments && active.comments.length) {
-    for (const c of active.comments) commentsWrap.appendChild(buildCommentNode(c, false));
+    for (const c of active.comments) {
+      commentsWrap.appendChild(
+        buildCommentNode(c, false, (comment) => {
+          if (onReplyThread) onReplyThread(active, comment);
+        })
+      );
+    }
   } else {
     commentsWrap.appendChild(el('p', 'disc-meta', 'No comments yet — be the first to comment below.'));
   }

@@ -13,7 +13,7 @@ import {
   renderRepoGrid,
   renderStatusKpis,
 } from './render.js';
-import { giscusThemeFor, initThemeToggle } from './theme.js';
+import { getActiveTheme, giscusThemeFor, initThemeToggle } from './theme.js';
 import { loadSiteConfig } from './site-config.js';
 
 let currentPayload = {
@@ -100,19 +100,32 @@ function renderAll() {
   renderDomainHealth(currentPayload.domainHealth || null);
   renderCIMatrix(repos);
   renderReleasesFeed(repos, openReleaseModal, releasesThread());
-  const activeThread = renderDiscussions(discussionsData, handleDiscussionSelect);
+  const activeThread = renderDiscussions(discussionsData, handleDiscussionSelect, handleDiscussionReply);
   if (activeThread) syncGiscusThread(activeThread);
 }
 
 // Hybrid giscus: retained ONLY as the GitHub sign-in + comment box
 // (its timeline is hidden by the custom themes). Thread display and
 // routing are handled by our generated discussions data + renderer:
-// the left sidebar selects the active discussion, and the comment
-// box posts into that selected discussion (giscus setConfig retargets
-// term/category; giscus itself only provides GitHub login + posting).
-function mountGiscus(initialTheme, thread) {
+// the sidebar selects the active category, and the comment box
+// posts into that category's dedicated discussion thread (or the
+// viewed user thread). Target changes REMOUNT the widget with fresh
+// data-term/category/category-id: runtime setConfig retargeting did
+// not update giscus's search category, so posts created duplicate
+// threads instead of finding the existing dedicated thread
+// (observed live: duplicate "General discussion" threads).
+// Giscus session token persists in its own localStorage origin
+// across remounts, so users stay signed in.
+let mountedGiscusKey = null;
+
+function mountGiscus(thread) {
   const host = document.getElementById('giscus-container');
-  if (!host || host.querySelector('script')) return;
+  if (!host) return;
+  const key = thread ? `${thread.category || ''}:${thread.title}` : null;
+  if (key && key === mountedGiscusKey && host.querySelector('iframe,script')) return;
+  if (!key && host.querySelector('script')) return;
+  mountedGiscusKey = key;
+  host.textContent = '';
 
   const g = PORTAL_CONFIG.giscus;
   const script = document.createElement('script');
@@ -133,23 +146,10 @@ function mountGiscus(initialTheme, thread) {
   script.setAttribute('data-reactions-enabled', g.reactionsEnabled);
   script.setAttribute('data-emit-metadata', g.emitMetadata);
   script.setAttribute('data-input-position', g.inputPosition);
-  script.setAttribute('data-theme', giscusThemeFor(initialTheme));
+  script.setAttribute('data-theme', giscusThemeFor(getActiveTheme()));
   script.setAttribute('data-lang', g.lang);
   script.setAttribute('data-loading', 'lazy');
   host.appendChild(script);
-}
-
-let pendingGiscusThread = null;
-let giscusSyncTimer = null;
-
-function postGiscusThread(thread) {
-  const iframe = document.querySelector('iframe.giscus-frame');
-  if (!iframe?.contentWindow) return false;
-  const setConfig = { term: thread.title };
-  if (thread.category) setConfig.category = thread.category;
-  if (thread.categoryId) setConfig.categoryId = thread.categoryId;
-  iframe.contentWindow.postMessage({ giscus: { setConfig } }, 'https://giscus.app');
-  return true;
 }
 
 function newDiscussionUrl(thread) {
@@ -175,9 +175,17 @@ function commentTargetFor(thread) {
     ...(discussionsData?.threads?.qa || []).map((t) => ({ ...t, primary: 'Q&A' })),
     ...(discussionsData?.threads?.general || []).map((t) => ({ ...t, primary: 'General' })),
   ].filter((t) => t.primary === primary);
-  return (
-    pool.find((t) => t.title === `${primary} discussion`) || pool.find((t) => !t.seeded) || null
-  );
+  // Prefer the dedicated thread actually carrying comments if a
+  // duplicate was ever created (giscus created one live when
+  // setConfig retargeting failed to find the seeded thread).
+  const dedicated = pool
+    .filter((t) => t.title === `${primary} discussion`)
+    .sort(
+      (a, b) =>
+        (b.commentCount || 0) - (a.commentCount || 0) ||
+        Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0)
+    );
+  return dedicated[0] || pool.find((t) => !t.seeded) || null;
 }
 
 /** Points the comment UI at the selected discussion.
@@ -188,8 +196,9 @@ function commentTargetFor(thread) {
  *  the dedicated discussion thread for that primary category;
  *  if none exists yet, the box stays aimed at the explainer
  *  (sign-in still works) and the "start a new discussion" link
- *  is shown alongside. Retargeting via setConfig retries briefly
- *  while the lazy iframe loads. */
+ *  is shown alongside. The widget remounts with fresh
+ *  term/category attrs per target (setConfig retargeting created
+ *  duplicate threads live — see mountGiscus note). */
 function syncGiscusThread(thread) {
   if (!thread) return;
 
@@ -219,7 +228,6 @@ function syncGiscusThread(thread) {
   // Fall back to the viewed thread itself when no dedicated
   // thread exists yet so the sign-in button is always present.
   thread = target || thread;
-  pendingGiscusThread = thread;
 
   const note = document.getElementById('giscus-signin-note');
   if (note) {
@@ -228,26 +236,24 @@ function syncGiscusThread(thread) {
       : `Commenting in “${thread.title}” — sign in with GitHub:`;
   }
 
-  postGiscusThread(thread);
-  if (giscusSyncTimer) clearInterval(giscusSyncTimer);
-  let attempts = 0;
-  giscusSyncTimer = setInterval(() => {
-    attempts += 1;
-    const done = !pendingGiscusThread || attempts > 40;
-    if (!done && postGiscusThread(pendingGiscusThread)) {
-      // Delivered at least once after the frame existed; keep retrying
-      // until the attempt budget ends so an early message sent before
-      // the giscus app started listening is not lost.
-    }
-    if (done) {
-      clearInterval(giscusSyncTimer);
-      giscusSyncTimer = null;
-    }
-  }, 250);
+  mountGiscus(thread);
 }
 
 function handleDiscussionSelect(thread) {
   syncGiscusThread(thread);
+}
+
+/** Reply button on a rendered comment: aim the box at that
+ *  comment's thread, label it as a reply to the author, and
+ *  scroll it into view. The posted message lands as a comment
+ *  in the thread it replies to (giscus is login/posting only). */
+function handleDiscussionReply(thread, comment) {
+  syncGiscusThread(thread);
+  const note = document.getElementById('giscus-signin-note');
+  if (note) {
+    note.textContent = `Replying to @${comment?.author?.login || 'unknown'} in “${thread.title}” — sign in with GitHub:`;
+  }
+  document.getElementById('giscus-login-block')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 let discussionsData = null;
@@ -388,7 +394,7 @@ async function bootstrap() {
   discussionsData = await loadDiscussions();
   // Mount giscus aimed at the default active discussion; sidebar
   // selections retarget it via syncGiscusThread (setConfig).
-  mountGiscus(initialTheme, pickDefaultDiscussion(discussionsData));
+  mountGiscus(pickDefaultDiscussion(discussionsData));
 
   // 1. Instant first paint from `data/status.json` snapshot
   const snap = await loadStaticSnapshot();
