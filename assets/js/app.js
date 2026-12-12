@@ -132,7 +132,7 @@ async function refreshLive(force = false) {
   }
   try {
     const [live, health] = await Promise.all([
-      fetchLiveOrgStatus({ force }),
+      fetchLiveOrgStatus({ force, fallbackRepos: currentPayload.repos }),
       fetchDomainHealth(),
     ]);
     if (live && Array.isArray(live.repos)) {

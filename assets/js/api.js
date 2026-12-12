@@ -1,6 +1,6 @@
 import { PORTAL_CONFIG } from './config.js';
 
-const CACHE_KEY = 'helix_portal_live_cache_v1';
+const CACHE_KEY = 'helix_portal_live_cache_v2'; // v2: pre-fix caches may hold rate-limit-wiped nulls
 const API_BASE = 'https://api.github.com';
 
 const EXCLUDED_SET = new Set(PORTAL_CONFIG.excludedRepos.map((r) => r.toLowerCase()));
@@ -299,7 +299,29 @@ function normalizeRelease(rel) {
  * Queries live GitHub REST API for all active org repositories, workflow runs, and latest releases.
  * Automatically excludes meta repos (`.github` and `HELIX-Origin-Dev.github.io`).
  */
-export async function fetchLiveOrgStatus({ force = false, signal } = {}) {
+/**
+ * Merges live repos over snapshot/fallback repos per repo: fields that the
+ * live fetch could not obtain (typically GitHub's 60 req/hr unauthenticated
+ * rate limit on browser IPs) fall back to the snapshot values instead of
+ * wiping them — a rate-limited refresh must never strip version tags,
+ * Download buttons, or CI status that the snapshot already showed.
+ */
+export function mergeRepoFallback(repos, fallbackRepos) {
+  if (!Array.isArray(fallbackRepos) || !fallbackRepos.length) return repos;
+  const byName = new Map(fallbackRepos.map((r) => [r.name, r]));
+  return repos.map((repo) => {
+    const fb = byName.get(repo.name);
+    if (!fb) return repo;
+    return {
+      ...repo,
+      latestRelease: repo.latestRelease || fb.latestRelease || null,
+      workflows:
+        Array.isArray(repo.workflows) && repo.workflows.length ? repo.workflows : fb.workflows || [],
+    };
+  });
+}
+
+export async function fetchLiveOrgStatus({ force = false, signal, fallbackRepos } = {}) {
   if (!force) {
     const cached = readClientCache();
     if (cached) return { ...cached, source: 'cache' };
@@ -401,7 +423,7 @@ export async function fetchLiveOrgStatus({ force = false, signal } = {}) {
     orgDisplayName: PORTAL_CONFIG.orgDisplayName,
     source: 'live',
     rateLimit: latestRate,
-    repos: enriched,
+    repos: mergeRepoFallback(enriched, fallbackRepos),
   };
 
   writeClientCache(payload);
