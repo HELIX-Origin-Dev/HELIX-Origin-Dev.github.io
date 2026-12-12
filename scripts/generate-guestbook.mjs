@@ -3,10 +3,13 @@
  *
  * Fetches the org's discussion threads via GraphQL with the elevated
  * PAT_TOKEN and writes data/discussions.json for the portal to render:
- *   - announcements: every thread in the Announcements category
- *                    (one discussion per release, created by
- *                    scripts/announce-releases.mjs)
- *   - qa:            one "<Project> — Q&A" thread per project (Q&A category)
+ *   - announcements: threads in the announcement subcategories
+ *                    (real GitHub categories: Releases, Documentation,
+ *                    News, Announcements fallback; the site displays only
+ *                    the newest across them, read-only)
+ *   - qa / general:  every thread in the Q&A / General primary
+ *                    categories, each classified into a topic
+ *                    subcategory (Primary > Sub > Thread model)
  * There is no single catch-all guestbook thread anymore: comments go
  * to the correct discussion by construction. (The legacy Guestbook
  * thread remains on GitHub with its comments; it is only consulted by
@@ -27,8 +30,9 @@
  *
  * data/discussions.json is generated at deploy time and gitignored,
  * exactly like data/status.json. Thread routing is deterministic:
- * the guestbook thread is found by exact title + category, release
- * announcement threads by exact release-name title.
+ * Q&A threads are found by exact "<Project> — Q&A" title + category,
+ * announcement threads by subcategory membership (exact release-name
+ * titles for announcer-created releases).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -284,6 +288,35 @@ function htmlToExcerpt(html, max = 160) {
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 }
 
+const TOPIC_PREFIX_MAP = [
+  [/^\s*\[.*(troubleshoot|bug|crash|error).*\]/i, 'Troubleshooting'],
+  [/^\s*\[.*(feature|request|suggestion|idea).*\]/i, 'Feature Requests'],
+  [/^\s*\[.*(help|support|question|how).*\]/i, 'Help & Support'],
+];
+
+/** Topic subcategory for Q&A/General threads (Primary > Sub > Thread
+ *  model): explicit [prefix] in the title wins, then keyword match
+ *  against the TITLE only (config discussionTopics), else the
+ *  General fallback. Title-only keeps seeded boilerplate bodies
+ *  from misclassifying threads (legacy "<Project> — Q&A" threads
+ *  land in the General topic). */
+function classifyTopic(summary) {
+  const title = String(summary.title || '');
+  for (const [re, topic] of TOPIC_PREFIX_MAP) {
+    if (re.test(title)) return topic;
+  }
+  const topics = (PORTAL_CONFIG.discussionTopics || []).filter((t) => t && t.name && t.name !== 'General');
+  if (topics.length) {
+    const haystack = title.toLowerCase();
+    for (const t of topics) {
+      const keywords = (t.keywords || []).map((k) => String(k).toLowerCase()).filter(Boolean);
+      if (keywords.some((k) => haystack.includes(k))) return t.name;
+    }
+    return 'General';
+  }
+  return 'General';
+}
+
 async function shapeThread(summary) {
   const comments = await fetchComments(summary.id);
   const shaped = [];
@@ -303,6 +336,11 @@ async function shapeThread(summary) {
     category: summary.category?.name || null,
     categoryId: summary.category?.id || null,
     bodyHTML: stripBadgeFromHtml(String(summary.bodyHTML || '')),
+    // Announcement subcategories are real GitHub Discussions
+    // categories (Releases, Documentation, …); purpose = the
+    // thread's actual GitHub category name.
+    purpose: summary.category?.name || null,
+    topic: classifyTopic(summary),
     createdAt: summary.createdAt || null,
     commentCount: flat.length,
     latestComment: last
@@ -324,8 +362,14 @@ async function main() {
     PORTAL_CONFIG.discussionThreads && PORTAL_CONFIG.discussionThreads.length
       ? PORTAL_CONFIG.discussionThreads
       : [
-          { key: 'announcements', category: ANNOUNCEMENTS_CATEGORY, listAll: true, limit: ANNOUNCEMENTS_LIMIT },
-          { key: 'qa', category: 'Q&A', perProject: true },
+          {
+            key: 'announcements',
+            categories: ['Releases', 'Documentation', 'News', ANNOUNCEMENTS_CATEGORY],
+            listAll: true,
+            limit: ANNOUNCEMENTS_LIMIT,
+          },
+          { key: 'qa', category: 'Q&A', listAll: true, limit: 50 },
+          { key: 'general', category: 'General', listAll: true, limit: 50 },
         ];
 
   const threads = {};
@@ -351,15 +395,25 @@ async function main() {
     }
 
     if (def.listAll) {
+      // Announcement subcategories are real GitHub categories
+      // (def.categories, e.g. Releases/Documentation/Announcements);
+      // the site displays only the latest thread across all of them.
+      const wantedCategories = new Set(
+        (def.categories && def.categories.length ? def.categories : [def.category])
+          .filter(Boolean)
+          .map((c) => String(c).toLowerCase())
+      );
       const summaries = all
-        .filter((d) => String(d.category?.name || '').toLowerCase() === String(def.category).toLowerCase())
+        .filter((d) => wantedCategories.has(String(d.category?.name || '').toLowerCase()))
         .slice(-(def.limit || ANNOUNCEMENTS_LIMIT));
       const shaped = [];
       for (const s of summaries) {
         shaped.push(await shapeThread(s));
       }
       threads[def.key] = shaped;
-      console.log(`Thread group ${def.key} (${def.category}): ${shaped.length} thread(s)`);
+      console.log(
+        `Thread group ${def.key} (${[...wantedCategories].join(', ')}): ${shaped.length} thread(s)`
+      );
       continue;
     }
 

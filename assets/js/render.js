@@ -630,14 +630,42 @@ function discussionKey(thread) {
   return thread.url || `${thread.category}:${thread.title}`;
 }
 
-/** All selectable discussions: the per-project Q&A threads only.
- *  Announcement threads are read-only for everyone except
- *  maintainers, so they are never sidebar-selectable and the
- *  comment box never targets them; instead the newest one is
- *  shown in a read-only panel (see latestAnnouncement). */
+/** All selectable discussions (Primary > Sub > Thread model):
+ *  every thread in the Q&A and General primaries, each tagged with
+ *  its primary and topic subcategory. Announcement threads are
+ *  read-only for everyone except maintainers, so they are never
+ *  sidebar-selectable and the comment box never targets them. */
 export function allDiscussionThreads(data) {
-  const qa = data?.threads?.qa || [];
-  return qa.map((t) => ({ ...t, group: 'Q&A' }));
+  const qa = (data?.threads?.qa || []).map((t) => ({ ...t, primary: 'Q&A', topic: t.topic || 'General' }));
+  const general = (data?.threads?.general || []).map((t) => ({
+    ...t,
+    primary: 'General',
+    topic: t.topic || 'General',
+  }));
+  return [...qa, ...general];
+}
+
+const DISCUSSION_PRIMARY_ORDER = ['Q&A', 'General'];
+const DISCUSSION_TOPIC_ORDER = ['Help & Support', 'Troubleshooting', 'Feature Requests', 'General'];
+
+/** Sidebar hierarchy: primaries with their populated topic subs. */
+export function discussionPrimaries(data) {
+  const threads = allDiscussionThreads(data);
+  const primaries = [];
+  for (const name of DISCUSSION_PRIMARY_ORDER) {
+    const inPrimary = threads.filter((t) => t.primary === name);
+    if (!inPrimary.length) continue;
+    const extraTopics = [...new Set(inPrimary.map((t) => t.topic))].filter(
+      (n) => !DISCUSSION_TOPIC_ORDER.includes(n)
+    );
+    const subs = [];
+    for (const topicName of [...DISCUSSION_TOPIC_ORDER, ...extraTopics]) {
+      const subThreads = inPrimary.filter((t) => t.topic === topicName);
+      if (subThreads.length) subs.push({ name: topicName, threads: subThreads });
+    }
+    primaries.push({ name, subs });
+  }
+  return primaries;
 }
 
 /** Newest Announcement thread (generated data is oldest-first), or null. */
@@ -646,9 +674,10 @@ export function latestAnnouncement(data) {
   return announcements[announcements.length - 1] || null;
 }
 
-/** Default active (commentable) discussion: first Q&A thread. */
+/** Default active (commentable) discussion: first thread of the
+ *  first primary's first topic sub. */
 export function pickDefaultDiscussion(data) {
-  return allDiscussionThreads(data)[0] || null;
+  return discussionPrimaries(data)[0]?.subs[0]?.threads[0] || null;
 }
 
 function buildAnnouncementPanel(thread) {
@@ -659,6 +688,7 @@ function buildAnnouncementPanel(thread) {
   titleBlock.appendChild(el('div', 'disc-group-label', 'Latest announcement'));
   titleBlock.appendChild(el('h3', 'disc-title', thread.title));
   const metaBits = [];
+  if (thread.category) metaBits.push(thread.category);
   if (thread.createdAt) metaBits.push(formatRelativeTime(thread.createdAt));
   metaBits.push(`${thread.commentCount || 0} comment${thread.commentCount === 1 ? '' : 's'}`);
   metaBits.push('Maintainers only — read-only');
@@ -716,14 +746,16 @@ function buildCommentNode(comment, isReply) {
 
 /**
  * Renders the Community Discussions section from generated
- * data/discussions.json: the newest Announcement thread shows in a
- * read-only panel (maintainer-post-only category — never selectable,
- * never a comment target); a left sidebar selects the active Q&A
- * discussion and the main pane renders its comments with
- * server-resolved role pills. Selecting a Q&A thread invokes
- * onSelectThread(thread) so the caller can point the giscus comment
- * box (GitHub sign-in/posting transport only) at it. Returns the
- * active Q&A thread.
+ * data/discussions.json under the Primary > Sub > Thread model:
+ * the newest actual announcement (across the GitHub announcement
+ * subcategories) shows in a read-only panel (maintainer-post-only
+ * — never selectable, never a comment target); the left sidebar
+ * selects Primary > topic Sub (Q&A and General primaries); the
+ * main pane lists that sub's threads, and picking a thread renders
+ * its comments with server-resolved role pills. Selecting a thread
+ * invokes onSelectThread(thread) so the caller can point the
+ * giscus comment box (GitHub sign-in/posting transport only) at
+ * it. Returns the active thread.
  */
 export function renderDiscussions(data, onSelectThread) {
   const host = document.getElementById('discussions-threads');
@@ -736,7 +768,7 @@ export function renderDiscussions(data, onSelectThread) {
 
   if (!threads.length) {
     const empty = el('div', 'empty-box');
-    empty.appendChild(document.createTextNode('No Q&A discussions yet — or join the conversation on '));
+    empty.appendChild(document.createTextNode('No discussions yet — or join the conversation on '));
     empty.appendChild(safeExternalLink('https://github.com/HELIX-Origin-Dev/.github/discussions', '', 'GitHub Discussions'));
     empty.appendChild(document.createTextNode('.'));
     host.appendChild(empty);
@@ -747,34 +779,66 @@ export function renderDiscussions(data, onSelectThread) {
     threads.find((t) => discussionKey(t) === activeDiscussionKey) || pickDefaultDiscussion(data);
   activeDiscussionKey = discussionKey(active);
 
-  const layout = el('div', 'discussions-layout');
+  const primaries = discussionPrimaries(data);
+  const subThreads = threads.filter((t) => t.primary === active.primary && t.topic === active.topic);
 
-  // Left sidebar: discussion selector grouped by purpose.
+  // Left sidebar: Primary > topic Sub selector. Appended directly
+  // to the host: the host is display:contents inside the card grid
+  // so sidebar/main align with the comment box column.
   const sidebar = el('aside', 'disc-sidebar');
-  sidebar.setAttribute('aria-label', 'Select a discussion');
-  for (const group of ['Q&A']) {
-    const groupThreads = threads.filter((t) => t.group === group);
-    if (!groupThreads.length) continue;
-    sidebar.appendChild(el('div', 'disc-group-label', group));
-    for (const t of groupThreads) {
-      const item = el('button', discussionKey(t) === activeDiscussionKey ? 'disc-item is-active' : 'disc-item');
+  sidebar.setAttribute('aria-label', 'Select a category');
+  for (const primary of primaries) {
+    sidebar.appendChild(el('div', 'disc-group-label', primary.name));
+    for (const sub of primary.subs) {
+      const isActiveSub = active.primary === primary.name && active.topic === sub.name;
+      const item = el('button', isActiveSub ? 'disc-item is-active' : 'disc-item');
       item.type = 'button';
-      item.appendChild(el('span', 'disc-item-title', t.title));
-      const metaBits = [`${t.commentCount || 0} comment${t.commentCount === 1 ? '' : 's'}`];
-      if (t.latestComment) metaBits.push(`latest ${formatRelativeTime(t.latestComment.createdAt)}`);
-      item.appendChild(el('span', 'disc-item-meta', metaBits.join(' · ')));
+      item.appendChild(el('span', 'disc-item-title', sub.name));
+      item.appendChild(
+        el('span', 'disc-item-meta', `${sub.threads.length} thread${sub.threads.length === 1 ? '' : 's'}`)
+      );
       item.addEventListener('click', () => {
-        activeDiscussionKey = discussionKey(t);
+        const target = sub.threads.find((t) => discussionKey(t) === activeDiscussionKey) || sub.threads[0];
+        activeDiscussionKey = discussionKey(target);
         renderDiscussions(data, onSelectThread);
-        if (onSelectThread) onSelectThread(t);
+        if (onSelectThread) onSelectThread(target);
       });
       sidebar.appendChild(item);
     }
   }
-  layout.appendChild(sidebar);
+  host.appendChild(sidebar);
 
-  // Main pane: active thread header + rendered comments.
+  // Main pane: breadcrumb + thread list for the active sub, then
+  // the picked thread's header + rendered comments.
   const main = el('div', 'disc-main');
+
+  const crumb = el('div', 'disc-crumb');
+  crumb.appendChild(el('span', 'disc-crumb-primary', active.primary));
+  crumb.appendChild(el('span', 'disc-crumb-sep', '›'));
+  crumb.appendChild(el('span', 'disc-crumb-sub', active.topic));
+  crumb.appendChild(
+    el('span', 'disc-meta', ` · ${subThreads.length} thread${subThreads.length === 1 ? '' : 's'}`)
+  );
+  main.appendChild(crumb);
+
+  const threadList = el('div', 'disc-thread-list');
+  threadList.setAttribute('aria-label', 'Threads in this subcategory');
+  for (const t of subThreads) {
+    const row = el('button', discussionKey(t) === activeDiscussionKey ? 'disc-thread-row is-active' : 'disc-thread-row');
+    row.type = 'button';
+    row.appendChild(el('span', 'disc-item-title', t.title));
+    const metaBits = [`${t.commentCount || 0} comment${t.commentCount === 1 ? '' : 's'}`];
+    if (t.latestComment) metaBits.push(`latest ${formatRelativeTime(t.latestComment.createdAt)}`);
+    row.appendChild(el('span', 'disc-item-meta', metaBits.join(' · ')));
+    row.addEventListener('click', () => {
+      activeDiscussionKey = discussionKey(t);
+      renderDiscussions(data, onSelectThread);
+      if (onSelectThread) onSelectThread(t);
+    });
+    threadList.appendChild(row);
+  }
+  main.appendChild(threadList);
+
   const head = el('div', 'disc-thread-head');
   const titleBlock = el('div', 'disc-title-block');
   titleBlock.appendChild(el('h3', 'disc-title', active.title));
@@ -793,9 +857,8 @@ export function renderDiscussions(data, onSelectThread) {
     commentsWrap.appendChild(el('p', 'disc-meta', 'No comments yet — be the first to comment below.'));
   }
   main.appendChild(commentsWrap);
-  layout.appendChild(main);
+  host.appendChild(main);
 
-  host.appendChild(layout);
   return active;
 }
 

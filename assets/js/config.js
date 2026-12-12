@@ -40,31 +40,76 @@ export const PORTAL_CONFIG = {
   },
 
   // Standard: each project's latest stable release gets its OWN discussion thread in
-  // the Announcements category (scripts/announce-releases.mjs, scheduled workflow),
-  // linked from the portal's release cards. Set enabled=false to disable.
+  // the Releases announcement subcategory (scripts/announce-releases.mjs, scheduled
+  // workflow), linked from the portal's release cards. Announcement subcategories
+  // are real GitHub Discussions categories (Releases, Documentation, …); the site
+  // displays only the latest actual announcement across all of them, read-only.
+  // Set enabled=false to disable.
   releaseAnnouncements: {
     enabled: true,
+    // Preferred GitHub subcategory for new release threads; the announcer
+    // falls back to `category` when the preferred subcategory does not
+    // exist on GitHub yet.
+    preferredCategory: 'Releases',
     category: 'Announcements',
+    // All GitHub categories treated as announcement subcategories when
+    // generating data/discussions.json (site shows the newest thread
+    // across them). Add new subcategories here as they are created.
+    categories: ['Releases', 'Documentation', 'News', 'Announcements'],
     limit: 20,
   },
 
-  // Discussion routing (deterministic, one thread per purpose — no single
-  // catch-all guestbook thread anymore):
-  //  - announcements: one thread per release (title = release name)
-  //  - qa:            one "<Project> — Q&A" thread per repoMeta project
+  // Discussion model (Primary > Sub > Thread; no per-project categories):
+  //  - Primary:     a GitHub Discussions category (Q&A, General).
+  //  - Sub:         a topic subcategory within the primary (below),
+  //                 classified in the generator from the thread title
+  //                 ([Help]/[Troubleshooting]/[Feature] prefixes, then
+  //                 keyword match, else the General fallback topic).
+  //  - Thread:      an individual discussion in that subcategory.
+  // The portal sidebar selects Primary > Sub; the main pane lists the
+  // sub's threads, clicking one shows its comments, and the comment
+  // box posts into that selected thread. Announcement subcategories
+  // are NOT sidebar primaries: the site shows only the newest actual
+  // announcement across them in a read-only panel (maintainer-post-
+  // only, never selectable/commentable). There is no single catch-all
+  // guestbook surface anymore; the legacy Guestbook thread is simply
+  // one General-category thread among others.
   // Generated site-side into data/discussions.json by
-  // scripts/generate-guestbook.mjs (incl. categoryId per thread, used
-  // to retarget the giscus comment box); missing threads are skipped
-  // with a warning (seed them via the .github repo's seed-discussions
-  // workflow). The portal's left sidebar lists the Q&A threads
-  // (selected thread's comments render in the main pane); the
-  // newest Announcement thread shows in a read-only panel above
-  // (maintainer-post-only category, never selectable/commentable).
-  // The legacy "Guestbook & Comments" thread remains on GitHub with its
-  // comments intact but is no longer surfaced on the portal.
+  // scripts/generate-guestbook.mjs (incl. categoryId + topic per
+  // thread; categoryId retargets the giscus comment box).
   discussionThreads: [
-    { key: 'announcements', category: 'Announcements', listAll: true, limit: 20 },
-    { key: 'qa', category: 'Q&A', perProject: true },
+    {
+      key: 'announcements',
+      // GitHub announcement subcategories; the site shows only the
+      // latest thread across all of them (read-only panel).
+      categories: ['Releases', 'Documentation', 'News', 'Announcements'],
+      listAll: true,
+      limit: 20,
+    },
+    { key: 'qa', category: 'Q&A', listAll: true, limit: 50 },
+    { key: 'general', category: 'General', listAll: true, limit: 50 },
+  ],
+
+  // Topic subcategories for the Q&A and General primaries, in sidebar
+  // order. Keyword lists are matched (lowercase substring) against
+  // the thread TITLE by the generator; explicit title
+  // prefixes ([Help], [Troubleshooting], [Feature Request]) win.
+  // Threads matching nothing fall back to the General topic.
+  // Legacy "<Project> — Q&A" threads classify to General (they are
+  // threads, not per-project categories).
+  discussionTopics: [
+    {
+      name: 'Help & Support',
+      keywords: ['help', 'support', 'how to', 'how do', 'question', 'install', 'setup', 'getting started', 'guide'],
+    },
+    {
+      name: 'Troubleshooting',
+      keywords: ['troubleshoot', 'bug', 'crash', 'error', 'broken', 'failed', 'failure', 'problem', 'issue', 'fix'],
+    },
+    {
+      name: 'Feature Requests',
+      keywords: ['feature request', 'feature', 'suggestion', 'idea', 'enhancement', 'roadmap', 'request'],
+    },
   ],
 
   // Discussion role badges (server-resolved): GitHub's API does not expose the

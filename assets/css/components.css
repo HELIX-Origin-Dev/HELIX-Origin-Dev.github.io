@@ -668,6 +668,9 @@
 
 /* Community / Giscus Card */
 .community-card {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  column-gap: 18px;
   padding: 26px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
@@ -688,15 +691,27 @@
   color: var(--text-muted);
 }
 
-/* Left sidebar selector + active-thread viewer */
-.discussions-layout {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
+/* Left sidebar selector + active-thread viewer.
+   The threads host is display:contents so its children (announcement
+   panel, sidebar, main pane) participate directly in the card grid:
+   panel spans both columns, sidebar sits in column 1, and the
+   comment box (.giscus-login) aligns in column 2 to the right of
+   the sidebar, under the viewer. */
+#discussions-threads {
+  display: contents;
+}
+
+.announcement-panel {
+  grid-column: 1 / -1;
+}
+
+#discussions-threads > .empty-box,
+#discussions-threads > .discussions-loading {
+  grid-column: 1 / -1;
 }
 
 .disc-sidebar {
+  grid-column: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -758,7 +773,69 @@
 }
 
 .disc-main {
+  grid-column: 2;
   min-width: 0;
+}
+
+.disc-crumb {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.disc-crumb-primary {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.disc-crumb-sep {
+  color: var(--text-muted);
+}
+
+.disc-crumb-sub {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.disc-thread-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.disc-thread-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.disc-thread-row:hover {
+  border-color: var(--accent-alt);
+}
+
+.disc-thread-row.is-active {
+  border-left-color: #818cf8;
+  background:
+    linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
+    linear-gradient(180deg, #38bdf8, #818cf8, #f43f5e) border-box;
 }
 
 .disc-thread-head {
@@ -932,9 +1009,16 @@
   padding-right: 4px;
 }
 
+/* Comment box: compact, in the right column beside/under the
+   viewer (aligned to the right of the sidebar), themed to match
+   via the giscus theme overrides. */
 .giscus-login {
-  margin-top: 20px;
-  padding-top: 16px;
+  grid-column: 2;
+  justify-self: start;
+  width: 100%;
+  max-width: 720px;
+  margin-top: 16px;
+  padding-top: 14px;
   border-top: 1px solid var(--border-subtle);
 }
 

@@ -16,8 +16,13 @@
     display: none;
   }
 
-  .discussions-layout {
+  .community-card {
     grid-template-columns: 1fr;
+  }
+
+  .disc-main,
+  .giscus-login {
+    grid-column: 1;
   }
 
   .disc-sidebar {

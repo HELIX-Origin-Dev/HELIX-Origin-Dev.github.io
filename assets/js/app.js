@@ -186,8 +186,16 @@ function handleDiscussionSelect(thread) {
 let discussionsData = null;
 
 function qaByProject() {
+  // Legacy per-project "<Project> — Q&A" threads (now ordinary
+  // threads inside Q&A > General topic) still power the card
+  // Q&A shortcut buttons; matched by exact title, not by any
+  // per-project category (there are none anymore).
   const map = {};
-  for (const t of discussionsData?.threads?.qa || []) map[t.project] = t;
+  const qa = discussionsData?.threads?.qa || [];
+  for (const [repoKey, meta] of Object.entries(PORTAL_CONFIG.repoMeta || {})) {
+    const hit = qa.find((t) => t.title === `${meta.displayName} — Q&A`);
+    if (hit) map[repoKey] = hit;
+  }
   return map;
 }
 

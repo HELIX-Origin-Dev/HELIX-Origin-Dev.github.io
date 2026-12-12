@@ -3,8 +3,10 @@
  *
  * For every active org repo that is not excluded in assets/js/config.js,
  * fetch its latest stable (non-draft, non-prerelease) GitHub release and
- * create its OWN discussion thread in the Announcements category
- * (HELIX-Origin-Dev/.github; title = release name), unless that release
+ * create its OWN discussion thread in the Releases announcement
+ * subcategory (real GitHub category; falls back to Announcements
+ * until Releases exists — HELIX-Origin-Dev/.github; title = release
+ * name), unless that release
  * was already announced. The portal links the thread from the release
  * card; comments on the thread are the release discussion.
  *
@@ -231,11 +233,20 @@ async function main() {
   // Chronological order so a first-run backfill reads oldest → newest.
   candidates.sort((a, b) => Date.parse(a.release.publishedAt || 0) - Date.parse(b.release.publishedAt || 0));
 
-  // One discussion thread per release in the Announcements category,
-  // routed deterministically by exact release-name title. Dedupe covers
-  // both new announcement threads and legacy guestbook comments.
-  const announcementsCategory =
-    (PORTAL_CONFIG.releaseAnnouncements && PORTAL_CONFIG.releaseAnnouncements.category) || 'Announcements';
+  // One discussion thread per release in the Releases announcement
+  // subcategory (a real GitHub Discussions category), falling back to
+  // the Announcements category until that subcategory exists. Routed
+  // deterministically by exact release-name title. Dedupe covers
+  // threads in ALL announcement subcategories plus legacy guestbook
+  // comments.
+  const raConfig = PORTAL_CONFIG.releaseAnnouncements || {};
+  const preferredCategory = raConfig.preferredCategory || 'Releases';
+  const fallbackCategory = raConfig.category || 'Announcements';
+  const announcementCategories = new Set(
+    [...(raConfig.categories || []), preferredCategory, fallbackCategory]
+      .filter(Boolean)
+      .map((c) => String(c).toLowerCase())
+  );
   const repoMetaGraphQL = await ghGraphQL(
     `query($owner: String!, $name: String!) {
       repository(owner: $owner, name: $name) {
@@ -246,19 +257,22 @@ async function main() {
     { owner: discussionsOwner, name: discussionsRepo }
   );
   const repositoryId = repoMetaGraphQL?.repository?.id;
-  const announcementsCat = (repoMetaGraphQL?.repository?.discussionCategories?.nodes || []).find(
-    (x) => String(x.name).toLowerCase() === announcementsCategory.toLowerCase()
-  );
+  const allCategories = repoMetaGraphQL?.repository?.discussionCategories?.nodes || [];
+  const announcementsCat =
+    allCategories.find((x) => String(x.name).toLowerCase() === preferredCategory.toLowerCase()) ||
+    allCategories.find((x) => String(x.name).toLowerCase() === fallbackCategory.toLowerCase());
   if (!repositoryId || !announcementsCat) {
     throw new Error(
-      `Announcements category "${announcementsCategory}" (or repository id) not found on ${PORTAL_CONFIG.giscus.repo}.`
+      `Neither preferred announcement subcategory "${preferredCategory}" nor fallback "${fallbackCategory}" (or repository id) found on ${PORTAL_CONFIG.giscus.repo}.`
     );
   }
   const allDiscussions = await fetchAllDiscussions(discussionsOwner, discussionsRepo);
-  const announcementThreads = allDiscussions.filter(
-    (d) => String(d.category?.name || '').toLowerCase() === announcementsCategory.toLowerCase()
+  const announcementThreads = allDiscussions.filter((d) =>
+    announcementCategories.has(String(d.category?.name || '').toLowerCase())
   );
-  console.log(`Announcements category: ${announcementsCat.name} (${announcementThreads.length} existing thread(s))`);
+  console.log(
+    `Announcements category: ${announcementsCat.name} (${announcementThreads.length} existing thread(s) across subcategories)`
+  );
 
   const mutation = `
     mutation($repositoryId: ID!, $categoryId: ID!, $title: String!, $body: String!) {
