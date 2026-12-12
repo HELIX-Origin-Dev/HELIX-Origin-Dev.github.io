@@ -57,15 +57,15 @@ export const PORTAL_CONFIG = {
     'lz-launcher': {
       displayName: 'LZ Launcher',
       featured: true,
-      category: 'Desktop & Mobile Launcher',
+      category: 'Desktop Launcher',
       fallbackDescription:
-        'Clean, account-free cross-platform storefront, two-tier multi-host download manager, game library, and native Android companion for LewdZone.',
+        'Clean, account-free cross-platform desktop storefront, two-tier multi-host download manager, and game library for LewdZone.',
       docsTitle: 'LZ Launcher Docs',
       docsUrl: 'https://lz-launcher.helix-origin.club/',
       icon: './assets/img/repos/lz-launcher.png',
       previewImage: './assets/img/repos/lz-launcher-preview.png',
-      platforms: ['Windows', 'macOS', 'Linux', 'Android'],
-      topics: ['helix-origin', 'electron', 'react', 'typescript', 'capacitor', 'android', 'game-launcher'],
+      platforms: ['Windows', 'macOS', 'Linux'],
+      topics: ['helix-origin', 'electron', 'react', 'typescript', 'game-launcher'],
     },
     'nh-reader': {
       displayName: 'NH Reader',
