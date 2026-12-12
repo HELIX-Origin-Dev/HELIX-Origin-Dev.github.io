@@ -539,7 +539,7 @@ export function renderCIMatrix(repos) {
   }
 }
 
-export function renderReleasesFeed(repos, onOpenRelease, announcementsByTitle = {}) {
+export function renderReleasesFeed(repos, onOpenRelease, releasesThread = null) {
   const list = document.getElementById('releases-list');
   if (!list) return;
   list.textContent = '';
@@ -571,10 +571,12 @@ export function renderReleasesFeed(repos, onOpenRelease, announcementsByTitle = 
     notesBtn.type = 'button';
     notesBtn.addEventListener('click', () => onOpenRelease(repo));
     right.appendChild(notesBtn);
-    const announcementThread = announcementsByTitle[rel.name];
-    if (announcementThread) {
-      const discBtn = safeExternalLink(announcementThread.url, 'btn btn-sm', 'Discussion');
-      discBtn.title = `${announcementThread.commentCount || 0} comment(s) on this release`;
+    if (releasesThread) {
+      // Release announcements are comments in the standing Releases
+      // purpose thread — the card links there (maintainer-posted,
+      // read-only for everyone else).
+      const discBtn = safeExternalLink(releasesThread.url, 'btn btn-sm', 'Announcements');
+      discBtn.title = `Release announcements thread (${releasesThread.commentCount || 0} announcement(s))`;
       right.appendChild(discBtn);
     }
     right.appendChild(safeExternalLink(rel.htmlUrl, 'btn btn-sm btn-primary', 'Open on GitHub'));
@@ -668,10 +670,23 @@ export function discussionPrimaries(data) {
   return primaries;
 }
 
-/** Newest Announcement thread (generated data is oldest-first), or null. */
+/** Latest actual announcement: the newest COMMENT across the
+ *  standing purpose threads (Releases / Docs / General in the
+ *  Announcements category), or the newest purpose thread itself
+ *  when none has comments yet. Returns { thread, comment }. */
 export function latestAnnouncement(data) {
   const announcements = data?.threads?.announcements || [];
-  return announcements[announcements.length - 1] || null;
+  let best = null;
+  for (const thread of announcements) {
+    for (const comment of thread.comments || []) {
+      if (!best || Date.parse(comment.createdAt || 0) > Date.parse(best.comment.createdAt || 0)) {
+        best = { thread, comment };
+      }
+    }
+  }
+  if (best) return best;
+  const lastThread = announcements[announcements.length - 1] || null;
+  return lastThread ? { thread: lastThread, comment: null } : null;
 }
 
 /** Default active (commentable) discussion: first thread of the
@@ -680,28 +695,44 @@ export function pickDefaultDiscussion(data) {
   return discussionPrimaries(data)[0]?.subs[0]?.threads[0] || null;
 }
 
-function buildAnnouncementPanel(thread) {
+function buildAnnouncementPanel(latest) {
+  const { thread, comment } = latest;
   const panel = el('article', 'announcement-panel');
 
   const head = el('div', 'announcement-head');
   const titleBlock = el('div', 'disc-title-block');
-  titleBlock.appendChild(el('div', 'disc-group-label', 'Latest announcement'));
+  const purpose = thread.purpose || thread.category || 'General';
+  titleBlock.appendChild(el('div', 'disc-group-label', `Latest announcement · ${purpose}`));
   titleBlock.appendChild(el('h3', 'disc-title', thread.title));
+  const meta = el('p', 'disc-meta');
   const metaBits = [];
-  if (thread.category) metaBits.push(thread.category);
-  if (thread.createdAt) metaBits.push(formatRelativeTime(thread.createdAt));
-  metaBits.push(`${thread.commentCount || 0} comment${thread.commentCount === 1 ? '' : 's'}`);
+  if (comment?.createdAt) metaBits.push(formatRelativeTime(comment.createdAt));
+  else if (thread.createdAt) metaBits.push(formatRelativeTime(thread.createdAt));
+  if (comment?.author?.login) metaBits.push(`by @${comment.author.login}`);
   metaBits.push('Maintainers only — read-only');
-  titleBlock.appendChild(el('p', 'disc-meta', metaBits.join(' · ')));
+  meta.textContent = metaBits.join(' · ');
+  if (comment?.role) {
+    meta.appendChild(document.createTextNode(' '));
+    meta.appendChild(buildRolePill(comment.role));
+  }
+  titleBlock.appendChild(meta);
   head.appendChild(titleBlock);
-  head.appendChild(safeExternalLink(thread.url, 'btn btn-sm', 'Open announcement'));
+  const links = el('div', 'announcement-links');
+  if (comment?.url) {
+    links.appendChild(safeExternalLink(comment.url, 'btn btn-sm btn-primary', 'View announcement'));
+  }
+  links.appendChild(safeExternalLink(thread.url, 'btn btn-sm', 'Open thread'));
+  head.appendChild(links);
   panel.appendChild(head);
 
-  if (thread.bodyHTML) {
+  const html = comment?.bodyHTML || thread.bodyHTML || '';
+  if (html) {
     const body = el('div', 'disc-body announcement-body');
     // GitHub-rendered/sanitized server-side, badge blockquote stripped.
-    body.innerHTML = thread.bodyHTML;
+    body.innerHTML = html;
     panel.appendChild(body);
+  } else {
+    panel.appendChild(el('p', 'disc-meta', 'No announcements yet — the next eligible update will post here.'));
   }
   return panel;
 }

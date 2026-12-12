@@ -3,10 +3,10 @@
  *
  * Fetches the org's discussion threads via GraphQL with the elevated
  * PAT_TOKEN and writes data/discussions.json for the portal to render:
- *   - announcements: threads in the announcement subcategories
- *                    (real GitHub categories: Releases, Documentation,
- *                    News, Announcements fallback; the site displays only
- *                    the newest across them, read-only)
+ *   - announcements: the standing purpose threads (Releases / Docs /
+ *                    General) in the Announcements GitHub category;
+ *                    the site displays only the newest comment
+ *                    across them, read-only
  *   - qa / general:  every thread in the Q&A / General primary
  *                    categories, each classified into a topic
  *                    subcategory (Primary > Sub > Thread model)
@@ -317,6 +317,25 @@ function classifyTopic(summary) {
   return 'General';
 }
 
+/** Site-side announcement purpose (GitHub categories have no
+ *  subcategories; the org categories are Announcements, General,
+ *  Ideas, Polls, Q&A, Show and tell). Announcements are three
+ *  standing purpose THREADS — Releases, Docs, General — that
+ *  receive comments per eligible update, so purpose is keyed to
+ *  the thread title first, then announcer markers for legacy
+ *  per-release threads. */
+function classifyAnnouncementPurpose(summary) {
+  const body = String(summary.body || '');
+  const title = String(summary.title || '');
+  if (/^\s*releases?\s*$/i.test(title)) return 'Releases';
+  if (/^\s*(docs|documentation)\b/i.test(title)) return 'Docs';
+  if (/^\s*general\b/i.test(title)) return 'General';
+  if (body.includes('helix-release-announce:')) return 'Releases';
+  if (body.includes('helix-docs-announce:')) return 'Docs';
+  if (body.includes('helix-news-announce:')) return 'General';
+  return 'General';
+}
+
 async function shapeThread(summary) {
   const comments = await fetchComments(summary.id);
   const shaped = [];
@@ -336,10 +355,13 @@ async function shapeThread(summary) {
     category: summary.category?.name || null,
     categoryId: summary.category?.id || null,
     bodyHTML: stripBadgeFromHtml(String(summary.bodyHTML || '')),
-    // Announcement subcategories are real GitHub Discussions
-    // categories (Releases, Documentation, …); purpose = the
-    // thread's actual GitHub category name.
-    purpose: summary.category?.name || null,
+    // Site-side purpose subcategory for Announcements threads
+    // (Releases/Documentation/News/General); for other primaries
+    // purpose is the GitHub category name itself.
+    purpose:
+      String(summary.category?.name || '') === 'Announcements'
+        ? classifyAnnouncementPurpose(summary)
+        : summary.category?.name || null,
     topic: classifyTopic(summary),
     createdAt: summary.createdAt || null,
     commentCount: flat.length,
@@ -364,7 +386,7 @@ async function main() {
       : [
           {
             key: 'announcements',
-            categories: ['Releases', 'Documentation', 'News', ANNOUNCEMENTS_CATEGORY],
+            category: ANNOUNCEMENTS_CATEGORY,
             listAll: true,
             limit: ANNOUNCEMENTS_LIMIT,
           },

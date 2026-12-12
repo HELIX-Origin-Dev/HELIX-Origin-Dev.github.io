@@ -98,7 +98,7 @@ function renderAll() {
   renderRepoGrid(getFilteredRepos(), openReleaseModal, qaByProject());
   renderDomainHealth(currentPayload.domainHealth || null);
   renderCIMatrix(repos);
-  renderReleasesFeed(repos, openReleaseModal, announcementsByTitle());
+  renderReleasesFeed(repos, openReleaseModal, releasesThread());
   const activeThread = renderDiscussions(discussionsData, handleDiscussionSelect);
   if (activeThread) syncGiscusThread(activeThread);
 }
@@ -199,10 +199,15 @@ function qaByProject() {
   return map;
 }
 
-function announcementsByTitle() {
-  const map = {};
-  for (const t of discussionsData?.threads?.announcements || []) map[t.title] = t;
-  return map;
+function releasesThread() {
+  // Standing Releases purpose thread in Announcements (release
+  // announcements are comments posted into it).
+  const threads = discussionsData?.threads?.announcements || [];
+  return (
+    threads.find((t) => t.purpose === 'Releases') ||
+    threads.find((t) => t.title === 'Releases') ||
+    null
+  );
 }
 
 async function loadDiscussions() {

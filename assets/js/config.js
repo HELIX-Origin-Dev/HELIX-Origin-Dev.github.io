@@ -39,23 +39,19 @@ export const PORTAL_CONFIG = {
     lang: 'en',
   },
 
-  // Standard: each project's latest stable release gets its OWN discussion thread in
-  // the Releases announcement subcategory (scripts/announce-releases.mjs, scheduled
-  // workflow), linked from the portal's release cards. Announcement subcategories
-  // are real GitHub Discussions categories (Releases, Documentation, …); the site
-  // displays only the latest actual announcement across all of them, read-only.
+  // Standard: announcements are three standing purpose THREADS in the
+  // Announcements category — Releases, Docs, General (seeded) — that
+  // simply receive comments per eligible update (scripts/announce-
+  // releases.mjs scheduled + per-repo sender dispatch; detailed-but-
+  // concise summaries, marker-deduped). GitHub discussions have no
+  // subcategories — the org's categories are exactly: Announcements,
+  // General, Ideas, Polls, Q&A, Show and tell. The site displays only
+  // the newest announcement COMMENT across the purpose threads,
+  // read-only; release cards link to the Releases thread.
   // Set enabled=false to disable.
   releaseAnnouncements: {
     enabled: true,
-    // Preferred GitHub subcategory for new release threads; the announcer
-    // falls back to `category` when the preferred subcategory does not
-    // exist on GitHub yet.
-    preferredCategory: 'Releases',
     category: 'Announcements',
-    // All GitHub categories treated as announcement subcategories when
-    // generating data/discussions.json (site shows the newest thread
-    // across them). Add new subcategories here as they are created.
-    categories: ['Releases', 'Documentation', 'News', 'Announcements'],
     limit: 20,
   },
 
@@ -68,10 +64,11 @@ export const PORTAL_CONFIG = {
   //  - Thread:      an individual discussion in that subcategory.
   // The portal sidebar selects Primary > Sub; the main pane lists the
   // sub's threads, clicking one shows its comments, and the comment
-  // box posts into that selected thread. Announcement subcategories
-  // are NOT sidebar primaries: the site shows only the newest actual
-  // announcement across them in a read-only panel (maintainer-post-
-  // only, never selectable/commentable). There is no single catch-all
+  // box posts into that selected thread. Announcement purpose
+  // threads are NOT sidebar primaries: the site shows only the
+  // newest announcement comment across them in a read-only panel
+  // (maintainer-post-only, never selectable/commentable). There is
+  // no single catch-all
   // guestbook surface anymore; the legacy Guestbook thread is simply
   // one General-category thread among others.
   // Generated site-side into data/discussions.json by
@@ -80,9 +77,10 @@ export const PORTAL_CONFIG = {
   discussionThreads: [
     {
       key: 'announcements',
-      // GitHub announcement subcategories; the site shows only the
-      // latest thread across all of them (read-only panel).
-      categories: ['Releases', 'Documentation', 'News', 'Announcements'],
+      // The one Announcements GitHub category, holding the standing
+      // Releases/Docs/General purpose threads. The site shows only
+      // the newest comment across them (read-only panel).
+      category: 'Announcements',
       listAll: true,
       limit: 20,
     },

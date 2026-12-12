@@ -1,13 +1,15 @@
 name: Announce Releases & Clean Guestbook Badges
 
-# Standard (HELIX announcements): every project's latest stable release
-# gets its own discussion thread in the Releases announcement
-# subcategory (HELIX-Origin-Dev/.github), linked from the portal's
-# release cards. Docs pushes announce into Documentation and manual
-# eligible updates into News (same fallback to Announcements until
-# those GitHub subcategories exist). Drafts/prereleases are never
-# announced; re-runs are idempotent (title/marker/URL dedupe across
-# all announcement subcategories, including legacy guestbook posts).
+# Standard (HELIX announcements): three standing purpose threads in
+# the Announcements category (HELIX-Origin-Dev/.github) — Releases,
+# Docs, General — receive detailed-but-concise summary COMMENTS per
+# eligible update (stable releases, docs pushes, manual updates);
+# GitHub categories themselves are Announcements/General/Ideas/
+# Polls/Q&A/Show and tell. Drafts/prereleases are never announced;
+# re-runs are idempotent (marker/URL dedupe, including legacy
+# guestbook/per-release threads when present). Release cards link
+# to the Releases thread; the portal panel shows the newest
+# announcement comment across the purpose threads.
 # Scheduled runs announce releases for all repos; sender workflows in
 # each project repo dispatch this workflow immediately on release /
 # docs events with targeted inputs.

@@ -990,6 +990,13 @@
   background: var(--bg-elevated);
 }
 
+.announcement-links {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  flex-wrap: wrap;
+}
+
 .announcement-head {
   display: flex;
   align-items: flex-start;

@@ -1,23 +1,26 @@
 /**
  * HELIX Origin release announcer (standard: hub discussion routing).
  *
- * For every active org repo that is not excluded in assets/js/config.js,
- * fetch its latest stable (non-draft, non-prerelease) GitHub release and
- * create its OWN discussion thread in the Releases announcement
- * subcategory (real GitHub category; falls back to Announcements
- * until Releases exists — HELIX-Origin-Dev/.github; title = release
- * name), unless that release
- * was already announced. The portal links the thread from the release
- * card; comments on the thread are the release discussion.
+ * Announcement purpose threads: three standing threads in the
+ * Announcements category — "Releases", "Docs", "General" (seeded by
+ * the .github repo's seed workflow; created on demand if missing).
+ * Eligible updates simply add COMMENTS to the matching thread:
+ * releases -> Releases, docs pushes -> Docs, manual eligible
+ * updates -> General. The portal shows the newest announcement
+ * comment across those threads in its read-only panel and links
+ * release cards to the Releases thread.
  *
- * Dedupe is title/marker/URL based, so re-runs are idempotent: a release
- * is skipped when an Announcement thread with its exact release-name
- * title (or containing its URL) already exists, or when any legacy
- * Guestbook comment contains the announcement marker
- * (`<!-- helix-release-announce:owner/repo@tag -->`) or the release URL.
- * Drafts and prereleases are never announced. On the first run each
- * project's current latest stable release gets a thread once, except
- * releases previously announced in the legacy guestbook (deduped).
+ * For every active org repo that is not excluded in assets/js/config.js,
+ * fetch its latest stable (non-draft, non-prerelease) GitHub release
+ * and comment it into the Releases thread, unless already announced.
+ *
+ * Dedupe is marker/URL based, so re-runs are idempotent: a release
+ * is skipped when its announcement marker or URL already appears in
+ * the Releases thread (or a legacy per-release announcement thread,
+ * or any legacy Guestbook comment). Drafts and prereleases are
+ * never announced. On the first run each project's current latest
+ * stable release gets one comment, except releases previously
+ * announced in the legacy guestbook (deduped).
  *
  * Usage:
  *   node scripts/announce-releases.mjs            # announce missing releases
@@ -31,16 +34,18 @@ import { PORTAL_CONFIG } from '../assets/js/config.js';
 
 const DRY_RUN = process.argv.includes('--dry-run');
 // Modes (env ANNOUNCE_MODE):
-//  - release (default): latest stable release per org repo -> Releases
-//    subcategory. Targeted via ANNOUNCE_REPO (+ optional ANNOUNCE_TAG)
-//    for per-repo release workflows; scheduled runs announce all repos.
-//  - docs: one Documentation-subcategory thread per docs push
+//  - release (default): comment latest stable release per org repo
+//    into the Releases purpose thread. Targeted via ANNOUNCE_REPO
+//    (+ optional ANNOUNCE_TAG) for per-repo release workflows;
+//    scheduled runs announce all repos.
+//  - docs: comment into the Docs purpose thread per docs push
 //    (ANNOUNCE_REPO / ANNOUNCE_SHA / ANNOUNCE_MESSAGE / ANNOUNCE_URL).
-//  - news: manual eligible-update announcement (ANNOUNCE_TITLE /
-//    ANNOUNCE_BODY / ANNOUNCE_ID) -> News subcategory.
-// All modes fall back to the Announcements category until the
-// preferred GitHub subcategory exists, and dedupe across every
-// announcement subcategory.
+//  - news: manual eligible-update comment into the General purpose
+//    thread (ANNOUNCE_TITLE / ANNOUNCE_BODY / ANNOUNCE_ID).
+// GitHub categories are exactly Announcements/General/Ideas/Polls/
+// Q&A/Show and tell; Releases/Docs/General are standing purpose
+// THREADS within Announcements receiving comments. All modes
+// dedupe against existing comments (announcement markers).
 const MODE = String(process.env.ANNOUNCE_MODE || 'release').toLowerCase();
 const ONLY_REPO = String(process.env.ANNOUNCE_REPO || '').trim();
 const ONLY_TAG = String(process.env.ANNOUNCE_TAG || '').trim();
@@ -113,6 +118,48 @@ function extractSummary(body) {
   return text;
 }
 
+/** First prose paragraph (up to ~600 chars) — announcements must
+ *  always carry a proper summary, never a bare one-liner. */
+function extractParagraph(body, max = 600) {
+  const parts = [];
+  for (const raw of String(body || '').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) {
+      if (parts.length) break;
+      continue;
+    }
+    if (
+      line.startsWith('#') ||
+      line.startsWith('|') ||
+      line.startsWith('---') ||
+      line.startsWith('<!--') ||
+      line.startsWith('**Full Changelog**')
+    ) {
+      if (parts.length) break;
+      continue;
+    }
+    parts.push(line.replace(/^>\s*/, ''));
+    if (parts.join(' ').length >= max) break;
+  }
+  let text = parts.join(' ').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+  if (text.length > max) text = `${text.slice(0, max - 1).trimEnd()}…`;
+  return text;
+}
+
+/** Up to 5 bullet highlights from the release body (concise detail). */
+function extractHighlights(body, maxItems = 5) {
+  const items = [];
+  for (const raw of String(body || '').split(/\r?\n/)) {
+    const match = raw.trim().match(/^[-*]\s+(.*)$/);
+    if (!match) continue;
+    const text = match[1].replace(/\*\*/g, '').trim();
+    if (text.length < 8) continue;
+    items.push(text.length > 160 ? `${text.slice(0, 159).trimEnd()}…` : text);
+    if (items.length >= maxItems) break;
+  }
+  return items;
+}
+
 async function findGuestbookDiscussion(owner, name, title) {
   const query = `
     query($owner: String!, $name: String!, $cursor: String) {
@@ -180,7 +227,17 @@ async function fetchDiscussionCommentBodies(discussionId) {
 
 function buildAnnouncementBody({ repoName, displayName, release }) {
   const marker = `<!-- helix-release-announce:${ORG}/${repoName}@${release.tagName} -->`;
-  const summary = extractSummary(release.body) || `${displayName} ${release.tagName} is now available.`;
+  // Detailed but concise: a proper summary paragraph (blockquote
+  // summary when present, else the first prose paragraph), then
+  // up to five bullet highlights from the release body. A bare
+  // one-liner is never enough.
+  let summary = extractSummary(release.body);
+  const paragraph = extractParagraph(release.body);
+  if (!summary || summary.length < 120) {
+    if (paragraph.length > summary.length) summary = paragraph;
+  }
+  if (!summary) summary = `${displayName} ${release.tagName} is now available.`;
+  const highlights = extractHighlights(release.body);
   const assets = (release.assets || []).filter(
     (a) => !/builder-debug\.yml$|\.blockmap$|^latest.*\.yml$/i.test(a.name || '')
   );
@@ -189,16 +246,17 @@ function buildAnnouncementBody({ repoName, displayName, release }) {
   // No role badge in the body: the portal renders the author's highest
   // actual role/group as a header pill from generated discussion data
   // (scripts/generate-guestbook.mjs).
-  return [
-    marker,
-    `## 🚀 ${release.name} is out!`,
-    '',
-    summary,
+  const parts = [marker, `## 🚀 ${release.name} is out!`, '', summary];
+  if (highlights.length) {
+    parts.push('', '**Highlights:**', ...highlights.map((h) => `- ${h}`));
+  }
+  parts.push(
     '',
     `**Released:** ${releasedDate} · **Assets:** ${assets.length} · **Downloads:** ${totalDownloads}`,
     '',
-    `👉 [View the release](${release.htmlUrl}) and grab the latest build.`,
-  ].join('\n');
+    `👉 [View the release](${release.htmlUrl}) and grab the latest build.`
+  );
+  return parts.join('\n');
 }
 
 async function fetchRepositoryCategories(owner, name) {
@@ -217,91 +275,57 @@ async function fetchRepositoryCategories(owner, name) {
   };
 }
 
-/** Docs/news standalone announcements (event-driven from sender
- *  workflows in each project repo via workflow_dispatch inputs). */
-async function announceStandalone() {
-  const [discussionsOwner, discussionsRepo] = String(PORTAL_CONFIG.giscus.repo).split('/');
-  const raConfig = PORTAL_CONFIG.releaseAnnouncements || {};
-  const fallbackCategory = raConfig.category || 'Announcements';
-  const announcementCategoryNames = new Set(
-    [...(raConfig.categories || []), fallbackCategory].filter(Boolean).map((c) => String(c).toLowerCase())
-  );
-
-  let preferredCategory;
-  let title;
-  let body;
-  let marker;
-  let dedupeByTitleInCategory = null;
-
-  if (MODE === 'docs') {
-    const repoName = ONLY_REPO;
-    if (!repoName) throw new Error('docs mode requires ANNOUNCE_REPO.');
-    const sha = String(process.env.ANNOUNCE_SHA || '').trim();
-    const meta = PORTAL_CONFIG.repoMeta[repoName] || {};
-    const displayName = meta.displayName || repoName;
-    const message =
-      String(process.env.ANNOUNCE_MESSAGE || 'Documentation updated').split(/\r?\n/)[0].trim() ||
-      'Documentation updated';
-    const commitUrl =
-      String(process.env.ANNOUNCE_URL || '').trim() ||
-      (sha ? `https://github.com/${ORG}/${repoName}/commit/${sha}` : '');
-    marker = `helix-docs-announce:${ORG}/${repoName}@${sha || 'unknown'}`;
-    title = `Documentation: ${displayName} docs updated${sha ? ` (${sha.slice(0, 7)})` : ''}`;
-    preferredCategory = 'Documentation';
-    dedupeByTitleInCategory = 'documentation';
-    body = [
-      `<!-- ${marker} -->`,
-      `## 📚 ${displayName} documentation updated`,
+/** Standing announcement purpose threads (site-side subcategories
+ *  within the Announcements GitHub category). Seeded by the
+ *  .github repo's seed workflow; the announcer creates one on
+ *  demand if missing. Eligible updates simply add COMMENTS to the
+ *  matching thread — no new thread per release. */
+const PURPOSE_THREADS = {
+  releases: {
+    title: 'Releases',
+    intro: [
+      '# Releases',
       '',
-      message,
+      'Release announcements for HELIX Origin projects are posted here as comments — one comment per stable release.',
       '',
-      commitUrl ? `**Commit:** ${commitUrl}` : '',
-      meta.docsUrl ? `**Docs:** ${meta.docsUrl}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n');
-  } else {
-    // news
-    title = String(process.env.ANNOUNCE_TITLE || '').trim();
-    const text = String(process.env.ANNOUNCE_BODY || '').trim();
-    const announcementId = String(process.env.ANNOUNCE_ID || '').trim();
-    if (!title || !text || !announcementId) {
-      throw new Error('news mode requires ANNOUNCE_TITLE, ANNOUNCE_BODY and ANNOUNCE_ID.');
-    }
-    marker = `helix-news-announce:${announcementId}`;
-    preferredCategory = 'News';
-    dedupeByTitleInCategory = 'news';
-    body = [`<!-- ${marker} -->`, `## ${title}`, '', text].join('\n');
-  }
+      'The newest announcement across the purpose threads is also shown on the portal. Per-release download links live on each project\'s GitHub releases page.',
+      '',
+      '> Powered by GitHub Discussions in HELIX-Origin-Dev/.github.',
+    ].join('\n'),
+  },
+  docs: {
+    title: 'Docs',
+    intro: [
+      '# Docs',
+      '',
+      'Documentation update announcements are posted here as comments whenever a project\'s docs change.',
+      '',
+      '> Powered by GitHub Discussions in HELIX-Origin-Dev/.github.',
+    ].join('\n'),
+  },
+  general: {
+    title: 'General',
+    intro: [
+      '# General',
+      '',
+      'General HELIX Origin announcements are posted here as comments.',
+      '',
+      '> Powered by GitHub Discussions in HELIX-Origin-Dev/.github.',
+    ].join('\n'),
+  },
+};
 
-  const { repositoryId, categories } = await fetchRepositoryCategories(discussionsOwner, discussionsRepo);
-  const category =
-    categories.find((x) => String(x.name).toLowerCase() === preferredCategory.toLowerCase()) ||
-    categories.find((x) => String(x.name).toLowerCase() === fallbackCategory.toLowerCase());
-  if (!repositoryId || !category) {
-    throw new Error(
-      `Neither preferred subcategory "${preferredCategory}" nor fallback "${fallbackCategory}" (or repository id) found on ${PORTAL_CONFIG.giscus.repo}.`
-    );
-  }
-
-  const allDiscussions = await fetchAllDiscussions(discussionsOwner, discussionsRepo);
-  const pool = allDiscussions.filter((d) =>
-    announcementCategoryNames.has(String(d.category?.name || '').toLowerCase())
-  );
-  const already = pool.some(
+async function ensurePurposeThread({ owner, name, repositoryId, category, key, allDiscussions }) {
+  const def = PURPOSE_THREADS[key];
+  const found = (allDiscussions || []).find(
     (d) =>
-      String(d.body || '').includes(marker) ||
-      (String(d.title || '') === title &&
-        String(d.category?.name || '').toLowerCase() === dedupeByTitleInCategory)
+      d.title === def.title &&
+      String(d.category?.name || '').toLowerCase() === String(category.name).toLowerCase()
   );
-  if (already) {
-    console.log(`SKIP (already announced): ${title}`);
-    return;
-  }
-
+  if (found) return found;
   if (DRY_RUN) {
-    console.log(`WOULD CREATE DISCUSSION [${category.name}]: ${title}\n---\n${body}\n---`);
-    return;
+    console.log(`WOULD CREATE purpose thread "${def.title}" in ${category.name}`);
+    return null;
   }
   const mutation = `
     mutation($repositoryId: ID!, $categoryId: ID!, $title: String!, $body: String!) {
@@ -317,12 +341,118 @@ async function announceStandalone() {
   const data = await ghGraphQL(mutation, {
     repositoryId,
     categoryId: category.id,
-    title,
-    body,
+    title: def.title,
+    body: def.intro,
   });
-  console.log(`CREATED [${category.name}]: ${title} -> ${data.createDiscussion.discussion.url}`);
+  const created = data.createDiscussion.discussion;
+  console.log(`CREATED purpose thread "${def.title}" -> ${created.url}`);
+  return created;
 }
 
+async function postPurposeComment(thread, body) {
+  const mutation = `
+    mutation($discussionId: ID!, $body: String!) {
+      addDiscussionComment(input: { discussionId: $discussionId, body: $body }) {
+        comment { url }
+      }
+    }`;
+  const data = await ghGraphQL(mutation, { discussionId: thread.id, body });
+  return data.addDiscussionComment.comment;
+}
+
+/** Docs/news standalone announcements (event-driven from sender
+ *  workflows in each project repo via workflow_dispatch inputs):
+ *  adds a comment to the Docs (docs mode) or General (news mode)
+ *  purpose thread in Announcements. */
+async function announceStandalone() {
+  const [discussionsOwner, discussionsRepo] = String(PORTAL_CONFIG.giscus.repo).split('/');
+  const raConfig = PORTAL_CONFIG.releaseAnnouncements || {};
+  const announcementsCategoryName = raConfig.category || 'Announcements';
+
+  let purposeKey;
+  let heading;
+  let body;
+  let marker;
+
+  if (MODE === 'docs') {
+    const repoName = ONLY_REPO;
+    if (!repoName) throw new Error('docs mode requires ANNOUNCE_REPO.');
+    const sha = String(process.env.ANNOUNCE_SHA || '').trim();
+    const meta = PORTAL_CONFIG.repoMeta[repoName] || {};
+    const displayName = meta.displayName || repoName;
+    // Full commit message (subject + body) as the announcement
+    // summary — detailed but concise (capped at 1200 chars).
+    // A subject-only one-liner is not enough detail on its own;
+    // sender workflows pass the entire head-commit message.
+    let message = String(process.env.ANNOUNCE_MESSAGE || 'Documentation updated').trim()
+      || 'Documentation updated';
+    if (message.length > 1200) message = `${message.slice(0, 1199).trimEnd()}…`;
+    const commitUrl =
+      String(process.env.ANNOUNCE_URL || '').trim() ||
+      (sha ? `https://github.com/${ORG}/${repoName}/commit/${sha}` : '');
+    marker = `helix-docs-announce:${ORG}/${repoName}@${sha || 'unknown'}`;
+    heading = `Documentation: ${displayName} docs updated${sha ? ` (${sha.slice(0, 7)})` : ''}`;
+    purposeKey = 'docs';
+    const docsParts = [`<!-- ${marker} -->`, `## 📚 ${displayName} documentation updated`, '', message];
+    if (commitUrl) docsParts.push('', `**Commit:** ${commitUrl}`);
+    if (meta.docsUrl) docsParts.push(`**Docs:** ${meta.docsUrl}`);
+    body = docsParts.join('\n');
+  } else {
+    // news -> General purpose thread
+    const newsTitle = String(process.env.ANNOUNCE_TITLE || '').trim();
+    const text = String(process.env.ANNOUNCE_BODY || '').trim();
+    const announcementId = String(process.env.ANNOUNCE_ID || '').trim();
+    if (!newsTitle || !text || !announcementId) {
+      throw new Error('news mode requires ANNOUNCE_TITLE, ANNOUNCE_BODY and ANNOUNCE_ID.');
+    }
+    if (text.length < 80) {
+      console.warn(
+        'WARNING: news announcement body is under 80 characters — announcements must be detailed (proper summary), not one-liners.'
+      );
+    }
+    marker = `helix-news-announce:${announcementId}`;
+    heading = newsTitle;
+    purposeKey = 'general';
+    body = [`<!-- ${marker} -->`, `## ${newsTitle}`, '', text].join('\n');
+  }
+
+  const { repositoryId, categories } = await fetchRepositoryCategories(discussionsOwner, discussionsRepo);
+  const category = categories.find(
+    (x) => String(x.name).toLowerCase() === announcementsCategoryName.toLowerCase()
+  );
+  if (!repositoryId || !category) {
+    throw new Error(
+      `Announcements category "${announcementsCategoryName}" (or repository id) not found on ${PORTAL_CONFIG.giscus.repo}.`
+    );
+  }
+
+  const allDiscussions = await fetchAllDiscussions(discussionsOwner, discussionsRepo);
+  const thread = await ensurePurposeThread({
+    owner: discussionsOwner,
+    name: discussionsRepo,
+    repositoryId,
+    category,
+    key: purposeKey,
+    allDiscussions,
+  });
+
+  if (thread) {
+    const existingBodies = await fetchDiscussionCommentBodies(thread.id);
+    if (existingBodies.some((b) => b.includes(marker))) {
+      console.log(`SKIP (already announced): ${heading}`);
+      return;
+    }
+  }
+
+  if (DRY_RUN) {
+    console.log(
+      `WOULD COMMENT in purpose thread "${PURPOSE_THREADS[purposeKey].title}" [${category.name}]: ${heading}\n---\n${body}\n---`
+    );
+    return;
+  }
+  const comment = await postPurposeComment(thread, body);
+  console.log(`COMMENTED in "${thread.title}": ${heading} -> ${comment.url}`);
+}
 async function main() {
   if (MODE === 'docs' || MODE === 'news') {
     await announceStandalone();
@@ -334,17 +464,18 @@ async function main() {
   const [discussionsOwner, discussionsRepo] = String(PORTAL_CONFIG.giscus.repo).split('/');
   const guestbookTitle = PORTAL_CONFIG.giscus.term;
   const guestbook = await findGuestbookDiscussion(discussionsOwner, discussionsRepo, guestbookTitle);
-  if (!guestbook) {
-    throw new Error(
-      `Guestbook discussion "${guestbookTitle}" not found in ${PORTAL_CONFIG.giscus.repo}. ` +
-        'Open the portal Guestbook & Comments section once so giscus creates the thread, then re-run.'
+  // Legacy-guestbook dedupe is best-effort only: after a discussion
+  // reset the guestbook thread may not exist (yet) — announcement
+  // threads themselves remain the dedupe source of truth.
+  let existingBodies = [];
+  if (guestbook) {
+    console.log(
+      `Guestbook thread: #${guestbook.number} "${guestbook.title}" (${guestbook.url})${DRY_RUN ? ' [dry-run]' : ''}`
     );
+    existingBodies = await fetchDiscussionCommentBodies(guestbook.id);
+  } else {
+    console.log('Guestbook thread not found — skipping legacy guestbook dedupe (announcement threads still dedupe).');
   }
-  console.log(
-    `Guestbook thread: #${guestbook.number} "${guestbook.title}" (${guestbook.url})${DRY_RUN ? ' [dry-run]' : ''}`
-  );
-
-  const existingBodies = await fetchDiscussionCommentBodies(guestbook.id);
 
   const rawRepos = await ghRest(
     `${API_BASE}/orgs/${encodeURIComponent(ORG)}/repos?type=public&sort=updated&per_page=100`
@@ -387,96 +518,85 @@ async function main() {
   // Chronological order so a first-run backfill reads oldest → newest.
   candidates.sort((a, b) => Date.parse(a.release.publishedAt || 0) - Date.parse(b.release.publishedAt || 0));
 
-  // One discussion thread per release in the Releases announcement
-  // subcategory (a real GitHub Discussions category), falling back to
-  // the Announcements category until that subcategory exists. Routed
-  // deterministically by exact release-name title. Dedupe covers
-  // threads in ALL announcement subcategories plus legacy guestbook
-  // comments.
+  // Releases purpose thread: ONE standing thread in the
+  // Announcements GitHub category (org categories are exactly
+  // Announcements, General, Ideas, Polls, Q&A, Show and tell)
+  // that simply receives one comment per stable release.
+  // Releases/Docs/General are purpose subcategories by thread.
+  // Dedupe: announcement marker / release URL in the Releases
+  // thread's comments, any legacy per-release announcement
+  // threads, or legacy guestbook comments when present.
   const raConfig = PORTAL_CONFIG.releaseAnnouncements || {};
-  const preferredCategory = raConfig.preferredCategory || 'Releases';
-  const fallbackCategory = raConfig.category || 'Announcements';
-  const announcementCategories = new Set(
-    [...(raConfig.categories || []), preferredCategory, fallbackCategory]
-      .filter(Boolean)
-      .map((c) => String(c).toLowerCase())
+  const announcementsCategoryName = raConfig.category || 'Announcements';
+
+  const { repositoryId, categories: allCategories } = await fetchRepositoryCategories(
+    discussionsOwner,
+    discussionsRepo
   );
-  const repoMetaGraphQL = await ghGraphQL(
-    `query($owner: String!, $name: String!) {
-      repository(owner: $owner, name: $name) {
-        id
-        discussionCategories(first: 50) { nodes { id name } }
-      }
-    }`,
-    { owner: discussionsOwner, name: discussionsRepo }
+  const announcementsCat = allCategories.find(
+    (x) => String(x.name).toLowerCase() === announcementsCategoryName.toLowerCase()
   );
-  const repositoryId = repoMetaGraphQL?.repository?.id;
-  const allCategories = repoMetaGraphQL?.repository?.discussionCategories?.nodes || [];
-  const announcementsCat =
-    allCategories.find((x) => String(x.name).toLowerCase() === preferredCategory.toLowerCase()) ||
-    allCategories.find((x) => String(x.name).toLowerCase() === fallbackCategory.toLowerCase());
   if (!repositoryId || !announcementsCat) {
     throw new Error(
-      `Neither preferred announcement subcategory "${preferredCategory}" nor fallback "${fallbackCategory}" (or repository id) found on ${PORTAL_CONFIG.giscus.repo}.`
+      `Announcements category "${announcementsCategoryName}" (or repository id) not found on ${PORTAL_CONFIG.giscus.repo}.`
     );
   }
-  const allDiscussions = await fetchAllDiscussions(discussionsOwner, discussionsRepo);
-  const announcementThreads = allDiscussions.filter((d) =>
-    announcementCategories.has(String(d.category?.name || '').toLowerCase())
-  );
-  console.log(
-    `Announcements category: ${announcementsCat.name} (${announcementThreads.length} existing thread(s) across subcategories)`
-  );
 
-  const mutation = `
-    mutation($repositoryId: ID!, $categoryId: ID!, $title: String!, $body: String!) {
-      createDiscussion(input: {
-        repositoryId: $repositoryId,
-        categoryId: $categoryId,
-        title: $title,
-        body: $body
-      }) {
-        discussion { id number title url }
-      }
-    }`;
+  const allDiscussions = await fetchAllDiscussions(discussionsOwner, discussionsRepo);
+  const purposeThread = await ensurePurposeThread({
+    owner: discussionsOwner,
+    name: discussionsRepo,
+    repositoryId,
+    category: announcementsCat,
+    key: 'releases',
+    allDiscussions,
+  });
+
+  const dedupeBodies = [...existingBodies];
+  if (purposeThread) {
+    dedupeBodies.push(...(await fetchDiscussionCommentBodies(purposeThread.id)));
+  }
+  const legacyAnnouncementBodies = allDiscussions
+    .filter(
+      (d) =>
+        String(d.category?.name || '').toLowerCase() === announcementsCategoryName.toLowerCase() &&
+        d.title !== PURPOSE_THREADS.releases.title
+    )
+    .map((d) => String(d.title || '') + '\n' + String(d.body || ''));
+  console.log(
+    `Releases purpose thread: ${purposeThread ? `#${purposeThread.number} "${purposeThread.title}"` : '(would create)'} [${announcementsCat.name}]`
+  );
 
   let posted = 0;
   let skipped = 0;
   let failed = 0;
   for (const c of candidates) {
     const marker = `helix-release-announce:${ORG}/${c.repoName}@${c.release.tagName}`;
-    const alreadyLegacy = existingBodies.some((b) => b.includes(marker) || b.includes(c.release.htmlUrl));
-    const alreadyThread =
-      announcementThreads.some((d) => d.title === c.release.name) ||
-      announcementThreads.some((d) => String(d.body || '').includes(c.release.htmlUrl));
-    if (alreadyLegacy || alreadyThread) {
+    const already =
+      dedupeBodies.some((b) => b.includes(marker) || b.includes(c.release.htmlUrl)) ||
+      legacyAnnouncementBodies.some((b) => b.includes(marker) || b.includes(c.release.htmlUrl));
+    if (already) {
       skipped += 1;
       console.log(`SKIP (already announced): ${c.repoName} ${c.release.tagName}`);
       continue;
     }
     const body = buildAnnouncementBody(c);
     if (DRY_RUN) {
-      announcementThreads.push({ title: c.release.name, body }); // keep dedupe accurate within this run
+      dedupeBodies.push(body); // keep dedupe accurate within this run
       posted += 1;
-      console.log(`WOULD CREATE DISCUSSION: ${c.release.name}\n---\n${body}\n---`);
+      console.log(`WOULD COMMENT in Releases thread: ${c.release.name}\n---\n${body}\n---`);
       continue;
     }
     try {
-      const data = await ghGraphQL(mutation, {
-        repositoryId,
-        categoryId: announcementsCat.id,
-        title: c.release.name,
-        body,
-      });
-      announcementThreads.push({ title: c.release.name, body }); // keep dedupe accurate within this run
+      const comment = await postPurposeComment(purposeThread, body);
+      dedupeBodies.push(body); // keep dedupe accurate within this run
       posted += 1;
-      console.log(`CREATED: ${c.repoName} ${c.release.tagName} -> ${data.createDiscussion.discussion.url}`);
+      console.log(`COMMENTED in Releases thread: ${c.repoName} ${c.release.tagName} -> ${comment.url}`);
     } catch (err) {
       failed += 1;
       console.error(`FAILED: ${c.repoName} ${c.release.tagName}: ${err.message}`);
     }
   }
-
   console.log(
     `${DRY_RUN ? 'Dry-run complete' : 'Announcement pass complete'}: ${posted} ${DRY_RUN ? 'to post' : 'posted'}, ${skipped} already announced, ${failed} failed.`
   );
