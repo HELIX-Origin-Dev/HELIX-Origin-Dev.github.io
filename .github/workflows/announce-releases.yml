@@ -1,4 +1,4 @@
-name: Announce Releases to Guestbook
+name: Announce Releases & Sync Guestbook Badges
 
 # Standard (HELIX release announcements): every project's latest stable
 # release is announced once as a comment in the hub Guestbook & Comments
@@ -40,3 +40,13 @@ jobs:
           PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
         run: node scripts/announce-releases.mjs
+
+      # Hybrid role badges: GitHub's API does not expose the Discussions
+      # "Post as Admin" alias choice, so official comments (admin logins /
+      # OWNERs, PAT-verified) get a synced HELIX badge line in their body,
+      # visible on GitHub and in the site's giscus embed alike.
+      - name: Sync Guestbook Role Badges
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-guestbook-badges.mjs

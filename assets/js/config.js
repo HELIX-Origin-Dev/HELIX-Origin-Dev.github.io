@@ -40,6 +40,18 @@ export const PORTAL_CONFIG = {
     enabled: true,
   },
 
+  // Guestbook role badges (hybrid sync): GitHub's API does not expose the Discussions
+  // "Post as Admin" alias choice, so scripts/sync-guestbook-badges.mjs resolves each
+  // comment author's highest ACTUAL role/group via the PAT (org membership role,
+  // org teams, discussions-repo permission, association fallback — nothing hardcoded)
+  // and syncs it into the comment body as a HELIX badge line. The custom giscus
+  // themes (assets/css/giscus-*.css) hide the default association pill entirely, so
+  // only this actual-role badge displays. A comment can opt out with
+  // <!-- helix-role-badge:off --> in its body.
+  commentBadges: {
+    enabled: true,
+  },
+
   // Per-repository curated metadata overrides (any unlisted org repo is still discovered automatically)
   repoMeta: {
     'lewdzone-launcher': {

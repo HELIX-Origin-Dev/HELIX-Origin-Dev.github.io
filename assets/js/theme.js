@@ -7,7 +7,11 @@ export function getActiveTheme() {
 }
 
 export function giscusThemeFor(theme) {
-  return theme === 'light' ? 'light' : 'dark_dimmed';
+  // Custom HELIX themes (giscus base 'light' / 'dark_dimmed' + badge pill
+  // and comment-badge overrides) hosted on this origin; giscus loads the
+  // CSS URL inside its iframe and swaps it on setConfig theme changes.
+  const cssBase = new URL('/assets/css/', window.location.origin).href;
+  return theme === 'light' ? `${cssBase}giscus-light.css` : `${cssBase}giscus-dark_dimmed.css`;
 }
 
 export function syncGiscusTheme(theme) {

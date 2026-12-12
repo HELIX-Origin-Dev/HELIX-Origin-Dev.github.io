@@ -146,6 +146,8 @@ function buildAnnouncementBody({ repoName, displayName, release }) {
   );
   const totalDownloads = (release.assets || []).reduce((sum, a) => sum + (a.download_count || 0), 0);
   const releasedDate = (release.publishedAt || '').slice(0, 10);
+  // No role badge here: scripts/sync-guestbook-badges.mjs (same workflow) adds the
+  // author's highest actual role/group badge right after posting.
   return [
     marker,
     `## 🚀 ${release.name} is out!`,
