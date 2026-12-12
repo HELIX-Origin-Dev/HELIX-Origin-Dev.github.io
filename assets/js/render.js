@@ -344,7 +344,7 @@ export function renderFeaturedSpotlight(repos, onOpenRelease) {
       const dlBtn = safeExternalLink(
         pickedAsset?.downloadUrl || item.latestRelease.htmlUrl,
         'btn btn-primary btn-sm',
-        `Download ${item.latestRelease.tagName}`
+        'Download'
       );
       if (pickedAsset) dlBtn.title = `Download ${pickedAsset.name} for your system`;
       actions.appendChild(dlBtn);
