@@ -110,17 +110,18 @@ export const PORTAL_CONFIG = {
     },
   ],
 
-  // Seeded purpose threads (exact category + title). Each
-  // non-announcement category has ONE seeded thread explaining the
-  // section; Announcements has the three purpose threads
-  // (Releases/Docs/General). Seeded threads are READ-ONLY for
-  // everyone except maintainers: the site never targets the
-  // comment box at them — instead it offers "Start a new
-  // discussion" in the selected category (GitHub prefilled
-  // category URL). User-created threads are commentable normally.
-  // Announcements is additionally the only category where only
-  // maintainers may create new threads (GitHub category setting),
-  // which is why it is panel-only, never a sidebar primary.
+  // Seeded EXPLAINER threads (exact category + title). Each
+  // primary category pairs its seeded explainer thread (READ-ONLY
+  // for everyone except maintainers; shown at the top of the pane
+  // explaining the category; never a comment target) with a
+  // dedicated discussion thread ("<Primary> discussion") that
+  // carries comments: the site comment box posts into the
+  // dedicated thread for the selected category (or the viewed
+  // user thread). Announcements' explainer-equivalents are its
+  // three purpose threads (Releases/Docs/General), which receive
+  // announcer comments. Announcements is additionally the only
+  // category where only maintainers may create new threads
+  // (GitHub category setting), panel-only, never a sidebar primary.
   seededThreads: [
     { category: 'Q&A', title: 'Q&A' },
     { category: 'General', title: 'Guestbook & Comments' },

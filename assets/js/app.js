@@ -162,19 +162,38 @@ function newDiscussionUrl(thread) {
   return slug ? `${base}?category=${encodeURIComponent(slug)}` : base;
 }
 
+/** The thread site comments actually post into: the dedicated
+ *  discussion thread for the selected primary category
+ *  ("<Primary> discussion", else the primary's first non-seeded
+ *  thread) when a seeded explainer is viewed; otherwise the
+ *  viewed thread itself. */
+function commentTargetFor(thread) {
+  if (!thread.seeded) return thread;
+  const primary = thread.primary || thread.category;
+  const pool = [
+    ...(discussionsData?.threads?.qa || []).map((t) => ({ ...t, primary: 'Q&A' })),
+    ...(discussionsData?.threads?.general || []).map((t) => ({ ...t, primary: 'General' })),
+  ].filter((t) => t.primary === primary);
+  return (
+    pool.find((t) => t.title === `${primary} discussion`) || pool.find((t) => !t.seeded) || null
+  );
+}
+
 /** Points the comment UI at the selected discussion.
- *  Seeded threads are read-only for non-maintainers: hide the
- *  giscus box and offer starting a NEW thread in the chosen
- *  category instead (GitHub prefilled-category URL). User-created
- *  threads keep the giscus box (login/posting transport only),
- *  retargeted via setConfig with brief retries while the lazy
- *  iframe loads; repeated identical messages are harmless. */
+ *  Seeded explainer threads are read-only for non-maintainers:
+ *  the comment box instead posts into the dedicated discussion
+ *  thread for that primary category. If no dedicated thread
+ *  exists yet, hide the box and offer starting a NEW thread in
+ *  the category (GitHub prefilled-category URL). The giscus box
+ *  is login/posting transport only, retargeted via setConfig
+ *  with brief retries while the lazy iframe loads. */
 function syncGiscusThread(thread) {
   if (!thread) return;
 
   const loginBlock = document.getElementById('giscus-login-block');
   const newRow = document.getElementById('new-discussion-row');
-  if (thread.seeded) {
+  const target = commentTargetFor(thread);
+  if (!target) {
     pendingGiscusThread = null;
     if (giscusSyncTimer) {
       clearInterval(giscusSyncTimer);
@@ -186,7 +205,7 @@ function syncGiscusThread(thread) {
       const label = thread.primary || thread.category || 'this category';
       const note = document.getElementById('new-discussion-note');
       if (note) {
-        note.textContent = `“${thread.title}” is a seeded thread — read-only for non-maintainers. Start a new discussion in ${label} instead:`;
+        note.textContent = `“${thread.title}” is a seeded thread — read-only for non-maintainers, and no discussion thread exists in ${label} yet. Start the first one:`;
       }
       const link = document.getElementById('new-discussion-link');
       if (link) {
@@ -196,6 +215,7 @@ function syncGiscusThread(thread) {
     }
     return;
   }
+  thread = target;
 
   if (loginBlock) loginBlock.hidden = false;
   if (newRow) newRow.hidden = true;

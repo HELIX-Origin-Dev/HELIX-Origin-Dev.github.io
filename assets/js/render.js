@@ -683,10 +683,11 @@ export function latestAnnouncement(data) {
   return lastThread ? { thread: lastThread, comment: null } : null;
 }
 
-/** Default active (commentable) discussion: first thread of the
- *  first primary's first topic sub. */
+/** Default active (commentable) discussion: first non-seeded
+ *  thread (dedicated/user threads), falling back to any thread. */
 export function pickDefaultDiscussion(data) {
-  return discussionPrimaries(data)[0]?.subs[0]?.threads[0] || null;
+  const threads = allDiscussionThreads(data);
+  return threads.find((t) => !t.seeded) || threads[0] || null;
 }
 
 function buildAnnouncementPanel(latest) {
@@ -769,6 +770,15 @@ function buildCommentNode(comment, isReply) {
   return wrap;
 }
 
+const HISTORY_LIMIT = 10;
+
+function htmlToText(html, max = 160) {
+  const tmp = el('div');
+  tmp.innerHTML = html || '';
+  const text = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}
+
 /**
  * Renders the Community Discussions section from generated
  * data/discussions.json under the Primary > Sub > Thread model:
@@ -800,12 +810,25 @@ export function renderDiscussions(data, onSelectThread) {
     return null;
   }
 
-  const active =
+  let active =
     threads.find((t) => discussionKey(t) === activeDiscussionKey) || pickDefaultDiscussion(data);
+  // Seeded explainer threads are display-only (read-only block at
+  // the top of the pane), never the viewed discussion: if the
+  // active sub has discussion threads, view the first of them.
+  const activeSubDiscussionThreads = threads.filter(
+    (t) => t.primary === active.primary && t.topic === active.topic && !t.seeded
+  );
+  if (active.seeded && activeSubDiscussionThreads.length) {
+    active = activeSubDiscussionThreads[0];
+  }
   activeDiscussionKey = discussionKey(active);
+  const subThreads = threads.filter(
+    (t) => t.primary === active.primary && t.topic === active.topic && !t.seeded
+  );
+  const explainer =
+    threads.find((t) => t.primary === active.primary && t.seeded) || null;
 
   const primaries = discussionPrimaries(data);
-  const subThreads = threads.filter((t) => t.primary === active.primary && t.topic === active.topic);
 
   // Left sidebar: Primary > topic Sub selector. Appended directly
   // to the host: the host is display:contents inside the card grid
@@ -819,11 +842,15 @@ export function renderDiscussions(data, onSelectThread) {
       const item = el('button', isActiveSub ? 'disc-item is-active' : 'disc-item');
       item.type = 'button';
       item.appendChild(el('span', 'disc-item-title', sub.name));
+      const discussionCount = sub.threads.filter((t) => !t.seeded).length;
       item.appendChild(
-        el('span', 'disc-item-meta', `${sub.threads.length} thread${sub.threads.length === 1 ? '' : 's'}`)
+        el('span', 'disc-item-meta', `${discussionCount} thread${discussionCount === 1 ? '' : 's'}`)
       );
       item.addEventListener('click', () => {
-        const target = sub.threads.find((t) => discussionKey(t) === activeDiscussionKey) || sub.threads[0];
+        const target =
+          sub.threads.find((t) => !t.seeded && discussionKey(t) === activeDiscussionKey) ||
+          sub.threads.find((t) => !t.seeded) ||
+          sub.threads[0];
         activeDiscussionKey = discussionKey(target);
         renderDiscussions(data, onSelectThread);
         if (onSelectThread) onSelectThread(target);
@@ -836,6 +863,22 @@ export function renderDiscussions(data, onSelectThread) {
   // Main pane: breadcrumb + thread list for the active sub, then
   // the picked thread's header + rendered comments.
   const main = el('div', 'disc-main');
+
+  // Primary seeded explainer thread: read-only block at the top of
+  // the pane explaining the category. It is not in the thread list
+  // and never receives site comments from non-maintainers; the
+  // comment box posts into the dedicated discussion thread for
+  // this primary (see app.js comment target resolution).
+  if (explainer) {
+    const block = el('div', 'explainer-block');
+    block.appendChild(
+      el('div', 'disc-group-label', `About ${active.primary} · seeded thread — read-only for non-maintainers`)
+    );
+    const explainerBody = el('div', 'disc-body explainer-body');
+    explainerBody.innerHTML = explainer.bodyHTML || '';
+    block.appendChild(explainerBody);
+    main.appendChild(block);
+  }
 
   const crumb = el('div', 'disc-crumb');
   crumb.appendChild(el('span', 'disc-crumb-primary', active.primary));
@@ -863,7 +906,49 @@ export function renderDiscussions(data, onSelectThread) {
     });
     threadList.appendChild(row);
   }
+  if (!subThreads.length) {
+    threadList.appendChild(el('p', 'disc-meta', 'No discussion threads yet in this subcategory.'));
+  }
   main.appendChild(threadList);
+
+  // Concise comment history for the selected subcategory: the
+  // last HISTORY_LIMIT comments across its threads, newest on
+  // top. Clicking an entry views that comment's thread.
+  const historyEntries = [];
+  for (const t of subThreads) {
+    for (const c of t.comments || []) {
+      historyEntries.push({ thread: t, comment: c });
+      for (const reply of c.replies || []) historyEntries.push({ thread: t, comment: reply });
+    }
+  }
+  historyEntries.sort(
+    (a, b) => Date.parse(b.comment.createdAt || 0) - Date.parse(a.comment.createdAt || 0)
+  );
+  const recentComments = historyEntries.slice(0, HISTORY_LIMIT);
+  if (recentComments.length) {
+    const historyWrap = el('div', 'disc-history');
+    historyWrap.appendChild(
+      el('div', 'disc-group-label', `Recent comments · ${active.primary} › ${active.topic}`)
+    );
+    for (const { thread: t, comment: c } of recentComments) {
+      const item = el('button', 'disc-history-item');
+      item.type = 'button';
+      const top = el('span', 'disc-history-top');
+      top.appendChild(el('span', 'disc-author', `@${c.author?.login || 'unknown'}`));
+      if (c.role) top.appendChild(buildRolePill(c.role));
+      top.appendChild(el('span', 'disc-time', formatRelativeTime(c.createdAt)));
+      top.appendChild(el('span', 'disc-history-thread', t.title));
+      item.appendChild(top);
+      item.appendChild(el('span', 'disc-history-excerpt', htmlToText(c.bodyHTML)));
+      item.addEventListener('click', () => {
+        activeDiscussionKey = discussionKey(t);
+        renderDiscussions(data, onSelectThread);
+        if (onSelectThread) onSelectThread(t);
+      });
+      historyWrap.appendChild(item);
+    }
+    main.appendChild(historyWrap);
+  }
 
   const head = el('div', 'disc-thread-head');
   const titleBlock = el('div', 'disc-title-block');
