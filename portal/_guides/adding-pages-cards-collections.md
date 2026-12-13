@@ -52,8 +52,8 @@ collections:
     label: Guide
     source: _guides
     output: true
-    permalink: /guides/:slug/
-    index: /guides/
+    permalink: /docs/:slug/
+    index: /docs/
 ```
 
 Drop files into `portal/_guides/` — each item's front matter uses the

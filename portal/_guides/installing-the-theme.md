@@ -42,12 +42,12 @@ Flags: `--dry-run` prints the copy plan without changing anything;
    `YOUR-ORG` and `example.com`).
 2. Edit `portal/assets/js/config.js` — `orgLogin`, `repoMeta`,
    giscus IDs, health URLs (see
-   [Site Data & Integrations](/guides/obsidian/site-data-and-integrations/)).
+   [Site Data & Integrations](/docs/obsidian/site-data-and-integrations/)).
 3. Replace `portal/_pages/` and `portal/assets/img/` with your content
    and branding.
 4. Add `portal/CNAME` with your domain, or skip it for `*.github.io`.
 5. Add a Pages workflow (see
-   [Building & Deploying](/guides/obsidian/building-and-deploying/)) with
+   [Building & Deploying](/docs/obsidian/building-and-deploying/)) with
    `working-directory: portal`.
 
 ## Alternative: track the theme with git subtree

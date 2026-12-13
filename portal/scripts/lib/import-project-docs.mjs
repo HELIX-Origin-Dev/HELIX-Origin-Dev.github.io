@@ -7,7 +7,7 @@
 // source sites run this same theme/engine, so their front matter
 // (title/description/slug/category/weight) carries over directly;
 // internal .md links are rewritten to hub permalinks under
-// /guides/project-docs/<repo>/… and assets to raw URLs. The builder
+// /docs/<repo>/… and assets to raw URLs. The builder
 // registers the pages in the docs layout with a per-repo sidebar.
 //
 // The project sites remain canonical (their own domains/hosting);
@@ -128,10 +128,10 @@ export async function importProjectDocs(entries, { org = '', log = console.log, 
           if (/\.md$/i.test(resolved)) {
             if (resolved.startsWith('portal/_docs/')) {
               const slug = slugForDocsRel(resolved.slice('portal/_docs/'.length));
-              return `${prefix}/guides/project-docs/${repoShort}/${slug ? `${slug}/` : ''}${anchor}${suffix}`;
+              return `${prefix}/docs/${repoShort}/${slug ? `${slug}/` : ''}${anchor}${suffix}`;
             }
             if (resolved === 'portal/_pages/index.md') {
-              return `${prefix}/guides/project-docs/${repoShort}/${anchor}${suffix}`;
+              return `${prefix}/docs/${repoShort}/${anchor}${suffix}`;
             }
             return `${prefix}${blobBase}/${resolved}${anchor}${suffix}`;
           }
@@ -195,12 +195,12 @@ export async function importProjectDocs(entries, { org = '', log = console.log, 
         landing = {
           title: repoShort,
           description: '',
-          body: articles.map((a) => `- [${a.title}](/guides/project-docs/${repoShort}/${a.slug ? `${a.slug}/` : ''})`).join('\n'),
+          body: articles.map((a) => `- [${a.title}](/docs/${repoShort}/${a.slug ? `${a.slug}/` : ''})`).join('\n'),
           sourceUrl: `${blobBase}/portal/_docs`,
         };
       }
       byRepo.set(repoShort, { entry, landing, articles });
-      landingByRepo.set(repoShort, `/guides/project-docs/${repoShort}/`);
+      landingByRepo.set(repoShort, `/docs/${repoShort}/`);
       log(`[import-docs] ${repoShort}: imported ${articles.length} article(s) + landing from ${owner}/${repoShort}@${branch}`);
     } catch (err) {
       warn(`[import-docs] ${repoShort}: import failed (${err.message}) — catalog will link externally.`);

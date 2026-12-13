@@ -40,7 +40,7 @@ therefore requires a rebuild to take effect (true in CI anyway).
 | `announcements.*` | Announcer category + limit (on/off is `features.announcements`) |
 | `site.cache_ttl_ms` | Browser cache lifetime for live GitHub data |
 | `catalog.*` | `excluded_repos`, `excluded_health_hosts`, and per-repo curation under `catalog.repos` (see Site Data guide) |
-| `docs_sites[]` | External documentation sites (`repo`, `format`, optional `title`/`url`/`description`/`icon`) catalogued on `/guides/` with cards linking to mirrored hub pages (or out to each project's own site) (see Project Documentation guide) |
+| `docs_sites[]` | External documentation sites (`repo`, `format`, optional `title`/`url`/`description`/`icon`) catalogued on `/docs/` with cards linking to mirrored hub pages (or out to each project's own site) (see Project Documentation guide) |
 
 `_config.yml` is the single configuration source for the site —
 run-time, build-time, and the Node generators all merge it over the
@@ -56,8 +56,8 @@ collections:
     index_label: Guides     # "← All Guides" back-link label
     source: _guides         # folder (relative to portal/)
     output: true            # generate a detail page per item
-    permalink: /guides/:slug/
-    index: /guides/         # used for the detail-page back link
+    permalink: /docs/:slug/
+    index: /docs/         # used for the detail-page back link
 ```
 
 `:slug` is the item filename (or its `slug:` front matter);

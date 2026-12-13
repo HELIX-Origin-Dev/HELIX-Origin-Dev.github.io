@@ -11,7 +11,7 @@
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=plastic&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
 </p>
 
-Zero-build, modular static organization hub for **HELIX Origin** (`HELIX-Origin-Dev`), published via GitHub Actions Pages to **[www.helix-origin.club](https://www.helix-origin.club/)**. The site tree lives in this `portal/` directory (repo root holds `.github/`, license, and this project's meta files); pages are Markdown files with YAML front matter — see [Authoring pages](#authoring-pages-markdown--front-matter) below and the live [Guides](/guides/).
+Zero-build, modular static organization hub for **HELIX Origin** (`HELIX-Origin-Dev`), published via GitHub Actions Pages to **[www.helix-origin.club](https://www.helix-origin.club/)**. The site tree lives in this `portal/` directory (repo root holds `.github/`, license, and this project's meta files); pages are Markdown files with YAML front matter — see [Authoring pages](#authoring-pages-markdown--front-matter) below and the live [Guides](/docs/).
 
 ## Features
 
@@ -65,8 +65,8 @@ Markdown body renders as a prose section (place it precisely with a
 `- type: markdown` block). Collections are declared under `collections:`
 in `_config.yml`; each item file's front matter feeds build-time cards
 and optionally a detail page. Full schema with examples: the live
-[Guides](/guides/), especially
-[Adding Pages, Cards & Collections](/guides/obsidian/adding-pages-cards-collections/).
+[Guides](/docs/), especially
+[Adding Pages, Cards & Collections](/docs/obsidian/adding-pages-cards-collections/).
 
 Build locally from this directory:
 

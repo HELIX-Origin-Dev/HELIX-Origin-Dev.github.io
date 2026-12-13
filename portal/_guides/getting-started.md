@@ -56,5 +56,5 @@ matter instead of hand-writing HTML. The available block types are
 `hero` (page-level, see `hero:` in front matter), `spotlight`,
 `repo_grid`, `releases`, `table`, `discussions`, `cards`, `collection`,
 `markdown`, and `html` (raw escape hatch). See
-[Adding Pages, Cards & Collections](/guides/obsidian/adding-pages-cards-collections/)
+[Adding Pages, Cards & Collections](/docs/obsidian/adding-pages-cards-collections/)
 for the full schema.

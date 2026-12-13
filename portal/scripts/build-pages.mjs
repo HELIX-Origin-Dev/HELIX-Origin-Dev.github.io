@@ -667,7 +667,7 @@ for (const file of pageFiles) {
 // ---- Imported project docs sites (docs_sites mirror: true) --------
 // Same-engine import: fetches each project repo's portal/_docs/**
 // (+ landing) from GitHub and registers themed hub pages under
-// /guides/project-docs/<repo>/… in the docs layout with a per-repo
+// /docs/<repo>/… in the docs layout with a per-repo
 // sidebar spec. Best-effort: failures degrade to external catalog
 // links and never fail the build.
 {
@@ -686,7 +686,7 @@ for (const file of pageFiles) {
       const entry = data.entry || {};
       const meta = catalogRepos[entry.repo] || catalogRepos[repo] || {};
       const bookTitle = entry.title || meta.display_name || repo;
-      const landingUrl = mirroredLandingByRepo.get(repo) || `/guides/project-docs/${repo}/`;
+      const landingUrl = mirroredLandingByRepo.get(repo) || `/docs/${repo}/`;
       const externalBase = docsSiteExternalUrl(entry).replace(/\/?$/, '/');
       const permalinkFor = (slug) => (slug ? `${landingUrl}${slug}/` : landingUrl);
       const docsNav = {
@@ -706,7 +706,7 @@ for (const file of pageFiles) {
         title,
         lead,
         actions: [
-          { label: '← All Guides', url: '/guides/' },
+          { label: '← All Docs', url: '/docs/' },
           { label: 'View original site', url: externalUrl, style: 'primary' },
         ],
       });

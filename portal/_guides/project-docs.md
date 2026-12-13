@@ -12,7 +12,7 @@ tags: [docs-sites, mdbook, mkdocs, jekyll, hugo, external]
 HELIX Origin projects publish their own documentation sites on GitHub
 Pages — mdBook, MkDocs, Jekyll, Hugo, and others, each with its own
 native theme and navigation. The hub catalogue on the
-[/guides/](/guides/) page brings them together in **this** site's
+[/docs/](/docs/) page brings them together in **this** site's
 theme: one themed listing, grouped by format, with a card per
 project docs site.
 
@@ -59,7 +59,7 @@ docs_sites:
 | `url` | no | Defaults to catalog `docs_url`, else `https://<repo>.<wildcard_docs_base>/` |
 | `description` | no | Defaults to catalog `fallback_description` |
 | `icon` | no | Defaults to catalog `icon` |
-| `mirror` | no | `true` imports the repo's `portal/_docs/**` (+ landing) from GitHub at build time into `/guides/project-docs/<repo>/…` (requires an Obsidian site in that repo); card links internally, originals stay canonical. Any failure degrades to an external link |
+| `mirror` | no | `true` imports the repo's `portal/_docs/**` (+ landing) from GitHub at build time into `/docs/<repo>/…` (requires an Obsidian site in that repo); card links internally, originals stay canonical. Any failure degrades to an external link |
 
 Entries are grouped by format (Obsidian first — HELIX's own project
 sites now run this theme — then mdBook, MkDocs, Jekyll, Hugo,
@@ -78,7 +78,7 @@ import, not scraping: at build time
 API (authenticated with the workflow token in CI), preserves each
 item's title/description/slug/category/weight, rewrites internal
 `.md` links to hub permalinks and assets to raw GitHub URLs, and
-registers the pages under `/guides/project-docs/<repo>/…` in the
+registers the pages under `/docs/<repo>/…` in the
 docs layout with a per-project sidebar (grouped by the source
 categories, e.g. User/Developer). Each imported page keeps a
 “View original site” action to its canonical project-domain URL.

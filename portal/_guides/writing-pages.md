@@ -76,9 +76,9 @@ Bodies render with full GitHub-flavored Markdown — tables,
 strikethrough, task lists, autolink literals — plus GitHub **alert
 callouts** (`> [!NOTE]` …), **footnotes** (`[^id]`), and **Mermaid**
 diagrams (fenced `mermaid` blocks rendered in the browser). See
-[Markdown Features](/guides/obsidian/markdown-features/) for live examples of
+[Markdown Features](/docs/obsidian/markdown-features/) for live examples of
 each. Rendered prose gets `.prose` styling (see
-[Appearance & Design Tokens](/guides/obsidian/appearance-and-tokens/)).
+[Appearance & Design Tokens](/docs/obsidian/appearance-and-tokens/)).
 First-party raw HTML passes through with GitHub-style filtering
 (dangerous tags/handlers stripped outside fenced code, where content
 stays literal).

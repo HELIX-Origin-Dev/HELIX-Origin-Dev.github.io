@@ -198,7 +198,7 @@ catalog:
       topics: [helix-origin, antigravity, plugin, standards, skills, git, security]
 
 # External documentation sites (org projects' GitHub Pages docs —
-# Obsidian, mdBook, MkDocs, Jekyll, Hugo, …), catalogued on /guides/
+# Obsidian, mdBook, MkDocs, Jekyll, Hugo, …), catalogued on /docs/
 # via `- type: docs_catalog` blocks. Each entry: repo (catalog key for
 # icon/description fallback), title, url (defaults to the catalog
 # docs_url, else https://<repo>.<wildcard_docs_base>/), format
@@ -209,7 +209,7 @@ catalog:
 # repo/site on its own domain (configuration is per project site).
 # With `mirror: true` (all HELIX entries below) the hub build also
 # imports that same-engine content from GitHub and renders it as
-# themed hub pages under /guides/project-docs/<repo>/… — catalog
+# themed hub pages under /docs/<repo>/… — catalog
 # cards then link internally (originals stay canonical), and any
 # import failure degrades to a plain external link.
 docs_sites:
@@ -266,10 +266,10 @@ heading_anchors: true
 collections:
   guides:
     label: Guide
-    index_label: Guides
+    index_label: Docs
     book_title: Obsidian Theme Guide
     layout: docs
     source: _guides
     output: true
-    permalink: /guides/obsidian/:slug/
-    index: /guides/obsidian/
+    permalink: /docs/obsidian/:slug/
+    index: /docs/obsidian/

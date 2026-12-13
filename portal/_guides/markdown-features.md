@@ -10,7 +10,7 @@ tags: [markdown, gfm, mermaid, callouts]
 Pages and collection items are rendered with full **GitHub-flavored
 Markdown (GFM)** plus three GitHub extensions the vanilla parser
 doesn't ship. Everything on this page is a live example — view source
-(`/guides/obsidian/markdown-features/` in the repo at
+(`/docs/obsidian/markdown-features/` in the repo at
 `portal/_guides/markdown-features.md`) to see exactly what was written.
 
 ## GitHub-flavored core

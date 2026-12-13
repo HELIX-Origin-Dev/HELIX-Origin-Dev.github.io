@@ -39,7 +39,7 @@ To add one:
    `root` prefix is in scope for rebasing `/…` URLs).
 2. Add it to the unknown-block error message's supported list.
 3. Document it in
-   [Writing Pages](/guides/obsidian/writing-pages/) if you fork the theme.
+   [Writing Pages](/docs/obsidian/writing-pages/) if you fork the theme.
 
 Dynamic sections follow the standing contract: the builder emits an
 empty mount element with a stable `id`, and `assets/js/` fills it at
