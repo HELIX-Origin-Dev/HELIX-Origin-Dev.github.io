@@ -1,0 +1,30 @@
+name: Weekly Project Docs Refresh
+
+# Guaranteed weekly rebuild of the hub so its mirrored copies of
+# project documentation (/guides/project-docs/<repo>/…, imported
+# at build time from each repo's portal/_docs) stay current even
+# when the hub repo itself has no pushes. In practice mirrors
+# usually refresh sooner — every hub deploy (including the
+# ~30-minute status-snapshot cycle in update-status.yml) rebuilds
+# and re-imports — but this schedule is the documented guarantee.
+# The canonical originals always live on the project domains;
+# catalog cards and mirrored pages link back to them ("Original
+# site" / "View original site") as the up-to-date fallback.
+
+on:
+  schedule:
+    # Sundays 04:17 UTC — off-peak and staggered from the
+    # status/announcer crons so builds don't queue together.
+    - cron: "17 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy-portal:
+    name: Weekly Rebuild & Redeploy (full docs re-import)
+    uses: ./.github/workflows/_portal-deploy.yml
+    secrets: inherit

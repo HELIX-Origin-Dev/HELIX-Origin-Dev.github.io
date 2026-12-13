@@ -23,6 +23,15 @@ blocks:
 
 ---
 
+> [!NOTE]
+> Hub copies are re-imported from each project's repo on every
+> hub build — including a dedicated **weekly scheduled rebuild**
+> (`weekly-docs-refresh.yml`) — so they stay current as project
+> docs evolve. If a hub copy ever lags, every card's **Original
+> site** button (and every mirrored page's **View original site**
+> button) links straight to the canonical page on the project's
+> own domain.
+
 ## Adding a project here
 
 Declare the site in `_config.yml` under `docs_sites:` (repo, format,

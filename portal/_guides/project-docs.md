@@ -88,6 +88,24 @@ or a repo without a `portal/_docs/` folder degrade that entry to a
 plain external card — the build never fails because of import.
 Rebuilds re-import, so hub copies track the source sites.
 
+## Keeping hub copies current
+
+Mirrored hub pages are **build artifacts**: every hub build
+re-imports the current `portal/_docs/**` from GitHub `main`, so
+hub copies track the source sites automatically. Rebuilds happen
+on every hub deploy — pushes and the ~30-minute status-snapshot
+cycle included — and a dedicated **weekly scheduled rebuild**
+(`.github/workflows/weekly-docs-refresh.yml`, Sundays 04:17 UTC,
+also manually dispatchable) guarantees a full refresh at least
+weekly even if the hub repo goes quiet.
+
+Because a hub copy can still lag the source between rebuilds,
+every entry point keeps a direct route to the canonical original:
+catalog cards carry an **Original site** button (to the project's
+own domain) alongside the internal **Read docs** button, and every
+mirrored page's hero has **View original site**. When in doubt,
+follow those — the project domain always serves the latest docs.
+
 ## Rendering a catalog anywhere
 
 Any page can render the catalog with a `docs_catalog` block (optional
