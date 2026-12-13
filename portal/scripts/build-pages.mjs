@@ -51,7 +51,7 @@ const OUT_DIR = path.resolve(process.argv[2] || path.join(ROOT_DIR, '_site'));
 // Bump manually whenever CSS/JS assets change (cache-busting ?v=).
 // theme.js hardcodes the matching ?v= for the giscus CSS URLs —
 // keep the two strings in sync (build fails if they diverge).
-const ASSET_VERSION = '20261214k';
+const ASSET_VERSION = '20261214l';
 
 // Refuse to clean arbitrary directories: only ever wipe an output
 // dir inside (or explicitly named _site under) the site root.
@@ -429,7 +429,7 @@ function cardHTML(item, root) {
         .join('')}</div>`
     : '';
   return (
-    `<article class="repo-card feature-card">` +
+    `<article class="repo-card feature-card${item.wide ? ' feature-card-wide' : ''}">` +
     `<div class="repo-card-top"><div class="repo-ident">${icon}<div>${category}${title}</div></div>${badge}</div>` +
     preview +
     desc +
