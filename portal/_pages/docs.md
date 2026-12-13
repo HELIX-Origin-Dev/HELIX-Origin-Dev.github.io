@@ -25,7 +25,7 @@ blocks:
       - title: Obsidian Theme Guide
         description: Install, configure, write for, theme, deploy, update, and extend the Obsidian portal theme that powers this very site — for users adopting it in their own sites and developers extending it.
         icon: /assets/img/logo.svg
-        badge: Theme Docs
+        badge: Node.js
         wide: true
         category: Documentation
         tags: [install, configure, markdown, blocks, collections, deploy]
