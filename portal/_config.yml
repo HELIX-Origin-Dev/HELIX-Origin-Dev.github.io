@@ -221,11 +221,11 @@ docs_sites:
     mirror: true
   - repo: nh-reader
     format: obsidian
-    framework: Electron
+    framework: Electron · React
     mirror: true
   - repo: r34v-player
     format: obsidian
-    framework: Electron
+    framework: Electron · React
     mirror: true
   - repo: windows-cfa-manager
     format: obsidian
