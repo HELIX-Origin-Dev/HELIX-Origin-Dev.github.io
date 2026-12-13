@@ -73,8 +73,22 @@ jobs:
             const pages = JSON.parse(raw);
             const runs = pages.flatMap((p) => p.workflow_runs || []);
 
+            // Keep the 10 most recent deploy/announce failures for
+            // auditability — those are exactly the runs you want to
+            // inspect later, unlike routine CI noise.
+            const PROTECTED_NAME = /deploy|announce|refresh org ci/i;
+            const KEEP_PROTECTED = 10;
+            const protectedIds = new Set(
+              runs
+                .filter((r) => PROTECTED_NAME.test(r.name || "") && r.status === "completed" && targetConclusions.has(r.conclusion))
+                .sort((a, b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0))
+                .slice(0, KEEP_PROTECTED)
+                .map((r) => r.id)
+            );
+
             const targets = runs.filter((r) => {
               if (r.id === currentRunId) return false;
+              if (PROTECTED_NAME.test(r.name || "") && !protectedIds.has(r.id)) return false;
               if (r.status !== "completed") return false;
               if (!targetConclusions.has(r.conclusion)) return false;
               if (olderThanHours > 0) {

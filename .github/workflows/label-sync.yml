@@ -28,11 +28,17 @@ jobs:
             const text = fs.readFileSync('.github/labels.yml', 'utf8');
             const labels = [];
             let cur = null;
+            const unquote = (v) => {
+              const t = v.trim();
+              return (t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))
+                ? t.slice(1, -1)
+                : t;
+            };
             for (const line of text.split('\n')) {
               const item = line.match(/^-\s+name:\s*(.+)$/);
               const field = line.match(/^\s+(color|description):\s*(.+)$/);
-              if (item) { cur = { name: item[1].trim() }; labels.push(cur); }
-              else if (cur && field) { cur[field[1]] = field[2].trim(); }
+              if (item) { cur = { name: unquote(item[1]) }; labels.push(cur); }
+              else if (cur && field) { cur[field[1]] = unquote(field[2]); }
             }
             if (!labels.length) throw new Error('No labels parsed from .github/labels.yml');
             const existing = await github.paginate(github.rest.issues.listLabelsForRepo, {
@@ -42,7 +48,7 @@ jobs:
             for (const label of labels) {
               const params = {
                 owner: context.repo.owner, repo: context.repo.repo,
-                name: label.name, color: (label.color || 'ededed').replace('#', ''),
+                name: label.name, color: (label.color || 'ededed').replace(/#/g, ''),
                 description: label.description || '',
               };
               const found = byName.get(label.name.toLowerCase());

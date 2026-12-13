@@ -1,0 +1,101 @@
+name: Deploy Portal (reusable)
+
+# Single source of truth for generate → build → deploy, called by
+# pages.yml (push) and update-status.yml (schedule/dispatch) so the
+# two entry points can never drift apart (they previously duplicated
+# this pipeline verbatim, which once shipped a missing /status/ page).
+on:
+  workflow_call:
+    outputs:
+      page_url:
+        description: "Deployed Pages URL"
+        value: ${{ jobs.deploy.outputs.page_url }}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Prepare Static Portal Artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: portal
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      # Fail fast with a named error instead of silently degraded
+      # data (missing role badges / empty discussions) when the
+      # org PAT secret is missing or expired.
+      - name: Require PAT_TOKEN
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          if [ -z "$PAT_TOKEN" ]; then
+            echo "::error::PAT_TOKEN secret is missing — the data generators need an org PAT (see portal/_guides/site-data-and-integrations/)."
+            exit 1
+          fi
+
+      - name: Refresh Live Status Snapshot
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node scripts/update-status.mjs
+
+      - name: Generate Discussions Data
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node scripts/generate-guestbook.mjs
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v6
+        with:
+          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Assemble clean site directory
+        # build-pages.mjs is self-contained: it also copies CNAME,
+        # _config.yml, assets/ and data/ into the output dir.
+        run: |
+          node scripts/build-pages.mjs _site
+          printf '{"status":"ok","service":"helix-origin-portal","domain":"www.helix-origin.club"}\n' > _site/health
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: portal/_site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: build
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+        with:
+          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}

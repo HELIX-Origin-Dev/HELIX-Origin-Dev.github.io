@@ -2,14 +2,23 @@
 init-repo.bat
 HANDOFF.md
 
+# Local build output from portal/scripts/build-pages.mjs — never
+# tracked (the Pages workflow assembles a fresh portal/_site/ at
+# deploy time)
+/portal/_site/
+
 # Generated site-side at deploy time (never committed — stale copies would
 # present outdated CI/domain-health data as current)
-# data/status.json  -> scripts/update-status.mjs in Pages workflows
-# data/discussions.json -> scripts/generate-guestbook.mjs in Pages workflows
-# health            -> generated into _site by workflow assemble steps
-/data/status.json
-/data/discussions.json
+# portal/data/status.json  -> portal/scripts/update-status.mjs in Pages workflows
+# portal/data/discussions.json -> portal/scripts/generate-guestbook.mjs in Pages workflows
+# health            -> generated into portal/_site by workflow assemble steps
+/portal/data/status.json
+/portal/data/discussions.json
+/portal/health
 /health
+
+node_modules/
+.npm-cache/
 
 # OS & editor artifacts
 .DS_Store

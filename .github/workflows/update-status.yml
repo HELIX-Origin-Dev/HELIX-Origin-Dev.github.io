@@ -2,7 +2,10 @@ name: Refresh Org CI & Release Snapshot
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    # Staggered off the announcer's */30 minute so the two scheduled
+    # workflows don't burst the GitHub API (and queue on the shared
+    # "pages" concurrency group) at the same instant.
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -10,62 +13,8 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
-
 jobs:
-  refresh-and-deploy:
+  deploy-portal:
     name: Refresh Live Snapshot & Redeploy Pages
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26
-
-      - name: Refresh Live Status Snapshot
-        env:
-          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
-          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
-        run: node scripts/update-status.mjs
-
-      - name: Generate Discussions Data
-        env:
-          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
-          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
-        run: node scripts/generate-guestbook.mjs
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v6
-        with:
-          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
-
-      - name: Assemble clean site directory
-        run: |
-          mkdir -p _site
-          node scripts/build-pages.mjs _site
-          cp CNAME _config.yml _site/
-          cp -r assets data _site/
-          printf '{"status":"ok","service":"helix-origin-portal","domain":"www.helix-origin.club"}\n' > _site/health
-
-      - name: Upload Pages Artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: _site
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
-        env:
-          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
-        with:
-          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+    uses: ./.github/workflows/_portal-deploy.yml
+    secrets: inherit

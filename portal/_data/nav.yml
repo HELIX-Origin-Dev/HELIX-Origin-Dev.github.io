@@ -1,0 +1,14 @@
+# Extra/anchor navigation links (just-the-docs `_data/` convention).
+# Consumed at build time by scripts/build-pages.mjs and MERGED with
+# page front-matter nav entries (nav_label + nav_order, deduped by
+# URL — front matter wins on collision). Anchor links into the
+# portal home page live here; normal pages declare their own entry
+# in front matter. Sorted by nav_order.
+# System Status is intentionally absent: the header status button
+# already links there on every page (and the menu footer repeats it).
+- title: Flagships
+  url: /#spotlight-section
+  nav_order: 1
+- title: Community
+  url: /#community
+  nav_order: 4

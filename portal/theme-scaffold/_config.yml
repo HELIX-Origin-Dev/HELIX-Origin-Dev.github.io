@@ -1,0 +1,90 @@
+# My Site — configuration for the Obsidian theme.
+# Replace the values below with your own (search for YOUR-ORG / example.com).
+# Consumed at build time by scripts/build-pages.mjs and at runtime by
+# assets/js/site-config.js (merged over assets/js/config.js defaults).
+
+title: My Site
+description: One-line description of your site (used for meta/OG tags).
+logo: /assets/img/logo.svg
+color_scheme: dark
+
+aux_links:
+  GitHub Org: https://github.com/YOUR-ORG
+
+org:
+  login: YOUR-ORG
+  display_name: My Org
+
+portal:
+  domain: example.com
+  health_worker_url: https://health.example.com/health
+  health_dashboard_url: https://health.example.com/
+  wildcard_docs_base: example.com
+
+# Feature toggles (all default true): discussions, announcements,
+# repo_catalog (spotlight/projects/releases/KPIs), domain_health.
+features:
+  discussions: true
+  announcements: true
+  repo_catalog: true
+  domain_health: true
+
+# Discussions host + giscus identity — the single place the host
+# repository is configured (runtime, generator, and announcer all
+# derive owner/repo from here). Replace YOUR-ORG/YOUR-REPO and the
+# giscus category/repo IDs with yours (from giscus.app setup).
+discussions:
+  repo: YOUR-ORG/YOUR-REPO
+  repo_id: YOUR_REPO_ID
+  category: General
+  category_id: YOUR_CATEGORY_ID
+  # Optional overrides (defaults exist in assets/js/config.js):
+  # threads: [{key: announcements, category: Announcements, listAll: true, limit: 20}]
+  # topics: [{name: Help & Support, keywords: [help, question]}]
+  # seeded_threads: [{category: General, title: Instructions}]
+
+announcements:
+  category: Announcements
+  limit: 20
+
+site:
+  cache_ttl_ms: 300000
+
+# Repository catalog curation: every public org repo is discovered
+# automatically; entries here layer display name, featuring,
+# category, docs/icon/preview, platforms, and topics on top.
+catalog:
+  excluded_repos: [.github]
+  excluded_health_hosts: []
+  repos:
+    # example-repo:
+    #   display_name: Example Repo
+    #   featured: true
+    #   category: Apps
+    #   fallback_description: What this project does.
+    #   docs_url: https://example-repo.example.com/
+    #   icon: /assets/img/repos/example-repo.png
+    #   preview_image: /assets/img/repos/example-repo-preview.png
+    #   platforms: [Windows, macOS, Linux]
+    #   topics: [helix-origin]
+
+footer:
+  content: My Org — example.com
+
+search:
+  enabled: false
+
+heading_anchors: true
+
+# Collections: folders of Markdown items whose front matter feeds
+# build-time card listings and optional detail pages. Example:
+#
+# collections:
+#   guides:
+#     label: Guide
+#     index_label: Guides
+#     source: _guides
+#     output: true
+#     permalink: /guides/:slug/
+#     index: /guides/
+collections: {}

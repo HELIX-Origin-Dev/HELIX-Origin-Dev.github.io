@@ -1,0 +1,10 @@
+/* custom.scss — your additive CSS overrides (just-the-docs style).
+   The builder appends this file LAST into the obsidian.css
+   bundle, after every theme module, so rules here win at equal
+   specificity. For token-level changes prefer editing values in
+   _sass/color-schemes/ (or shadowing a module via custom/_sass/);
+   use this file for site-specific rules. Theme updates never
+   touch custom/. */
+/* Example (uncomment to try):
+   .hero-card { border-radius: 12px; }
+*/

@@ -84,7 +84,20 @@ jobs:
   announce:
     name: Announce New Stable Releases
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: portal
     steps:
+      - name: Require PAT_TOKEN
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          if [ -z "$PAT_TOKEN" ]; then
+            echo "::error::PAT_TOKEN secret is missing — announcements need an org PAT (cross-repo discussion writes + workflow dispatch). See portal/_guides/site-data-and-integrations/."
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -123,6 +136,11 @@ jobs:
       # reflects comments just posted. Must use PAT_TOKEN: dispatches
       # made with the default GITHUB_TOKEN do not trigger workflows.
       - name: Refresh Portal After Announcement
+        # Always dispatch after a posting attempt (even if a later
+        # announce step failed) — but only with a real PAT: a
+        # GITHUB_TOKEN dispatch silently no-ops for workflow chaining.
+        if: ${{ always() && env.HAS_PAT == 'true' }}
         env:
+          HAS_PAT: ${{ secrets.PAT_TOKEN != '' }}
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
         run: gh workflow run update-status.yml --repo "$GITHUB_REPOSITORY"

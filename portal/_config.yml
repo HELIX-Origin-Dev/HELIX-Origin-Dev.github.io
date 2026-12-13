@@ -1,0 +1,252 @@
+# HELIX Origin portal site configuration
+#
+# Modeled on Jekyll / just-the-docs `_config.yml` conventions, adapted
+# to this zero-build site: identity/feature/discussion values here are
+# extracted at BUILD time into assets/js/site-config.generated.js
+# (runtime merge in assets/js/site-config.js) and applied directly by
+# the Node generators (scripts/lib/portal-config.mjs), over the
+# defaults in assets/js/config.js. If this file is missing or invalid,
+# the defaults apply unchanged. Rebuild after editing.
+#
+# Layout/data conventions mirrored from just-the-docs:
+#   _config.yml        this file (site config + features + discussions)
+#   _includes/         header/footer/modal partials (+ *_custom hooks)
+#   _layouts/          page shell (obsidian entry in _sass/)
+#   _pages/            normal pages as Markdown + YAML front matter
+#   _<collection>/     collection items (see collections: below)
+#   _sass/             obsidian.scss entry → color-schemes/base/layout/
+#                      navigation/content/responsive + vendor/
+#   custom/            your overrides (shadow files + hooks + custom.scss)
+
+title: HELIX Origin
+description: Official organization hub for HELIX Origin — live GitHub Actions CI status, open-source project catalog, multi-OS releases, documentation, and community discussions.
+logo: /assets/img/logo.svg
+color_scheme: dark
+
+# Auxiliary links shown in the header (just-the-docs `aux_links`).
+aux_links:
+  GitHub Org: https://github.com/HELIX-Origin-Dev
+
+org:
+  login: HELIX-Origin-Dev
+  display_name: HELIX Origin
+
+portal:
+  domain: www.helix-origin.club
+  health_worker_url: https://health.helix-origin.club/health
+  health_dashboard_url: https://health.helix-origin.club/
+  wildcard_docs_base: helix-origin.club
+
+# Feature toggles (all default true). Turning one off removes its
+# blocks at build time, skips its generator/fetch work, and (for
+# discussions) disables the announcer too:
+#   discussions    — Community Discussions section + giscus box + data generation
+#   announcements  — release/docs/news announcement comments
+#   repo_catalog   — spotlight/projects/releases sections + KPI strips
+#   domain_health  — Domain & Edge Health table + health fetch
+features:
+  discussions: true
+  announcements: true
+  repo_catalog: true
+  domain_health: true
+
+# Discussions host + giscus identity. `repo` is the ONLY place the
+# host repository is configured — runtime, generator, and announcer
+# all derive owner/repo from here (config.js keeps fallback defaults).
+# Optional overrides: threads (key/category/listAll/limit list),
+# topics (name/keywords), seeded_threads (category/title list).
+discussions:
+  repo: HELIX-Origin-Dev/.github
+  repo_id: R_kgDOWCsWNg
+  category: General
+  category_id: DIC_kwDOWCsWNs4DMY99
+  mapping: specific
+  term: Instructions
+  threads:
+    - key: announcements
+      category: Announcements
+      listAll: true
+      limit: 20
+    - key: qa
+      category: Q&A
+      listAll: true
+      limit: 50
+    - key: general
+      category: General
+      listAll: true
+      limit: 50
+  topics:
+    - name: Help & Support
+      keywords: [help, support, how to, how do, question, install, setup, getting started, guide]
+    - name: Troubleshooting
+      keywords: [troubleshoot, bug, crash, error, broken, failed, failure, problem, issue, fix]
+    - name: Feature Requests
+      keywords: [feature request, feature, suggestion, idea, enhancement, roadmap, request]
+  seeded_threads:
+    - { category: 'Q&A', title: Instructions }
+    - { category: General, title: Instructions }
+    - { category: Ideas, title: Instructions }
+    - { category: Polls, title: Instructions }
+    - { category: Show and tell, title: Instructions }
+    - { category: Announcements, title: Releases }
+    - { category: Announcements, title: Docs }
+    - { category: Announcements, title: General }
+  comment_badges:
+    enabled: true
+
+# Release announcer settings (category/limit; the on/off switch is
+# features.announcements above). Purpose threads are the seeded
+# Announcements threads named in seeded_threads.
+announcements:
+  category: Announcements
+  limit: 20
+
+# Miscellaneous site settings.
+site:
+  cache_ttl_ms: 300000
+
+# Repository catalog curation. Every public org repo is discovered
+# automatically; entries here layer display name, featuring,
+# category, docs/icon/preview assets, platforms, and topics on top.
+catalog:
+  excluded_repos: [.github, helix-origin-dev.github.io]
+  excluded_health_hosts: [www.helix-origin.club, helix-origin.club, helix-origin-dev.github.io]
+  repos:
+    lz-launcher:
+      display_name: LZ Launcher
+      featured: true
+      category: Desktop Launcher
+      fallback_description: Clean, account-free cross-platform desktop storefront, two-tier multi-host download manager, and game library for LewdZone.
+      docs_title: LZ Launcher Docs
+      docs_url: https://lz-launcher.helix-origin.club/
+      icon: /assets/img/repos/lz-launcher.webp
+      preview_image: /assets/img/repos/lz-launcher-preview.webp
+      platforms: [Windows, macOS, Linux]
+      topics: [helix-origin, electron, react, typescript, game-launcher]
+    nh-reader:
+      display_name: NH Reader
+      featured: true
+      category: Desktop Doujin Reader
+      fallback_description: Clean desktop doujin reader, two-layer hard-filtering catalog browser, Personal API Key account sync, and direct offline CBZ library for nhentai.net.
+      docs_title: NH Reader Docs
+      docs_url: https://nh-reader.helix-origin.club/
+      icon: /assets/img/repos/nh-reader.webp
+      preview_image: /assets/img/repos/nh-reader-preview.webp
+      platforms: [Windows, macOS, Linux]
+      topics: [helix-origin, electron, react, typescript, nhentai, doujin-reader, cbz]
+    r34v-player:
+      display_name: R34V Player
+      featured: true
+      category: Desktop & Mobile Video Client
+      fallback_description: Ad-free cross-platform desktop & Android client with an enhanced HTML5 video player, progressive stream proxy, two-layer hard-filtering, account sync, and offline MP4 library for rule34video.com.
+      docs_title: R34V Player Docs
+      docs_url: https://r34v-player.helix-origin.club/
+      icon: /assets/img/repos/r34v-player.webp
+      preview_image: /assets/img/repos/r34v-player-preview.webp
+      platforms: [Windows, macOS, Linux, Android]
+      topics: [helix-origin, electron, react, typescript, capacitor, android, video-player, adblock]
+    windows-cfa-manager:
+      display_name: Windows CFA Manager
+      featured: false
+      category: Windows Security TUI
+      fallback_description: Compact PowerShell 5.1 & 7+ TUI and CLI for safely bulk-managing Windows Defender Controlled Folder Access with multi-layer safety scanning and JSON rollback snapshots.
+      docs_title: Windows CFA Manager Docs
+      docs_url: https://windows-cfa-manager.helix-origin.club/
+      icon: /assets/img/repos/windows-cfa-manager.webp
+      preview_image: /assets/img/repos/windows-cfa-manager-preview.webp
+      platforms: [Windows, PowerShell 5.1, PowerShell 7+]
+      topics: [helix-origin, windows, powershell, tui, windows-defender, security, cfa]
+    windows-mklink-tui:
+      display_name: Windows MKLink TUI
+      featured: false
+      category: Windows System TUI
+      fallback_description: Compact PowerShell 5.1 & 7+ TUI and CLI for native Windows mklink (Symlinks, Junctions, Hardlinks) with pre-flight NTFS validation, safe unlinking, and JSON manifests.
+      docs_title: Windows MKLink TUI Docs
+      docs_url: https://windows-mklink-tui.helix-origin.club/
+      icon: /assets/img/repos/windows-mklink-tui.webp
+      preview_image: /assets/img/repos/windows-mklink-tui-preview.webp
+      platforms: [Windows, PowerShell 5.1, PowerShell 7+]
+      topics: [helix-origin, windows, powershell, tui, mklink, symlinks, ntfs]
+    windows-utility-manager:
+      display_name: Windows Utility Manager
+      featured: true
+      category: Windows Utility TUI
+      fallback_description: Compact PowerShell 5.1 & 7+ TUI and CLI catalog for built-in Windows admin tools — native utilities, Sysinternals per-tool, PowerToys per-module, and Optional Features with safety gates plus explicit opt-in installs.
+      docs_title: Windows Utility Manager Docs
+      docs_url: https://windows-utility-manager.helix-origin.club/
+      icon: /assets/img/repos/windows-utility-manager.webp
+      preview_image: /assets/img/repos/windows-utility-manager-preview.webp
+      platforms: [Windows, PowerShell 5.1, PowerShell 7+]
+      topics: [helix-origin, windows, powershell, tui, sysinternals, powertoys, winget]
+    helix-standards:
+      display_name: HELIX Standards
+      featured: false
+      category: Antigravity Plugin
+      fallback_description: Official HELIX Origin Antigravity plugin containing always-on engineering guardrails, per-OS security baselines, Git/GitHub CLI rules, and cross-OS installers.
+      docs_title: HELIX Standards Docs
+      docs_url: https://helix-standards.helix-origin.club/
+      icon: /assets/img/repos/helix-standards.webp
+      preview_image: /assets/img/repos/helix-standards-preview.webp
+      platforms: [Windows, macOS, Linux]
+      topics: [helix-origin, antigravity, plugin, standards, skills, git, security]
+
+# External documentation sites (org projects' GitHub Pages docs —
+# mdBook, MkDocs, Jekyll, Hugo, …), catalogued on /guides/project-docs/
+# via `- type: docs_catalog` blocks. Each entry: repo (catalog key for
+# icon/description fallback), title, url (defaults to the catalog
+# docs_url, else https://<repo>.<wildcard_docs_base>/), format
+# (mdbook | mkdocs | jekyll | hugo | docusaurus | quarto | website —
+# shown as a badge; detection is unreliable, so it is declared), and
+# optional description/icon overrides. Entries are link-only:
+# docs files live in each repo's own docs folder, published and
+# hosted by that repo/site — configuration (generator, theme,
+# hosting, domain) is done per project site in its own repo. The
+# hub only catalogues them with cards linking out; its own theme
+# docs stay internal under /guides/obsidian/. Nothing is imported
+# or mirrored into this site.
+docs_sites:
+  - repo: lz-launcher
+    format: mdbook
+  - repo: nh-reader
+    format: mdbook
+  - repo: r34v-player
+    format: mdbook
+  - repo: windows-cfa-manager
+    format: mdbook
+  - repo: windows-mklink-tui
+    format: mdbook
+  - repo: windows-utility-manager
+    format: mdbook
+  - repo: helix-standards
+    format: mdbook
+
+# Top navigation lives in _data/nav.yml (just-the-docs `_data/`
+# convention; nav_order ordering, consumed at build time by
+# scripts/build-pages.mjs). System Status is intentionally NOT a
+# nav item: the header status button already links there.
+
+footer:
+  content: HELIX Origin (HELIX-Origin-Dev) — www.helix-origin.club
+
+search:
+  enabled: false
+
+heading_anchors: true
+
+# Content collections (consumed at build time by
+# scripts/build-pages.mjs): each item is a Markdown file in the
+# source dir whose front matter (title, description, weight,
+# category, badge, icon/image, tags, actions, draft, …) feeds card
+# listings via `- type: collection` blocks. With output: true every
+# non-draft item also gets its own detail page at the permalink
+# pattern (:slug = filename, :collection = collection name).
+collections:
+  guides:
+    label: Guide
+    index_label: Guides
+    book_title: Obsidian Theme Guide
+    layout: docs
+    source: _guides
+    output: true
+    permalink: /guides/obsidian/:slug/
+    index: /guides/obsidian/
