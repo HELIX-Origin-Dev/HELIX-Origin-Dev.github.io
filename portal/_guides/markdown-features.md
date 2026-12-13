@@ -73,7 +73,12 @@ Fenced `mermaid` blocks render as diagrams in the browser (no
 pre-rendered images to maintain). The 2.7MB Mermaid runtime is
 vendored and **lazily loaded only on pages that contain a diagram**,
 initialized with `securityLevel: 'strict'`, and re-rendered
-automatically when the visitor toggles dark/light:
+automatically when the visitor toggles dark/light. The runtime is
+only *included in the built site* when configured or needed:
+`features.mermaid` in `_config.yml` wins when set; otherwise the
+build auto-detects ` ```mermaid ` fences and ships it only if a page
+actually uses diagrams — sites without diagrams don't pay the 2.7MB
+artifact cost:
 
 ```mermaid
 flowchart LR

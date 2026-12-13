@@ -1151,9 +1151,40 @@ for (const file of ['CNAME', '_config.yml']) {
   const src = path.join(ROOT_DIR, file);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(OUT_DIR, file));
 }
+// Optional vendor inclusion: the Mermaid runtime (2.7MB, most of
+// every site's artifact) ships only when configured/needed.
+// `features.mermaid` in _config.yml wins when set; otherwise it is
+// auto-detected from ```mermaid fences in the built sources.
+const mermaidExplicit =
+  typeof siteConfig.features?.mermaid === 'boolean' ? siteConfig.features.mermaid : null;
+const mermaidUsed = [...outputs.values()].some(
+  (rec) =>
+    /```\s*mermaid/.test(rec.body || '') ||
+    /language-mermaid|class="[^"]*\bmermaid\b/.test(JSON.stringify(rec.fm || {}))
+);
+const includeMermaid = mermaidExplicit ?? mermaidUsed;
+if (mermaidExplicit === false && mermaidUsed) {
+  console.warn(
+    '[build-pages] WARN: features.mermaid=false but mermaid diagrams exist — they will render as code only.'
+  );
+}
+console.log(
+  includeMermaid
+    ? 'include mermaid vendor (configured/used)'
+    : 'exclude mermaid vendor (not configured/used)'
+);
 for (const dir of ['assets', 'data']) {
   const src = path.join(ROOT_DIR, dir);
-  if (fs.existsSync(src)) fs.cpSync(src, path.join(OUT_DIR, dir), { recursive: true });
+  if (!fs.existsSync(src)) continue;
+  fs.cpSync(src, path.join(OUT_DIR, dir), {
+    recursive: true,
+    filter: (from) =>
+      !(
+        dir === 'assets' &&
+        !includeMermaid &&
+        from.endsWith(path.join('assets', 'js', 'vendor', 'mermaid.min.js'))
+      ),
+  });
 }
 
 // Build-time site config: extract the runtime-relevant _config.yml

@@ -48,11 +48,14 @@ portal:
 #   announcements  — release/docs/news announcement comments
 #   repo_catalog   — spotlight/projects/releases sections + KPI strips
 #   domain_health  — Domain & Edge Health table + health fetch
+#   mermaid        — ship the 2.7MB Mermaid vendor runtime (when unset,
+#                    auto-detected from ```mermaid fences in built pages)
 features:
   discussions: true
   announcements: true
   repo_catalog: true
   domain_health: true
+  mermaid: true
 
 # Discussions host + giscus identity. `repo` is the ONLY place the
 # host repository is configured — runtime, generator, and announcer

@@ -35,7 +35,7 @@ therefore requires a rebuild to take effect (true in CI anyway).
 | `footer.content` | Footer text base |
 | `search.enabled` | Reserved (client-side search is built in) |
 | `collections` | Collection declarations (see below) |
-| `features.*` | Toggles: `discussions`, `announcements`, `repo_catalog`, `domain_health` (all default true; `false` removes the blocks at build time and skips their generator/fetch work) |
+| `features.*` | Toggles: `discussions`, `announcements`, `repo_catalog`, `domain_health`, `mermaid` (all default true; `false` removes the blocks at build time and skips their generator/fetch work. `mermaid` controls whether the 2.7MB vendor runtime ships at all — when unset it is auto-detected from ` ```mermaid ` fences in built pages) |
 | `discussions.*` | Host repo (`owner/repo`), giscus `repo_id`/`category`/`category_id`/`mapping`/`term`, optional `threads`/`topics`/`seeded_threads`/`comment_badges` overrides |
 | `announcements.*` | Announcer category + limit (on/off is `features.announcements`) |
 | `site.cache_ttl_ms` | Browser cache lifetime for live GitHub data |

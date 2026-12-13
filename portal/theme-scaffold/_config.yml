@@ -24,12 +24,15 @@ portal:
   wildcard_docs_base: example.com
 
 # Feature toggles (all default true): discussions, announcements,
-# repo_catalog (spotlight/projects/releases/KPIs), domain_health.
+# repo_catalog (spotlight/projects/releases/KPIs), domain_health,
+# mermaid (ship the 2.7MB Mermaid runtime; when unset, auto-detected
+# from ```mermaid fences in your pages).
 features:
   discussions: true
   announcements: true
   repo_catalog: true
   domain_health: true
+  mermaid: true
 
 # Discussions host + giscus identity — the single place the host
 # repository is configured (runtime, generator, and announcer all
