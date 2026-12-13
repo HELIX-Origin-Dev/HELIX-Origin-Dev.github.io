@@ -89,15 +89,6 @@ jobs:
       run:
         working-directory: portal
     steps:
-      - name: Require PAT_TOKEN
-        env:
-          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
-        run: |
-          if [ -z "$PAT_TOKEN" ]; then
-            echo "::error::PAT_TOKEN secret is missing — announcements need an org PAT (cross-repo discussion writes + workflow dispatch). See portal/_guides/site-data-and-integrations/."
-            exit 1
-          fi
-
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -107,6 +98,17 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 26
+
+      # After Checkout/Setup: job defaults.run.working-directory is
+      # portal/, which only exists once the repo is checked out.
+      - name: Require PAT_TOKEN
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          if [ -z "$PAT_TOKEN" ]; then
+            echo "::error::PAT_TOKEN secret is missing — announcements need an org PAT (cross-repo discussion writes + workflow dispatch). See portal/_guides/site-data-and-integrations/."
+            exit 1
+          fi
 
       - name: Announce Latest Stable Releases (Announcements Discussions)
         env:

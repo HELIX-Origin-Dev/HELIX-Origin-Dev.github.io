@@ -93,7 +93,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Bounds deploy-pages deployment-status polling (GitHub-side
+    # queueing can make it slow; 20m avoids indefinite hangs).
+    timeout-minutes: 20
     needs: build
     outputs:
       page_url: ${{ steps.deployment.outputs.page_url }}
