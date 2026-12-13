@@ -51,7 +51,7 @@ const OUT_DIR = path.resolve(process.argv[2] || path.join(ROOT_DIR, '_site'));
 // Bump manually whenever CSS/JS assets change (cache-busting ?v=).
 // theme.js hardcodes the matching ?v= for the giscus CSS URLs —
 // keep the two strings in sync (build fails if they diverge).
-const ASSET_VERSION = '20261214l';
+const ASSET_VERSION = '20261214m';
 
 // Refuse to clean arbitrary directories: only ever wipe an output
 // dir inside (or explicitly named _site under) the site root.
@@ -936,7 +936,33 @@ function renderPage(rec) {
   const ctx = { root, fm, body, collections };
 
   let content = heroHTML(fm.hero, root);
-  const blocks = fm.blocks || [];
+  let blocks = fm.blocks || [];
+  // Entry layout convenience: when no explicit blocks are declared,
+  // synthesize the shelf from advanced front matter alone —
+  // `featured:` (one wide card), `cards:` (grid), and `catalog:`
+  // (true or {id,title,subtitle} -> docs_catalog block). Explicit
+  // `blocks:` always win when present.
+  if (!blocks.length && layoutName === 'entry') {
+    if (fm.featured) {
+      blocks.push({
+        type: 'cards',
+        id: 'featured',
+        items: [{ ...fm.featured, wide: fm.featured.wide ?? true }],
+      });
+    }
+    if (Array.isArray(fm.cards) && fm.cards.length) {
+      blocks.push({ type: 'cards', id: 'entry-cards', items: fm.cards });
+    }
+    if (fm.catalog) {
+      const cat = typeof fm.catalog === 'object' ? fm.catalog : {};
+      blocks.push({
+        type: 'docs_catalog',
+        id: cat.id || 'project-docs',
+        title: cat.title || fm.catalog_title || 'Project Documentation',
+        subtitle: cat.subtitle || fm.catalog_subtitle || undefined,
+      });
+    }
+  }
   let bodyPlaced = false;
   for (const block of blocks) {
     if (block.type === 'markdown') bodyPlaced = true;

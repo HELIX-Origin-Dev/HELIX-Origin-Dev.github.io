@@ -2,7 +2,7 @@
 title: HELIX Origin — Docs
 description: Documentation entry points for this site and the projects it catalogues — the Obsidian theme guide and per-project documentation, mirrored here and on each project's own domain.
 permalink: /docs/
-layout: default
+layout: entry
 modal: false
 nav_label: Docs
 nav_order: 5

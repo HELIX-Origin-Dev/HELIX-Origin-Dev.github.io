@@ -70,6 +70,45 @@ Subtitles and leads accept **inline Markdown** (`**bold**`, `` `code` ``,
 links, raw `<span class="mono">` HTML), compiled with the same parser as
 the body.
 
+## Entry-point pages (`layout: entry`)
+
+For a shelf/landing page that is the entry point to several docs
+sets (like this site's `/docs/`), use the **`entry` layout**: a
+display-width container (1320px) designed for a full-width hero, a
+**wide featured card**, and card grids below it. The layout is
+front-matter driven — declare `featured:` (rendered as the wide
+card), optional `cards:` (grid items), and `catalog: true` (the
+`docs_catalog` grid) directly on the page, no `blocks:` array
+needed:
+
+```yaml
+---
+permalink: /docs/
+layout: entry
+nav_label: Docs
+nav_order: 2
+hero:
+  eyebrow: Documentation
+  title: Docs
+  lead: Pick a guide below.
+featured:
+  title: My Guide
+  description: The docs set hosted by this site itself.
+  badge: Node.js
+  actions: [{ label: Read the docs, url: /docs/my-guide/, style: primary }]
+catalog: true
+catalog_title: Project Documentation
+---
+```
+
+Explicit `blocks:` (a `cards` block with `wide: true` items plus a
+`docs_catalog` block) still work on any layout and take precedence
+when present — the hub's own `/docs/` page uses that form.
+
+The installer scaffolds a ready-made example at `_pages/docs.md` —
+copy it, adjust the featured card and links, and declare any
+external docs under `docs_sites:` in `_config.yml`.
+
 ## Markdown body support
 
 Bodies render with full GitHub-flavored Markdown — tables,
