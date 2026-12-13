@@ -523,7 +523,9 @@ function blockHTML(block, ctx) {
             title: e.title || meta.display_name || e.repo || e.url || 'Documentation',
             description: e.description || meta.fallback_description || '',
             icon: e.icon || meta.icon,
-            // No format pill on docs-site cards (group heading covers it).
+            // Framework pill: per-project primary framework from the
+            // docs_sites entry (`framework:`), omitted when unset.
+            badge: e.framework || undefined,
             category: e.repo || undefined,
             actions,
           },

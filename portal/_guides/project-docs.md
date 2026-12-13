@@ -54,7 +54,8 @@ docs_sites:
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `repo` | one of repo/url | Catalog key (for icon/description fallback + GitHub link) |
-| `format` | no (default `website`) | Badge + grouping label; declared, not detected (generator detection from a homepage is unreliable) |
+| `format` | no (default `website`) | Grouping label; declared, not detected (generator detection from a homepage is unreliable) |
+| `framework` | no | Primary framework shown as the card pill (e.g. `Electron · React`, `PowerShell`); no pill when unset |
 | `title` | no | Defaults to the catalog `display_name`, else the repo name |
 | `url` | no | Defaults to catalog `docs_url`, else `https://<repo>.<wildcard_docs_base>/` |
 | `description` | no | Defaults to catalog `fallback_description` |

@@ -204,7 +204,9 @@ catalog:
 # docs_url, else https://<repo>.<wildcard_docs_base>/), format
 # (mdbook | mkdocs | jekyll | hugo | docusaurus | quarto | website —
 # shown as a badge; detection is unreliable, so it is declared), and
-# optional description/icon overrides. Docs files live in each
+# optional description/icon overrides, and `framework` (primary
+# framework shown as the card pill, e.g. Electron · React).
+# Docs files live in each
 # repo's own portal/_docs folder, published and hosted by that
 # repo/site on its own domain (configuration is per project site).
 # With `mirror: true` (all HELIX entries below) the hub build also
@@ -215,24 +217,31 @@ catalog:
 docs_sites:
   - repo: lz-launcher
     format: obsidian
+    framework: Electron · React
     mirror: true
   - repo: nh-reader
     format: obsidian
+    framework: Electron
     mirror: true
   - repo: r34v-player
     format: obsidian
+    framework: Electron · Capacitor
     mirror: true
   - repo: windows-cfa-manager
     format: obsidian
+    framework: PowerShell
     mirror: true
   - repo: windows-mklink-tui
     format: obsidian
+    framework: PowerShell
     mirror: true
   - repo: windows-utility-manager
     format: obsidian
+    framework: PowerShell
     mirror: true
   - repo: helix-standards
     format: obsidian
+    framework: PowerShell
     mirror: true
 
 # Top navigation lives in _data/nav.yml (just-the-docs `_data/`
