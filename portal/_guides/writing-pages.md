@@ -103,7 +103,11 @@ catalog_title: Project Documentation
 
 Explicit `blocks:` (a `cards` block with `wide: true` items plus a
 `docs_catalog` block) still work on any layout and take precedence
-when present — the hub's own `/docs/` page uses that form.
+when present — the hub's own `/docs/` page uses that form. The
+`featured:`/`cards:`/`catalog:` shorthand itself is builder-wide:
+it applies on **any** layout (default, docs, entry) whenever a page
+declares no explicit `blocks:` — `entry` only adds the wider
+display-width container.
 
 The installer scaffolds a ready-made example at `_pages/docs.md` —
 copy it, adjust the featured card and links, and declare any

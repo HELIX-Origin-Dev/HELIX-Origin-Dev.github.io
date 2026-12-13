@@ -937,12 +937,12 @@ function renderPage(rec) {
 
   let content = heroHTML(fm.hero, root);
   let blocks = fm.blocks || [];
-  // Entry layout convenience: when no explicit blocks are declared,
-  // synthesize the shelf from advanced front matter alone —
-  // `featured:` (one wide card), `cards:` (grid), and `catalog:`
-  // (true or {id,title,subtitle} -> docs_catalog block). Explicit
-  // `blocks:` always win when present.
-  if (!blocks.length && layoutName === 'entry') {
+  // Front-matter shelf shorthand (any layout): when no explicit
+  // blocks are declared, synthesize the shelf from advanced front
+  // matter alone — `featured:` (one wide card), `cards:` (grid),
+  // and `catalog:` (true or {id,title,subtitle} -> docs_catalog
+  // block). Explicit `blocks:` always win when present.
+  if (!blocks.length) {
     if (fm.featured) {
       blocks.push({
         type: 'cards',
