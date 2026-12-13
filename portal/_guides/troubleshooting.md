@@ -81,18 +81,59 @@ who truly need a forced refresh can call
 | Error | Cause / fix |
 | --- | --- |
 | `missing YAML front matter` | `.md` file doesn't start with `---` fences |
-| `layout "<name>" not found` | Front matter `layout:` names a missing `_layouts/<name>.html` |
+| `layout "<name>" not found` | Front matter `layout:` names a missing `custom/_layouts/<name>.html` / `_layouts/<name>.html` |
+| `layout <name>.html has no {{CONTENT}} placeholder` | Custom layout lacks the content splice point |
 | `unknown block type "<t>"` | Typo or unsupported `blocks:` type (see Writing Pages) |
+| `unknown collection "<name>"` | A `collection` block or `book:` names a collection not declared under `collections:` in `_config.yml` |
 | `duplicate output <path>` | Two pages/items claim the same permalink |
 | `unresolved layout tokens` | A `{{TOKEN}}` reached the skeleton unfixed — check includes |
 | `expected exactly 1 "<header\|main\|footer>"` | Token substitution duplicated structure (often token syntax inside a comment) |
 | `cache-bust version … != ASSET_VERSION` | `theme.js` `?v=` strings drifted from `scripts/build-pages.mjs` — sync them |
+| `@import … did not resolve` | A `_sass/obsidian.scss` import (or your shadow edit of it) names a module missing from both `custom/_sass/` and `_sass/` |
+| `unresolved %%TOKEN%% … giscus` | A token referenced by `_sass/giscus/overrides.template.css` is missing/renamed in a color-scheme file |
+| `refusing to use unsafe output dir` | Build output dir is the site root, a filesystem root, or a parent of the site root — pass a normal dir like `_site` |
+
+## Mermaid diagrams render as plain code
+
+Either the page has no diagrams (nothing to load — by design) or
+`features.mermaid: false` excluded the runtime while diagrams exist;
+the build warns about exactly that combination
+(`features.mermaid=false but mermaid diagrams exist`). Set
+`features.mermaid: true` (or unset it for auto-detection) and
+rebuild. Diagrams also need JavaScript — without it the fenced
+source stays visible as a code block (progressive enhancement).
+
+## A draft page still appears (or a page vanished)
+
+`draft: true` excludes `_pages/` pages and collection items from
+output entirely (no page, menu, listing, or sidebar entry). If a
+page disappeared unexpectedly, check its front matter for a stray
+`draft: true`; if a draft still shows, you may be looking at a
+stale `_site/` — rebuild (the build cleans the output dir).
+
+## Custom fonts/analytics blocked, or wrong og:image
+
+The shipped layouts carry a Content-Security-Policy meta tag and a
+hardcoded `og:image` (`www.helix-origin.club` social card). Hook
+includes (`head_custom.html`, …) are spliced *inside* that policy —
+they cannot relax it. To change CSP, fonts, or social images,
+shadow the layout under `custom/_layouts/` and edit its `<head>`
+(see [Appearance & Design Tokens](/docs/obsidian/appearance-and-tokens/)).
+
+## A config key seems to do nothing
+
+Some keys are reserved/documentation-only today and are accepted
+without effect: `color_scheme`, `logo`, `heading_anchors`,
+`search.enabled`, `footer.content`, and `aux_links` keys other than
+`GitHub Org`. Unknown keys are likewise ignored rather than errors.
+The truth table is in
+[Configuring Your Site](/docs/obsidian/configuring-your-site/).
 
 ## Icons or previews 404 in the catalog
 
 Repo icons/previews are resolved from `assets/img/repos/` via
-`repoMeta` in `assets/js/config.js`. A renamed upstream repo keeps
-its old `repoMeta` key/icon until you update the entry — add the new
+`catalog.repos` in `_config.yml`. A renamed upstream repo keeps
+its old catalog key/icon until you update the entry — add the new
 icon files and rename the key (discovery itself is automatic; only
 curation is manual).
 

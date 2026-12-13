@@ -23,11 +23,20 @@ codes through component rules.
 | Glass/acrylic | `--bg-glass`, `--bg-acrylic` | Header bar (85%) and floating menu (94% + backdrop blur) |
 | Text | `--text-primary`, `--text-secondary`, `--text-muted` | Muted is sized for small labels — keep ≥4.5:1 contrast (dark: `#7d8aa0` ≈ 5.6:1 on cards) |
 | Borders | `--border-subtle`, `--border-strong` | Alpha-based neutrals |
-| Accents | `--accent*` (rose), `--accent-alt*` (sky) | Each has base, hover, soft-bg, and border variants |
-| Status | `--ok*`, `--warn*`, `--fail*` | Pills/dots for health and CI states |
-| Shape/shadow | `--radius-sm/md/lg/pill`, `--shadow-sm/md/lg` | |
-| Type | `--font-sans`, `--font-mono` | Inter + JetBrains Mono by default (Google Fonts) |
-| Layout | `--container-max`, `--transition` | 1180px content column |
+| Accents | `--accent`, `--accent-hover`, `--accent-solid`, `--accent-solid-hover`, `--accent-soft`, `--accent-border` (rose); `--accent-alt`, `--accent-alt-soft` (sky) | `-solid*` are the AA-checked button surfaces; `-soft`/`-border` are tinted fills/outlines |
+| Status | `--ok`, `--ok-soft`, `--ok-border`; `--warn`, `--warn-soft`, `--warn-border`; `--fail`, `--fail-soft`, `--fail-border` | Pills/dots for health and CI states |
+| Shape/shadow | `--radius-sm` (8px), `--radius-md` (14px), `--radius-lg` (20px), `--radius-pill`; `--shadow-sm`, `--shadow-md`, `--shadow-lg` | |
+| Type | `--font-sans`, `--font-mono` | Inter + JetBrains Mono by default (Google Fonts links live in the layouts) |
+| Layout | `--container-max` (1180px), `--transition` (180ms ease) | The `entry` layout widens its container to 1320px (see `_sass/layout.scss`) |
+
+Both scheme files define the same token names with different values;
+a token missing from one scheme falls back to nothing (invalid at
+use site) — keep the sets in sync when shadowing a scheme. These
+same tokens feed the generated giscus comment themes: the builder
+maps `--bg-surface`, `--bg-elevated`, `--bg-input`, `--text-*`,
+`--border-*`, `--accent*`, and `--accent-alt` into the
+`%%TOKEN%%` placeholders of `_sass/giscus/overrides.template.css`
+(an unresolved placeholder fails the build).
 
 ## Overriding CSS (just-the-docs style)
 
@@ -45,6 +54,17 @@ Three ways to change the look, from lightest to heaviest:
 
 Extras you add under `custom/_sass/` are copied to `assets/css/`;
 link them from `head_custom.html`.
+
+> [!NOTE]
+> Some head values are **hardcoded in the shipped layouts**, not
+> driven by config/tokens: the Content-Security-Policy meta tag
+> (which allowlists `giscus.app`, Google Fonts, `api.github.com`,
+> and the HELIX health host), the `og:image`/`twitter:image` URL
+> (`https://www.helix-origin.club/assets/img/og-card.png`), the
+> favicon/logo paths, and the Google Fonts stylesheet. Hooks
+> cannot override these — shadow the layout you need to change
+> (`custom/_layouts/<name>.html`) for CSP, social-image, or
+> font changes.
 
 ## Customizing the palette
 
@@ -102,8 +122,8 @@ raise/lower the tint, keep text behind the menu unreadable.
   transitions and disables smooth scrolling.
 - Cards never force horizontal overflow: grid items use `min-width: 0`
   and long tokens wrap, so portrait layouts survive rotation on mobile
-  (see `_sass/base.css` / `components.css` rotation-hardening notes).
-- Focus is visible (`:focus-visible` outline in `base.css`); the skip
+  (see `_sass/base.scss` / `_sass/content.scss` rotation-hardening notes).
+- Focus is visible (`:focus-visible` outline in `base.scss`); the skip
   link appears on focus and targets `main#top`.
 - Touch targets: header buttons are 36px; small buttons/chips are
   denser — bump them under `@media (pointer: coarse)` if your audience

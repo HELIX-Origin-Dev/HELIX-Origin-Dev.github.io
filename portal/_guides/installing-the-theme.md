@@ -29,20 +29,27 @@ The installer reads `portal/theme.json` and copies two kinds of paths:
   `THEME.md`) — always written. Re-running the installer is how you
   take theme updates.
 - **Scaffold content** (`_config.yml`, `_pages/index.md`,
-  `_data/nav.yml`, `assets/js/config.js`, logo/favicon) — copied
-  **only where your site has none yet**. Your existing content is
-  never overwritten unless you pass `--force`.
+  `_pages/docs.md` entry-layout example, `_data/nav.yml`,
+  `assets/js/config.js`, example `custom/` hook + stylesheet,
+  logo/favicon) — copied **only where your site has none yet**. Your
+  existing content is never overwritten unless you pass `--force`.
 
 Flags: `--dry-run` prints the copy plan without changing anything;
-`--force` also overwrites scaffold files.
+`--force` also overwrites scaffold files; `--help`/`-h` prints
+usage. The target directory argument defaults to `./portal` (from
+the current working directory), and the installer refuses to
+install into the theme clone itself.
 
 ## After installing
 
 1. Edit `portal/_config.yml` — title, domain, org (search for
    `YOUR-ORG` and `example.com`).
-2. Edit `portal/assets/js/config.js` — `orgLogin`, `repoMeta`,
-   giscus IDs, health URLs (see
-   [Site Data & Integrations](/docs/obsidian/site-data-and-integrations/)).
+2. Configure everything else in `_config.yml` — org/portal identity,
+   `features:` toggles, discussions/giscus IDs, catalog curation
+   (see [Configuring Your Site](/docs/obsidian/configuring-your-site/)
+   and [Site Data & Integrations](/docs/obsidian/site-data-and-integrations/)).
+   `assets/js/config.js` holds only fallback defaults; edit it only
+   to change the shipped defaults themselves.
 3. Replace `portal/_pages/` and `portal/assets/img/` with your content
    and branding.
 4. Add `portal/CNAME` with your domain, or skip it for `*.github.io`.

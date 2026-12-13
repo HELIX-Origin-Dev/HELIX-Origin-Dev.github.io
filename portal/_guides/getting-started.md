@@ -53,8 +53,9 @@ produced by `scripts/update-status.mjs` and
 
 Pages that need the portal's dynamic sections declare them in front
 matter instead of hand-writing HTML. The available block types are
-`hero` (page-level, see `hero:` in front matter), `spotlight`,
-`repo_grid`, `releases`, `table`, `discussions`, `cards`, `collection`,
-`markdown`, and `html` (raw escape hatch). See
-[Adding Pages, Cards & Collections](/docs/obsidian/adding-pages-cards-collections/)
-for the full schema.
+`spotlight`, `repo_grid`, `releases`, `table`, `discussions`,
+`news_list`, `docs_catalog`, `cards`, `collection`, `markdown`, and
+`html` (raw escape hatch), plus the page-level `hero:` block. Three
+layouts ship — `default`, `docs` (sidebar), and `entry` (wide
+shelf) — see [Writing Pages](/docs/obsidian/writing-pages/) for the
+full schema.

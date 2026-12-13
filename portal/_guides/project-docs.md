@@ -53,7 +53,7 @@ docs_sites:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `repo` | one of repo/url | Catalog key (for icon/description fallback + GitHub link) |
+| `repo` | one of repo/url | Catalog key (for icon/description fallback + GitHub link). Accepts `name` (org from `org.login`) or `owner/name` |
 | `format` | no (default `website`) | Grouping label; declared, not detected (generator detection from a homepage is unreliable) |
 | `framework` | no | Primary framework shown as the card pill (e.g. `Electron · React`, `PowerShell`); no pill when unset |
 | `title` | no | Defaults to the catalog `display_name`, else the repo name |
@@ -61,6 +61,7 @@ docs_sites:
 | `description` | no | Defaults to catalog `fallback_description` |
 | `icon` | no | Defaults to catalog `icon` |
 | `mirror` | no | `true` imports the repo's `portal/_docs/**` (+ landing) from GitHub at build time into `/docs/<repo>/…` (requires an Obsidian site in that repo); card links internally, originals stay canonical. Any failure degrades to an external link |
+| `source_branch` | no | Branch to import from when `mirror: true` (default: the repo's default branch) |
 
 Entries are grouped by format (Obsidian first — HELIX's own project
 sites now run this theme — then mdBook, MkDocs, Jekyll, Hugo,
@@ -75,8 +76,10 @@ When a project site runs this same theme/engine, its docs content
 is portable Markdown with front matter — so mirroring is a clean
 import, not scraping: at build time
 (`scripts/lib/import-project-docs.mjs`) the hub fetches the repo's
-`portal/_docs/**/*.md` and `portal/_pages/index.md` via the GitHub
-API (authenticated with the workflow token in CI), preserves each
+`portal/_docs/**/*.md` and `portal/_pages/index.md` (the landing
+page) via the GitHub API from `source_branch` or the repo's default
+branch (authenticated with `GITHUB_TOKEN`/`GH_TOKEN`/`PAT_TOKEN` in
+that precedence — the workflow token in CI), preserves each
 item's title/description/slug/category/weight, rewrites internal
 `.md` links to hub permalinks and assets to raw GitHub URLs, and
 registers the pages under `/docs/<repo>/…` in the

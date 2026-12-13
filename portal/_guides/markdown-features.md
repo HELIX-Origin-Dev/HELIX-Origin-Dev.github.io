@@ -54,14 +54,18 @@ types are supported — `NOTE`, `TIP`, `IMPORTANT`, `WARNING`,
 Callouts must be top-level blockquotes (not nested in lists), and
 their contents are never transformed inside fenced code — fence a
 callout example and it stays literal, exactly as shown in most docs.
+The `[!TYPE]` marker is case-insensitive, and a custom title after
+it is inline Markdown — but only the five types above exist; an
+unknown `[!TYPE]` stays a plain blockquote.
 
 ## Footnotes
 
-Standard `[^id]` references with definitions collected from anywhere
-in the document (usually the end)[^demo]. Definitions are numbered in
-first-reference order and rendered as a footnotes section with back
-links. Continuation lines indented by four spaces fold into the same
-note.
+Standard `[^id]` references (ids: letters, digits, `_`, `-`) with
+definitions collected from anywhere in the document (usually the
+end)[^demo]. Definitions are numbered in first-reference order and
+rendered as a footnotes section with back links; unreferenced
+definitions are dropped. Continuation lines indented by four spaces
+(or a tab) fold into the same note.
 
 [^demo]: This text lives in a `[^demo]:` definition at the bottom of
     the source file and was pulled into the footnotes section — the
@@ -100,6 +104,18 @@ class, state, ER, gantt, pie, gitGraph, …).
 > Keep diagram text free of raw HTML — strict mode escapes labels,
 > which is what you want for safety, but HTML inside labels will show
 > literally rather than render.
+
+## Where Markdown compiles
+
+Full block Markdown (everything above) compiles in page bodies.
+**Inline** Markdown — the same parser, inline-only — also compiles
+in hero `title`/`lead`, section `title`/`subtitle`, subtitle leads,
+and card `title`/`description` fields, so `**bold**`, `` `code` ``,
+and links work there without writing HTML. Plain-text fields
+(hero `eyebrow`, card `badge`/`category`/`tags`/`meta`, button
+labels) are HTML-escaped instead. Fenced code accepts both
+`` ``` `` and `~~~` fences; fence contents (including callout/
+footnote lookalikes and Mermaid sources) always stay literal.
 
 ## Raw HTML safety
 

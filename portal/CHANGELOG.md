@@ -6,8 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`draft: true` now excludes `_pages/` pages (2026-12-14)**: the builder previously honored `draft:` only for collection items; normal pages with `draft: true` still built. Draft pages are now skipped during page discovery (no output, menu, or sidebar entry), matching the documented semantics.
+
 ### Added
 
+- **Complete theme documentation pass (2026-12-14)**: every guide audited against the implementation — Writing Pages now references the full front-matter schema (all page/shelf/sidebar keys), all three layouts + layout/header/footer tokens, block defaults and feature gates, and the complete card schema; Configuring Your Site documents every `_config.yml` key including honest reserved/no-op keys (`color_scheme`, `logo`, `heading_anchors`, `search.enabled`, `footer.content`) and all collection options; Building & Deploying documents build outputs/failure modes, generator flags, the reusable hub pipeline, and the minimal docs-only workflow; Site Data adds the full `ANNOUNCE_*`/token env-var table and giscus mapping/thread/topic schema; Appearance lists all 38 design tokens and the hardcoded head values (CSP, og:image, fonts) requiring layout shadowing; Updating & Extending documents all eight JS feature modules with correct module names. `THEME.md` corrected (`tokens.css` → color-scheme files, bundled preview server).
 - **Shared top bar is per-site configurable (2026-12-14)**: every label/link in the shared header (brand label/href, Status, News, GitHub Org, Discussions) resolves from `_config.yml` — explicit `header:` overrides win, otherwise values derive from `title`/`org`/`portal.hub_url`/`aux_links`/`discussions`, so satellite sites (e.g. per-project docs sites) always point Status/News at the hub and brand correctly.
 - **Empty/comment-only `*_custom.*` hooks treated as absent (2026-12-14)**: hook includes (`head_custom`/`header_custom`/`footer_custom`/`body_custom`) and the additive `custom.scss` layer are only spliced/appended when they contain real (non-commented) content — whitespace- or comment-only placeholder files expand to nothing.
 - **Proper docs sidebar; edge-tab hamburger on narrower layouts (2026-12-14)**: the docs layout no longer collapses its sidebar into stacked top links — desktop keeps an always-visible sticky sidebar, while narrower layouts use a left-edge tab button (riding the viewport edge, vertically centered) that opens the sidebar as a slide-in drawer, with backdrop and Escape/link-close handling (`features/docs-nav.js`).
