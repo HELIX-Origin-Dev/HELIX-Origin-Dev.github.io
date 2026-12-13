@@ -17,6 +17,8 @@ org:
 
 portal:
   domain: example.com
+  # hub_url: https://hub.example.com   # if part of a hub-and-satellite
+  # setup, Status/News header links on this site point at the hub.
   health_worker_url: https://health.example.com/health
   health_dashboard_url: https://health.example.com/
   wildcard_docs_base: example.com
@@ -67,6 +69,17 @@ catalog:
     #   preview_image: /assets/img/repos/example-repo-preview.png
     #   platforms: [Windows, macOS, Linux]
     #   topics: [helix-origin]
+
+# Shared top-bar overrides (all optional; defaults derive from
+# title/org/portal/aux_links/discussions above):
+# header:
+#   brand_label: My Site
+#   brand_href: /
+#   status_url: https://hub.example.com/status/
+#   news_url: https://hub.example.com/news/
+#   github_org_url: https://github.com/YOUR-ORG
+#   github_org_label: GitHub Org
+#   discussions_url: https://github.com/YOUR-ORG/YOUR-REPO/discussions
 
 footer:
   content: My Org — example.com

@@ -60,7 +60,7 @@ unless a `- type: markdown` block places it explicitly.
 | `table` | `id`, `title`, `subtitle`, `subtitle_id`, `action`, `columns`, `tbody_id`, `loading_text` | Panel with a table whose body JS fills |
 | `discussions` | `id`, `title`, `subtitle`, `action` | Community Discussions card shell incl. giscus mount points |
 | `news_list` | `id`, `title`, `subtitle`, `action` | Announcements list host (`#news-list`, filled by JS) |
-| `docs_catalog` | `id`, `title`, `subtitle` | External docs sites from `_config.yml` `docs_sites:`, grouped by format, cards linking out to each project's own site (see Project Documentation guide) |
+| `docs_catalog` | `id`, `title`, `subtitle` | External docs sites from `_config.yml` `docs_sites:`, grouped by format; `mirror: true` entries link to themed pages imported into this site, others link out (see Project Documentation guide) |
 | `cards` | `id`, `title`, `subtitle`, `items` (or page `cards:`) | Static card grid (see Adding Pages, Cards & Collections) |
 | `collection` | `source`, `title`, `subtitle`, `sort`, `limit`, `category` | Card grid from a collection's items |
 | `markdown` | — | The page body, at this position |

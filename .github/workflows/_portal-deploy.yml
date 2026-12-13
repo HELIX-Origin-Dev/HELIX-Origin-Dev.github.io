@@ -72,6 +72,12 @@ jobs:
       - name: Assemble clean site directory
         # build-pages.mjs is self-contained: it also copies CNAME,
         # _config.yml, assets/ and data/ into the output dir.
+        # The token env lets project-docs import (docs_sites
+        # mirror: true) call the GitHub API authenticated instead
+        # of the tight unauthenticated rate limit.
+        env:
+          GITHUB_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           node scripts/build-pages.mjs _site
           printf '{"status":"ok","service":"helix-origin-portal","domain":"www.helix-origin.club"}\n' > _site/health

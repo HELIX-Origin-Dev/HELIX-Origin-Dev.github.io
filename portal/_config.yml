@@ -33,6 +33,10 @@ org:
 
 portal:
   domain: www.helix-origin.club
+  # Hub origin for Status/News header links on satellite sites using
+  # this theme (per-project docs sites point these at the hub);
+  # on the hub itself they stay root-relative.
+  hub_url: https://www.helix-origin.club
   health_worker_url: https://health.helix-origin.club/health
   health_dashboard_url: https://health.helix-origin.club/
   wildcard_docs_base: helix-origin.club
@@ -197,33 +201,49 @@ catalog:
 # docs_url, else https://<repo>.<wildcard_docs_base>/), format
 # (mdbook | mkdocs | jekyll | hugo | docusaurus | quarto | website —
 # shown as a badge; detection is unreliable, so it is declared), and
-# optional description/icon overrides. Entries are link-only:
-# docs files live in each repo's own docs folder, published and
-# hosted by that repo/site — configuration (generator, theme,
-# hosting, domain) is done per project site in its own repo. The
-# hub only catalogues them with cards linking out; its own theme
-# docs stay internal under /guides/obsidian/. Nothing is imported
-# or mirrored into this site.
+# optional description/icon overrides. Docs files live in each
+# repo's own portal/_docs folder, published and hosted by that
+# repo/site on its own domain (configuration is per project site).
+# With `mirror: true` (all HELIX entries below) the hub build also
+# imports that same-engine content from GitHub and renders it as
+# themed hub pages under /guides/project-docs/<repo>/… — catalog
+# cards then link internally (originals stay canonical), and any
+# import failure degrades to a plain external link.
 docs_sites:
   - repo: lz-launcher
-    format: mdbook
+    format: obsidian
+    mirror: true
   - repo: nh-reader
-    format: mdbook
+    format: obsidian
+    mirror: true
   - repo: r34v-player
-    format: mdbook
+    format: obsidian
+    mirror: true
   - repo: windows-cfa-manager
-    format: mdbook
+    format: obsidian
+    mirror: true
   - repo: windows-mklink-tui
-    format: mdbook
+    format: obsidian
+    mirror: true
   - repo: windows-utility-manager
-    format: mdbook
+    format: obsidian
+    mirror: true
   - repo: helix-standards
-    format: mdbook
+    format: obsidian
+    mirror: true
 
 # Top navigation lives in _data/nav.yml (just-the-docs `_data/`
 # convention; nav_order ordering, consumed at build time by
 # scripts/build-pages.mjs). System Status is intentionally NOT a
 # nav item: the header status button already links there.
+
+# Shared top-bar (header) configuration: every label/link in the
+# header resolves per site — explicit `header:` keys win, otherwise
+# values derive from title/org/portal.hub_url/aux_links/discussions.
+# Keys: brand_label, brand_href, status_url, news_url,
+# github_org_url, github_org_label, discussions_url.
+header:
+  brand_label: HELIX Origin
 
 footer:
   content: HELIX Origin (HELIX-Origin-Dev) — www.helix-origin.club

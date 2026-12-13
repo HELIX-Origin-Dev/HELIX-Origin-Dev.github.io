@@ -19,7 +19,7 @@ blocks:
   - type: docs_catalog
     id: project-docs
     title: Documentation Sites
-    subtitle: Each project's docs live in its own repo and site — the cards below link out to them, grouped by format. (This hub's own theme documentation lives internally under the Obsidian Theme Guide.)
+    subtitle: Each project's docs live in its own repo and site; HELIX sites run this same theme, so their docs are also mirrored here as themed hub pages — cards below link internally, originals stay canonical on project domains. (This hub's own theme documentation lives under the Obsidian Theme Guide.)
 
 ---
 
@@ -27,7 +27,8 @@ blocks:
 
 Declare the site in `_config.yml` under `docs_sites:` (repo, format,
 optional title/url/description/icon overrides) — it appears above
-automatically, grouped by format, linking out to the project's own
-docs site. See
+automatically, grouped by format. With `mirror: true` (all HELIX
+entries) the card instead opens the mirrored copy right here in the
+hub theme. See
 [Project Documentation & External Docs Sites](/guides/obsidian/project-docs/)
 for the schema and how detection/fallbacks work.

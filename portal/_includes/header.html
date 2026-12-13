@@ -1,8 +1,8 @@
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="{{BRAND_HREF}}" aria-label="HELIX Origin Home">
-      <img src="{{ROOT}}assets/img/logo.svg" alt="HELIX Origin" width="68" height="68" />
-      <span>HELIX Origin</span>
+    <a class="brand" href="{{BRAND_HREF}}" aria-label="{{BRAND_ARIA}}">
+      <img src="{{ROOT}}assets/img/logo.svg" alt="{{BRAND_LABEL}}" width="68" height="68" />
+      <span>{{BRAND_LABEL}}</span>
     </a>
 
     <div class="header-actions">
@@ -64,7 +64,7 @@
         target="_blank"
         rel="noopener noreferrer"
       >
-        GitHub Org
+        {{GITHUB_ORG_LABEL}}
       </a>
     </div>
   </div>
@@ -81,7 +81,7 @@
     {{NAV_MENU}}
     <div class="nav-menu-footer">
       <a href="{{STATUS_HREF}}">System Status</a>
-      <a href="{{GITHUB_ORG_URL}}" target="_blank" rel="noopener noreferrer">GitHub Org</a>
+      <a href="{{GITHUB_ORG_URL}}" target="_blank" rel="noopener noreferrer">{{GITHUB_ORG_LABEL}}</a>
     </div>
   </nav>
   {{HEADER_CUSTOM}}

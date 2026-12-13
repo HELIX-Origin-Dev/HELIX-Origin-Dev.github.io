@@ -16,20 +16,21 @@ native theme and navigation. The hub catalogue at
 in **this** site's theme: one themed listing, grouped by format, with
 a card per docs site linking out to it.
 
-The model: **docs files are not imported into the hub site.** Each
-project stores all its documentation files in its own repo (its docs
-folder/site) and publishes/hosts them itself; the hub simply
-provides the guides cards linking out to them. The hub's own theme
-documentation (the Obsidian book) is kept inside the hub site.
-Configuration (generator, theme, hosting, domain) is done per
-project site in its own repo; the hub config only declares the
-catalog entry that links to it.
+The model: **each project stores its documentation files in its own
+repo and publishes/hosts them itself** on its own domain —
+configuration (framework, theme, hosting) is done per project site.
+HELIX's project sites all run this same Obsidian engine, so the hub
+build can also **import their content and render it as real hub
+pages** (`mirror: true`, below): readers arriving via the hub stay
+on the hub domain inside the portal theme, while the originals
+remain canonical on the project domains. The hub's own theme
+documentation (the Obsidian book) is kept inside the hub site as
+before.
 
 > [!NOTE]
-> By default this is a linking-only integration: the catalog page is
-> rendered in the portal theme, and each card links out to the
-> project's own site (which keeps its native theme and hosting).
-> The hub does not import, mirror, or re-skin external pages.
+> Without `mirror: true` an entry is linking-only: the card links
+> out to the project's own site. With it, the card links internally
+> to the imported hub pages and keeps an “Original site” action.
 
 ## Declaring a docs site
 
@@ -39,7 +40,8 @@ carries this org's seven project docs sites):
 ```yaml
 docs_sites:
   - repo: lz-launcher        # catalog key: icon/description/docs_url fallbacks
-    format: mdbook           # mdbook | mkdocs | jekyll | hugo | docusaurus | quarto | website
+    format: obsidian         # obsidian | mdbook | mkdocs | jekyll | hugo | docusaurus | quarto | website
+    mirror: true             # import portal/_docs content as themed hub pages
   - repo: my-other-project
     format: mkdocs
     title: My Other Project Docs      # optional overrides
@@ -57,11 +59,34 @@ docs_sites:
 | `url` | no | Defaults to catalog `docs_url`, else `https://<repo>.<wildcard_docs_base>/` |
 | `description` | no | Defaults to catalog `fallback_description` |
 | `icon` | no | Defaults to catalog `icon` |
+| `mirror` | no | `true` imports the repo's `portal/_docs/**` (+ landing) from GitHub at build time into `/guides/project-docs/<repo>/…` (requires an Obsidian site in that repo); card links internally, originals stay canonical. Any failure degrades to an external link |
 
-Entries are grouped by format (mdBook first, then MkDocs, Jekyll,
-Hugo, Docusaurus, Quarto, Website, Markdown, then anything else) in
+Entries are grouped by format (Obsidian first — HELIX's own project
+sites now run this theme — then mdBook, MkDocs, Jekyll, Hugo,
+Docusaurus, Quarto, Website, Markdown, then anything else) in
 declaration order within each group. Cards link out in a new tab and
-include a secondary GitHub repo link when `repo` is set.
+include a secondary GitHub repo link when `repo` is set — mirrored
+entries instead link internally first, then offer the original site.
+
+## Mirroring same-engine sites into the hub (`mirror: true`)
+
+When a project site runs this same theme/engine, its docs content
+is portable Markdown with front matter — so mirroring is a clean
+import, not scraping: at build time
+(`scripts/lib/import-project-docs.mjs`) the hub fetches the repo's
+`portal/_docs/**/*.md` and `portal/_pages/index.md` via the GitHub
+API (authenticated with the workflow token in CI), preserves each
+item's title/description/slug/category/weight, rewrites internal
+`.md` links to hub permalinks and assets to raw GitHub URLs, and
+registers the pages under `/guides/project-docs/<repo>/…` in the
+docs layout with a per-project sidebar (grouped by the source
+categories, e.g. User/Developer). Each imported page keeps a
+“View original site” action to its canonical project-domain URL.
+
+Mirroring is best-effort by design: rate limits, network failures,
+or a repo without a `portal/_docs/` folder degrade that entry to a
+plain external card — the build never fails because of import.
+Rebuilds re-import, so hub copies track the source sites.
 
 ## Rendering a catalog anywhere
 

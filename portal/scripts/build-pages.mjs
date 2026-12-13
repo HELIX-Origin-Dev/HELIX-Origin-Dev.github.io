@@ -37,6 +37,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { importProjectDocs } from './lib/import-project-docs.mjs';
 
 const require = createRequire(import.meta.url);
 const yaml = require('../assets/js/vendor/js-yaml.min.js');
@@ -102,6 +103,7 @@ const siteConfig = loadYaml('_config.yml', {});
 // and site; the hub renders cards linking out to them. No importing
 // or mirroring of external docs into this site.
 const DOCS_FORMAT_LABELS = {
+  obsidian: 'Obsidian',
   mdbook: 'mdBook',
   mkdocs: 'MkDocs',
   jekyll: 'Jekyll',
@@ -111,7 +113,11 @@ const DOCS_FORMAT_LABELS = {
   website: 'Website',
   markdown: 'Markdown',
 };
-const DOCS_FORMAT_ORDER = ['mdbook', 'mkdocs', 'jekyll', 'hugo', 'docusaurus', 'quarto', 'website', 'markdown'];
+const DOCS_FORMAT_ORDER = ['obsidian', 'mdbook', 'mkdocs', 'jekyll', 'hugo', 'docusaurus', 'quarto', 'website', 'markdown'];
+// Repository -> internal landing permalink for docs sites imported
+// into the hub at build time (`mirror: true` in docs_sites; see
+// scripts/lib/import-project-docs.mjs). Absent = catalog links out.
+const mirroredLandingByRepo = new Map();
 
 function docsSiteExternalUrl(entry) {
   const meta = (entry.repo && siteConfig.catalog?.repos?.[entry.repo]) || {};
@@ -488,18 +494,27 @@ function blockHTML(block, ctx) {
     case 'news_list':
       return `<section id="${escapeHtml(block.id || 'news')}" class="section"><div class="container">${sectionHeadHTML(block, root)}<div id="news-list" class="news-list"><p class="discussions-loading">Loading announcements…</p></div></div></section>`;
     case 'docs_catalog': {
-      // External docs sites (mdBook/MkDocs/Jekyll/Hugo/…) declared in
-      // _config.yml `docs_sites:`, grouped by format, rendered as
-      // themed cards linking out to each project's own site. Docs
-      // files live in the repos themselves — nothing is imported
-      // into this site.
+      // External docs sites declared in _config.yml `docs_sites:`,
+      // grouped by format, rendered as themed cards. Sites with
+      // `mirror: true` are imported at build time as themed hub
+      // pages (same Obsidian engine) and linked internally; their
+      // originals remain canonical on the project domains. Others
+      // link out to the project's own site.
       const org = siteConfig.org?.login || '';
       const catalogRepos = siteConfig.catalog?.repos || {};
       const entries = (siteConfig.docs_sites || []).map((e) => {
         const meta = (e.repo && catalogRepos[e.repo]) || {};
         const formatKey = String(e.format || 'website').toLowerCase();
         const externalUrl = docsSiteExternalUrl(e);
-        const actions = [{ label: 'Visit docs', style: 'primary', url: externalUrl }];
+        const mirroredUrl = e.repo
+          ? mirroredLandingByRepo.get(e.repo) || mirroredLandingByRepo.get(String(e.repo).split('/').pop())
+          : undefined;
+        const actions = mirroredUrl
+          ? [
+              { label: 'Read docs', style: 'primary', url: mirroredUrl },
+              { label: 'Original site', url: externalUrl },
+            ]
+          : [{ label: 'Visit docs', style: 'primary', url: externalUrl }];
         if (e.repo && org) actions.push({ label: 'GitHub repo', url: `https://github.com/${org}/${e.repo}` });
         return {
           formatKey,
@@ -649,6 +664,87 @@ for (const file of pageFiles) {
   registerOutput(permalinkToOut(permalink), { fm, body, permalink, sourceLabel: file });
 }
 
+// ---- Imported project docs sites (docs_sites mirror: true) --------
+// Same-engine import: fetches each project repo's portal/_docs/**
+// (+ landing) from GitHub and registers themed hub pages under
+// /guides/project-docs/<repo>/… in the docs layout with a per-repo
+// sidebar spec. Best-effort: failures degrade to external catalog
+// links and never fail the build.
+{
+  const resolvedDocsSites = (siteConfig.docs_sites || []).map((e) => ({ ...e, url: docsSiteExternalUrl(e) }));
+  if (resolvedDocsSites.some((e) => e.mirror === true)) {
+    let imported = { byRepo: new Map(), landingByRepo: new Map() };
+    try {
+      imported = await importProjectDocs(resolvedDocsSites, { org: siteConfig.org?.login || '' });
+    } catch (err) {
+      console.warn(`[import-docs] import failed (${err.message}) — catalog will link externally.`);
+    }
+    for (const [repo, landing] of imported.landingByRepo) mirroredLandingByRepo.set(repo, landing);
+
+    const catalogRepos = siteConfig.catalog?.repos || {};
+    for (const [repo, data] of imported.byRepo) {
+      const entry = data.entry || {};
+      const meta = catalogRepos[entry.repo] || catalogRepos[repo] || {};
+      const bookTitle = entry.title || meta.display_name || repo;
+      const landingUrl = mirroredLandingByRepo.get(repo) || `/guides/project-docs/${repo}/`;
+      const externalBase = docsSiteExternalUrl(entry).replace(/\/?$/, '/');
+      const permalinkFor = (slug) => (slug ? `${landingUrl}${slug}/` : landingUrl);
+      const docsNav = {
+        title: bookTitle,
+        index: landingUrl,
+        items: [
+          { slug: '', permalink: landingUrl, fm: { title: bookTitle, category: 'Documentation', weight: -1 } },
+          ...data.articles.map((a) => ({
+            slug: a.slug,
+            permalink: permalinkFor(a.slug),
+            fm: { title: a.title, category: a.category, weight: a.weight },
+          })),
+        ],
+      };
+      const heroFor = (title, lead, externalUrl) => ({
+        eyebrow: `${bookTitle} • Documentation`,
+        title,
+        lead,
+        actions: [
+          { label: '← All Project Docs', url: '/guides/project-docs/' },
+          { label: 'View original site', url: externalUrl, style: 'primary' },
+        ],
+      });
+
+      registerOutput(permalinkToOut(landingUrl), {
+        fm: {
+          title: bookTitle,
+          description: data.landing.description || meta.fallback_description || '',
+          layout: 'docs',
+          modal: false,
+          docs_nav: docsNav,
+          hero: heroFor(bookTitle, data.landing.description || meta.fallback_description || '', externalBase),
+        },
+        body: data.landing.body,
+        permalink: landingUrl,
+        sourceLabel: `imported docs (${repo} landing <- ${data.landing.sourceUrl})`,
+      });
+
+      for (const a of data.articles) {
+        const permalink = permalinkFor(a.slug);
+        registerOutput(permalinkToOut(permalink), {
+          fm: {
+            title: a.title,
+            description: a.description || `${a.title} — ${bookTitle} documentation.`,
+            layout: 'docs',
+            modal: false,
+            docs_nav: docsNav,
+            hero: heroFor(a.title, a.description || '', `${externalBase}${a.slug ? `${a.slug}/` : ''}`),
+          },
+          body: a.body,
+          permalink,
+          sourceLabel: `imported docs (${repo}/${a.slug} <- ${a.sourceUrl})`,
+        });
+      }
+    }
+  }
+}
+
 // ---- Navigation: _data/nav.yml + page front-matter entries ---------
 function rebasedUrl(root, url) {
   return root + String(url).replace(/^\//, '');
@@ -675,20 +771,32 @@ for (const rec of outputs.values()) {
 const navItems = [...byUrl.values()].sort((a, b) => (Number(a.nav_order) || 0) - (Number(b.nav_order) || 0));
 const effectiveNav = navItems.length ? navItems : DEFAULT_NAV;
 
-/** Sidebar navigation for docs-layout pages: the book collection's
- *  items grouped by category (first-appearance order), weight-sorted
- *  within groups, current page marked. */
-function docsNavHTML(bookName, root, currentPermalink) {
-  const col = collections[bookName];
-  if (!col) {
-    throw new Error(`unknown docs book "${bookName}" (declare it under collections: in _config.yml)`);
+/** Sidebar navigation for docs-layout pages: items grouped by
+ *  category (first-appearance order), weight-sorted within groups,
+ *  current page marked. Accepts either a collection name (the book
+ *  is looked up under `collections:`) or a per-record nav spec
+ *  object {title, index, items:[{fm:{title,category,weight},permalink,slug}]}
+ *  — imported project docs sites use the spec form. */
+function docsNavHTML(bookOrSpec, root, currentPermalink) {
+  let title;
+  let indexUrl;
+  let rawItems;
+  if (typeof bookOrSpec === 'string') {
+    const col = collections[bookOrSpec];
+    if (!col) {
+      throw new Error(`unknown docs book "${bookOrSpec}" (declare it under collections: in _config.yml)`);
+    }
+    title = col.cfg.book_title || col.cfg.label || bookOrSpec;
+    indexUrl = col.cfg.index || `/${bookOrSpec}/`;
+    rawItems = col.items.filter((i) => !i.fm.draft && i.permalink);
+  } else if (bookOrSpec && typeof bookOrSpec === 'object') {
+    title = bookOrSpec.title || 'Documentation';
+    indexUrl = bookOrSpec.index || '/';
+    rawItems = (bookOrSpec.items || []).filter((i) => i.permalink);
+  } else {
+    throw new Error('docsNavHTML: expected a collection name or a nav spec object');
   }
-  const title = col.cfg.book_title || col.cfg.label || bookName;
-  const indexUrl = col.cfg.index || `/${bookName}/`;
-  const items = sortedItems(
-    col.items.filter((i) => !i.fm.draft && i.permalink),
-    'weight'
-  );
+  const items = sortedItems(rawItems, 'weight');
   const groups = new Map();
   for (const item of items) {
     const category = item.fm.category || 'Documentation';
@@ -709,18 +817,48 @@ function docsNavHTML(bookName, root, currentPermalink) {
 }
 
 function headerTokens(root, currentSegment) {
+  // Hub-hosted pages (Status, News) live on the hub site. Satellite
+  // sites using this theme (e.g. per-project docs sites) set
+  // `portal.hub_url` in _config.yml so those header links point at
+  // the hub absolutely; on the hub itself (hub_url hostname == own
+  // domain, or unset) they stay root-relative as before.
+  const hubBase = (() => {
+    const raw = siteConfig.portal?.hub_url;
+    if (!raw || typeof raw !== 'string') return null;
+    try {
+      const u = new URL(raw.trim());
+      if (siteConfig.portal?.domain && u.hostname === siteConfig.portal.domain) return null;
+      return u.origin;
+    } catch {
+      return null;
+    }
+  })();
+  // The top bar is shared across every site using this theme, so
+  // each of its labels/links resolves per site from _config.yml:
+  // explicit `header:` overrides win; otherwise values derive from
+  // title/org/portal.hub_url/aux_links/discussions (all optional).
+  const hdr = siteConfig.header || {};
+  const brandLabel = hdr.brand_label || siteConfig.title || siteConfig.org?.display_name || 'HELIX Origin';
+  const brandHref = hdr.brand_href ? resolveUrl(root, hdr.brand_href) : root || '#top';
+  const statusHref = hdr.status_url ? resolveUrl(root, hdr.status_url) : hubBase ? `${hubBase}/status/` : `${root}status/`;
+  const newsHref = hdr.news_url ? resolveUrl(root, hdr.news_url) : hubBase ? `${hubBase}/news/` : `${root}news/`;
+  const githubOrgUrl = hdr.github_org_url
+    ? resolveUrl(root, hdr.github_org_url)
+    : siteConfig.aux_links?.['GitHub Org'] || 'https://github.com/HELIX-Origin-Dev';
+  const discussionsUrl =
+    hdr.discussions_url ||
+    `https://github.com/${siteConfig.discussions?.repo || `${siteConfig.org?.login || 'HELIX-Origin-Dev'}/.github`}/discussions`;
   return {
     ROOT: escapeHtml(root),
-    BRAND_HREF: escapeHtml(root ? root : '#top'),
+    BRAND_HREF: escapeHtml(brandHref),
+    BRAND_LABEL: escapeHtml(brandLabel),
+    BRAND_ARIA: escapeHtml(`${brandLabel} Home`),
     NAV_MENU: effectiveNav.map((item) => navLinkHTML(item, root, currentSegment)).join('\n      '),
-    STATUS_HREF: escapeHtml(`${root}status/`),
-    GITHUB_ORG_URL: escapeHtml(
-      siteConfig.aux_links?.['GitHub Org'] || 'https://github.com/HELIX-Origin-Dev'
-    ),
-    DISCUSSIONS_URL: escapeHtml(
-      `https://github.com/${siteConfig.discussions?.repo || `${siteConfig.org?.login || 'HELIX-Origin-Dev'}/.github`}/discussions`
-    ),
-    NEWS_HREF: escapeHtml(`${root}news/`),
+    STATUS_HREF: escapeHtml(statusHref),
+    GITHUB_ORG_URL: escapeHtml(githubOrgUrl),
+    GITHUB_ORG_LABEL: escapeHtml(hdr.github_org_label || 'GitHub Org'),
+    DISCUSSIONS_URL: escapeHtml(discussionsUrl),
+    NEWS_HREF: escapeHtml(newsHref),
     HEADER_CUSTOM: hookHTML('header_custom.html', root),
   };
 }
@@ -822,7 +960,7 @@ function renderPage(rec) {
     CONTENT: content,
     MODAL: fm.modal === true ? modalTpl.trim() : '',
     FOOTER: applyTokens(footerTpl, footerTokens(root)),
-    DOCS_NAV: fm.book ? docsNavHTML(fm.book, root, permalink) : '',
+    DOCS_NAV: fm.docs_nav ? docsNavHTML(fm.docs_nav, root, permalink) : fm.book ? docsNavHTML(fm.book, root, permalink) : '',
     HEAD_CUSTOM: hookHTML('head_custom.html', root),
     FOOTER_CUSTOM: hookHTML('footer_custom.html', root),
     BODY_CUSTOM: hookHTML('body_custom.html', root),

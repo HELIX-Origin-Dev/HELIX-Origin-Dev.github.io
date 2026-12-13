@@ -27,6 +27,8 @@ therefore requires a rebuild to take effect (true in CI anyway).
 | `aux_links` | Header link(s), e.g. `GitHub Org: <url>` |
 | `org.login` / `org.display_name` | Organization identity (footer, fallback labels) |
 | `portal.domain` | Canonical domain for `og:url` / canonical links |
+| `portal.hub_url` | Hub origin for Status/News header links on satellite sites (e.g. per-project docs sites point these at the hub; on the hub itself they stay relative) |
+| `header.*` | Shared top-bar overrides, all optional: `brand_label`, `brand_href`, `status_url`, `news_url`, `github_org_url`, `github_org_label`, `discussions_url` (defaults derive from title/org/hub_url/aux_links/discussions) |
 | `portal.health_worker_url` | Domain-health endpoint (`/health`) |
 | `portal.health_dashboard_url` | Linked full-status dashboard |
 | `portal.wildcard_docs_base` | Base domain for per-repo docs URLs |
