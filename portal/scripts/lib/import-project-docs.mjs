@@ -52,8 +52,11 @@ async function fetchJson(url, token) {
 }
 
 function parseFrontMatter(md) {
-  const m = String(md).match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  if (!m) return { fm: {}, body: String(md) };
+  // Source repos may commit CRLF (Windows-authored files); normalize
+  // before matching, exactly like the builder does for local files.
+  const text = String(md).replace(/\r\n/g, '\n');
+  const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!m) return { fm: {}, body: text };
   let fm = {};
   try {
     fm = yaml.load(m[1]) || {};
