@@ -107,3 +107,22 @@ jobs:
           PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
         with:
           token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          timeout: 1200000
+          error_count: 20
+
+      # Retry once: deploy-pages occasionally fails its first status
+      # poll ("Deployment failed, try again later") when deployments
+      # overlap on the GitHub side; a fresh deployment usually lands.
+      - name: Wait before deploy retry
+        if: failure()
+        run: sleep 90
+
+      - name: Deploy to GitHub Pages (retry)
+        if: failure()
+        uses: actions/deploy-pages@v5
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+        with:
+          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          timeout: 1200000
+          error_count: 20
