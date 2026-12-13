@@ -523,7 +523,7 @@ function blockHTML(block, ctx) {
             title: e.title || meta.display_name || e.repo || e.url || 'Documentation',
             description: e.description || meta.fallback_description || '',
             icon: e.icon || meta.icon,
-            badge: DOCS_FORMAT_LABELS[formatKey] || formatKey,
+            // No format pill on docs-site cards (group heading covers it).
             category: e.repo || undefined,
             actions,
           },
