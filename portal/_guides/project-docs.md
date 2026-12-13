@@ -11,10 +11,10 @@ tags: [docs-sites, mdbook, mkdocs, jekyll, hugo, external]
 
 HELIX Origin projects publish their own documentation sites on GitHub
 Pages — mdBook, MkDocs, Jekyll, Hugo, and others, each with its own
-native theme and navigation. The hub catalogue at
-[/guides/project-docs/](/guides/project-docs/) brings them together
-in **this** site's theme: one themed listing, grouped by format, with
-a card per docs site linking out to it.
+native theme and navigation. The hub catalogue on the
+[/guides/](/guides/) page brings them together in **this** site's
+theme: one themed listing, grouped by format, with a card per
+project docs site.
 
 The model: **each project stores its documentation files in its own
 repo and publishes/hosts them itself** on its own domain —

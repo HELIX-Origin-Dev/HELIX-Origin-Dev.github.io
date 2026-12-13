@@ -198,7 +198,7 @@ catalog:
       topics: [helix-origin, antigravity, plugin, standards, skills, git, security]
 
 # External documentation sites (org projects' GitHub Pages docs —
-# mdBook, MkDocs, Jekyll, Hugo, …), catalogued on /guides/project-docs/
+# Obsidian, mdBook, MkDocs, Jekyll, Hugo, …), catalogued on /guides/
 # via `- type: docs_catalog` blocks. Each entry: repo (catalog key for
 # icon/description fallback), title, url (defaults to the catalog
 # docs_url, else https://<repo>.<wildcard_docs_base>/), format

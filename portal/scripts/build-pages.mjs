@@ -706,7 +706,7 @@ for (const file of pageFiles) {
         title,
         lead,
         actions: [
-          { label: '← All Project Docs', url: '/guides/project-docs/' },
+          { label: '← All Guides', url: '/guides/' },
           { label: 'View original site', url: externalUrl, style: 'primary' },
         ],
       });

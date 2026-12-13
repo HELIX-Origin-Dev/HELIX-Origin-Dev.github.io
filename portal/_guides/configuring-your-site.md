@@ -40,7 +40,7 @@ therefore requires a rebuild to take effect (true in CI anyway).
 | `announcements.*` | Announcer category + limit (on/off is `features.announcements`) |
 | `site.cache_ttl_ms` | Browser cache lifetime for live GitHub data |
 | `catalog.*` | `excluded_repos`, `excluded_health_hosts`, and per-repo curation under `catalog.repos` (see Site Data guide) |
-| `docs_sites[]` | External documentation sites (`repo`, `format`, optional `title`/`url`/`description`/`icon`) catalogued at `/guides/project-docs/` with cards linking out to each project's own site (see Project Documentation guide) |
+| `docs_sites[]` | External documentation sites (`repo`, `format`, optional `title`/`url`/`description`/`icon`) catalogued on `/guides/` with cards linking to mirrored hub pages (or out to each project's own site) (see Project Documentation guide) |
 
 `_config.yml` is the single configuration source for the site —
 run-time, build-time, and the Node generators all merge it over the
