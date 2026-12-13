@@ -144,14 +144,14 @@ catalog:
     r34v-player:
       display_name: R34V Player
       featured: true
-      category: Desktop & Mobile Video Client
-      fallback_description: Ad-free cross-platform desktop & Android client with an enhanced HTML5 video player, progressive stream proxy, two-layer hard-filtering, account sync, and offline MP4 library for rule34video.com.
+      category: Desktop Video Client
+      fallback_description: Ad-free cross-platform desktop client with an enhanced HTML5 video player, progressive stream proxy, two-layer hard-filtering, account sync, and offline MP4 library for rule34video.com.
       docs_title: R34V Player Docs
       docs_url: https://r34v-player.helix-origin.club/
       icon: /assets/img/repos/r34v-player.webp
       preview_image: /assets/img/repos/r34v-player-preview.webp
-      platforms: [Windows, macOS, Linux, Android]
-      topics: [helix-origin, electron, react, typescript, capacitor, android, video-player, adblock]
+      platforms: [Windows, macOS, Linux]
+      topics: [helix-origin, electron, react, typescript, video-player, adblock]
     windows-cfa-manager:
       display_name: Windows CFA Manager
       featured: false
@@ -225,7 +225,7 @@ docs_sites:
     mirror: true
   - repo: r34v-player
     format: obsidian
-    framework: Electron · Capacitor
+    framework: Electron
     mirror: true
   - repo: windows-cfa-manager
     format: obsidian
