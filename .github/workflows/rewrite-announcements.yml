@@ -1,0 +1,81 @@
+name: Rewrite Announcements (Summary Format)
+
+# Companion to announce-releases.yml: regenerates every already-posted
+# release announcement comment in the Releases purpose thread
+# (HELIX-Origin-Dev/.github Discussions) into the current
+# proper-summary format — no hard-coded bullet highlights — by editing
+# the comments in place (portal/scripts/announce-releases.mjs with
+# ANNOUNCE_REWRITE=1). Idempotent: comments already in the current
+# format are skipped. Afterwards the portal data refreshes via
+# update-status.yml so the hub site's announcements panel matches the
+# rewritten Discussions comments.
+#
+# Manual dispatch only. dry_run defaults to true (report only).
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Report only — do not edit comments"
+        type: boolean
+        default: true
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "announce-releases"
+  cancel-in-progress: false
+
+jobs:
+  rewrite:
+    name: Rewrite existing announcements
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: portal
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Require PAT_TOKEN
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          if [ -z "$PAT_TOKEN" ]; then
+            echo "::error::PAT_TOKEN secret is missing — rewriting announcements needs an org PAT. See portal/_guides/site-data-and-integrations/."
+            exit 1
+          fi
+
+      - name: Rewrite announcement comments to summary format
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          ANNOUNCE_MODE: release
+          ANNOUNCE_REWRITE: "1"
+          DRY_RUN_INPUT: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN_INPUT" = "true" ]; then
+            node scripts/announce-releases.mjs --dry-run
+          else
+            node scripts/announce-releases.mjs
+          fi
+
+      # Same refresh contract as announce-releases.yml: regenerate the
+      # portal data + redeploy so the hub site panel reflects the
+      # rewritten comments. Skipped on dry runs (nothing changed).
+      - name: Refresh Portal After Rewrite
+        if: ${{ always() && inputs.dry_run == false && env.HAS_PAT == 'true' }}
+        env:
+          HAS_PAT: ${{ secrets.PAT_TOKEN != '' }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: gh workflow run update-status.yml --repo "$GITHUB_REPOSITORY"

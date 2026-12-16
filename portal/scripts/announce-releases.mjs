@@ -25,6 +25,10 @@
  * Usage:
  *   node scripts/announce-releases.mjs            # announce missing releases
  *   node scripts/announce-releases.mjs --dry-run  # report only, post nothing
+ *   ANNOUNCE_REWRITE=1 node scripts/announce-releases.mjs [--dry-run]
+ *     # rewrite every posted release announcement into the current
+ *     # (proper-summary) format in place — companion workflow:
+ *     # .github/workflows/rewrite-announcements.yml
  *
  * Requires a token (GH_TOKEN / PAT_TOKEN / GITHUB_TOKEN) that can write
  * Discussions comments in HELIX-Origin-Dev/.github. In CI the hub repo's
@@ -159,23 +163,26 @@ function extractSummary(body) {
   return text;
 }
 
-/** First prose paragraph (up to ~600 chars) — announcements must
- *  always carry a proper summary, never a bare one-liner. */
-function extractParagraph(body, max = 600) {
+/**
+ * Proper summary prose (up to ~1000 chars): consecutive prose
+ * paragraphs from the release body (blockquote lines count as prose),
+ * stopping at the first heading, table, list, or hr after prose has
+ * started. Announcements carry this summary — never a mechanical
+ * bullet dump, which duplicated the release notes' own sections.
+ */
+function extractParagraph(body, max = 1000) {
   const parts = [];
   for (const raw of String(body || '').split(/\r?\n/)) {
     const line = raw.trim();
-    if (!line) {
-      if (parts.length) break;
-      continue;
-    }
-    if (
-      line.startsWith('#') ||
-      line.startsWith('|') ||
-      line.startsWith('---') ||
-      line.startsWith('<!--') ||
-      line.startsWith('**Full Changelog**')
-    ) {
+    if (!line) continue;
+    const isProse =
+      !line.startsWith('#') &&
+      !line.startsWith('|') &&
+      !line.startsWith('---') &&
+      !line.startsWith('<!--') &&
+      !line.startsWith('**Full Changelog**') &&
+      !/^[-*]\s+/.test(line);
+    if (!isProse) {
       if (parts.length) break;
       continue;
     }
@@ -185,20 +192,6 @@ function extractParagraph(body, max = 600) {
   let text = parts.join(' ').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
   if (text.length > max) text = `${text.slice(0, max - 1).trimEnd()}…`;
   return text;
-}
-
-/** Up to 5 bullet highlights from the release body (concise detail). */
-function extractHighlights(body, maxItems = 5) {
-  const items = [];
-  for (const raw of String(body || '').split(/\r?\n/)) {
-    const match = raw.trim().match(/^[-*]\s+(.*)$/);
-    if (!match) continue;
-    const text = match[1].replace(/\*\*/g, '').trim();
-    if (text.length < 8) continue;
-    items.push(text.length > 160 ? `${text.slice(0, 159).trimEnd()}…` : text);
-    if (items.length >= maxItems) break;
-  }
-  return items;
 }
 
 async function fetchAllDiscussions(owner, name) {
@@ -218,6 +211,29 @@ async function fetchAllDiscussions(owner, name) {
     const conn = data?.repository?.discussions;
     for (const d of conn?.nodes || []) all.push(d);
     if (!conn?.pageInfo?.hasNextPage) return all;
+    cursor = conn.pageInfo.endCursor;
+  }
+}
+
+async function fetchDiscussionComments(discussionId) {
+  const query = `
+    query($id: ID!, $cursor: String) {
+      node(id: $id) {
+        ... on Discussion {
+          comments(first: 100, after: $cursor) {
+            pageInfo { hasNextPage endCursor }
+            nodes { id url body }
+          }
+        }
+      }
+    }`;
+  const comments = [];
+  let cursor = null;
+  for (;;) {
+    const data = await ghGraphQL(query, { id: discussionId, cursor });
+    const conn = data?.node?.comments;
+    for (const c of conn?.nodes || []) comments.push(c);
+    if (!conn?.pageInfo?.hasNextPage) return comments;
     cursor = conn.pageInfo.endCursor;
   }
 }
@@ -247,17 +263,16 @@ async function fetchDiscussionCommentBodies(discussionId) {
 
 function buildAnnouncementBody({ repoName, displayName, release }) {
   const marker = `<!-- helix-release-announce:${ORG}/${repoName}@${release.tagName} -->`;
-  // Detailed but concise: a proper summary paragraph (blockquote
-  // summary when present, else the first prose paragraph), then
-  // up to five bullet highlights from the release body. A bare
-  // one-liner is never enough.
+  // Proper summary only: the release body's blockquote summary when
+  // present and substantial, else its opening prose paragraphs. No
+  // bullet highlights — a hard-coded bullet count duplicated the
+  // release notes' own sections in every announcement.
   let summary = extractSummary(release.body);
   const paragraph = extractParagraph(release.body);
   if (!summary || summary.length < 120) {
     if (paragraph.length > summary.length) summary = paragraph;
   }
   if (!summary) summary = `${displayName} ${release.tagName} is now available.`;
-  const highlights = extractHighlights(release.body);
   const assets = (release.assets || []).filter(
     (a) => !/builder-debug\.yml$|\.blockmap$|^latest.*\.yml$/i.test(a.name || '')
   );
@@ -267,9 +282,6 @@ function buildAnnouncementBody({ repoName, displayName, release }) {
   // actual role/group as a header pill from generated discussion data
   // (scripts/generate-guestbook.mjs).
   const parts = [marker, `## 🚀 ${release.name} is out!`, '', summary];
-  if (highlights.length) {
-    parts.push('', '**Highlights:**', ...highlights.map((h) => `- ${h}`));
-  }
   parts.push(
     '',
     `**Released:** ${releasedDate} · **Assets:** ${assets.length} · **Downloads:** ${totalDownloads}`,
@@ -484,7 +496,98 @@ async function announceStandalone() {
   const comment = await postPurposeComment(thread, body);
   console.log(`COMMENTED in "${thread.title}": ${heading} -> ${comment.url}`);
 }
+/** Rewrite pass (companion to the summary-format change): every posted
+ *  release announcement comment in the Releases purpose thread is
+ *  regenerated from its release (marker carries owner/repo@tag) in the
+ *  current proper-summary format and edited in place. Idempotent —
+ *  comments already in the current format are left untouched. Docs and
+ *  news comments are authored summaries already and are not rewritten. */
+async function rewriteExistingAnnouncements() {
+  const [discussionsOwner, discussionsRepo] = String(PORTAL_CONFIG.giscus.repo).split('/');
+  const raConfig = PORTAL_CONFIG.releaseAnnouncements || {};
+  const announcementsCategoryName = raConfig.category || 'Announcements';
+
+  const { repositoryId, categories } = await fetchRepositoryCategories(discussionsOwner, discussionsRepo);
+  const category = categories.find(
+    (x) => String(x.name).toLowerCase() === announcementsCategoryName.toLowerCase()
+  );
+  if (!repositoryId || !category) {
+    throw new Error(
+      `Announcements category "${announcementsCategoryName}" (or repository id) not found on ${PORTAL_CONFIG.giscus.repo}.`
+    );
+  }
+  const allDiscussions = await fetchAllDiscussions(discussionsOwner, discussionsRepo);
+  const thread = await ensurePurposeThread({
+    owner: discussionsOwner,
+    name: discussionsRepo,
+    repositoryId,
+    category,
+    key: 'releases',
+    allDiscussions,
+  });
+  if (!thread) {
+    console.log('No Releases purpose thread found — nothing to rewrite.');
+    return;
+  }
+
+  const comments = await fetchDiscussionComments(thread.id);
+  const markerRe = /helix-release-announce:([^/\s]+)\/([^\s@>]+)@([^\s>]+?)\s*-->/g;
+  let rewritten = 0;
+  let skipped = 0;
+  for (const comment of comments) {
+    const match = [...String(comment.body || '').matchAll(markerRe)][0];
+    if (!match) continue; // not a release announcement comment
+    const [, owner, repoName, tag] = match;
+    const rest = await ghRest(
+      `${API_BASE}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/releases/tags/${encodeURIComponent(tag)}`
+    );
+    if (!rest) {
+      console.warn(`SKIP (release not found): ${owner}/${repoName}@${tag} — ${comment.url}`);
+      skipped++;
+      continue;
+    }
+    const release = {
+      name: rest.name || rest.tag_name,
+      tagName: rest.tag_name,
+      body: rest.body || '',
+      htmlUrl: rest.html_url,
+      publishedAt: rest.published_at,
+      assets: (rest.assets || []).map((a) => ({ name: a.name, download_count: a.download_count })),
+    };
+    const displayName = PORTAL_CONFIG.repoMeta?.[repoName]?.displayName || repoName;
+    const fresh = buildAnnouncementBody({ repoName, displayName, release });
+    if (fresh === String(comment.body || '')) {
+      console.log(`OK (already current): ${owner}/${repoName}@${tag}`);
+      skipped++;
+      continue;
+    }
+    if (DRY_RUN) {
+      console.log(`WOULD REWRITE: ${owner}/${repoName}@${tag} -> ${comment.url}\n---\n${fresh}\n---`);
+      rewritten++;
+      continue;
+    }
+    const mutation = `
+      mutation($commentId: ID!, $body: String!) {
+        updateDiscussionComment(input: { commentId: $commentId, body: $body }) {
+          comment { url }
+        }
+      }`;
+    const data = await ghGraphQL(mutation, { commentId: comment.id, body: fresh });
+    const updated = data?.updateDiscussionComment?.comment;
+    if (!updated) {
+      throw new Error(`updateDiscussionComment returned no comment for ${owner}/${repoName}@${tag}`);
+    }
+    console.log(`REWROTE: ${owner}/${repoName}@${tag} -> ${updated.url}`);
+    rewritten++;
+  }
+  console.log(`Rewrite pass complete: ${rewritten} rewritten, ${skipped} skipped, ${comments.length} comments scanned.`);
+}
+
 async function main() {
+  if (String(process.env.ANNOUNCE_REWRITE || '').trim() === '1') {
+    await rewriteExistingAnnouncements();
+    return;
+  }
   if (MODE === 'docs' || MODE === 'news') {
     await announceStandalone();
     return;
