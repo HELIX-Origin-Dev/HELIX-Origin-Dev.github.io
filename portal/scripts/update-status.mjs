@@ -145,7 +145,7 @@ async function main() {
 
   const repos = [];
   for (const repo of active) {
-    const meta = PORTAL_CONFIG.repoMeta[repo.name] || {};
+    const meta = (PORTAL_CONFIG.repoMeta || {})[repo.name] || {};
     let workflows = [];
     let latestRelease = null;
 

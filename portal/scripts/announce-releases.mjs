@@ -428,7 +428,7 @@ async function announceStandalone() {
       );
     }
     const sha = String(process.env.ANNOUNCE_SHA || '').trim();
-    const meta = PORTAL_CONFIG.repoMeta[repoName] || {};
+    const meta = (PORTAL_CONFIG.repoMeta || {})[repoName] || {};
     const displayName = meta.displayName || repoName;
     // Full commit message (subject + body) as the announcement
     // summary — detailed but concise (capped at 1200 chars).
@@ -685,7 +685,7 @@ async function main() {
       continue;
     }
     if (!rel || rel.draft || rel.prerelease) continue; // stable releases only
-    const meta = PORTAL_CONFIG.repoMeta[repo.name] || {};
+    const meta = (PORTAL_CONFIG.repoMeta || {})[repo.name] || {};
     candidates.push({
       repoName: repo.name,
       displayName: meta.displayName || repo.name,

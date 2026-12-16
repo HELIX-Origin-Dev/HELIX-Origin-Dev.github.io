@@ -379,7 +379,7 @@ export async function fetchLiveOrgStatus({ force = false, signal, fallbackRepos 
   };
 
   const enriched = await mapWithConcurrency(activeRepos, 4, async (repo) => {
-      const meta = PORTAL_CONFIG.repoMeta[repo.name] || {};
+      const meta = (PORTAL_CONFIG.repoMeta || {})[repo.name] || {};
       let workflows = [];
       let latestRelease = null;
 
