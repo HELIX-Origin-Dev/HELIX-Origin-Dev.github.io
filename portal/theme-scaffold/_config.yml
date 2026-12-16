@@ -1,7 +1,8 @@
 # My Site — configuration for the Obsidian theme.
 # Replace the values below with your own (search for YOUR-ORG / example.com).
 # Consumed at build time by scripts/build-pages.mjs and at runtime by
-# assets/js/site-config.js (merged over assets/js/config.js defaults).
+# assets/js/site-config.js. There are no defaults: this file is the
+# sole configuration source (PORTAL_CONFIG starts empty).
 
 title: My Site
 description: One-line description of your site (used for meta/OG tags).
@@ -43,7 +44,7 @@ discussions:
   repo_id: YOUR_REPO_ID
   category: General
   category_id: YOUR_CATEGORY_ID
-  # Optional overrides (defaults exist in assets/js/config.js):
+  # Optional overrides (no defaults exist — absent means absent):
   # threads: [{key: announcements, category: Announcements, listAll: true, limit: 20}]
   # topics: [{name: Help & Support, keywords: [help, question]}]
   # seeded_threads: [{category: General, title: Instructions}]

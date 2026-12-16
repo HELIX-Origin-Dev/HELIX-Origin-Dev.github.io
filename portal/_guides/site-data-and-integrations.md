@@ -16,11 +16,10 @@ with this theme. Identity (`org:`/`portal:`), feature toggles
 curation (`catalog:`), and misc settings (`site:`) all live there and
 are merged — at build time into a generated module for the browser
 (`assets/js/site-config.js`), and directly by the Node generators
-(`scripts/lib/portal-config.mjs`, same merge) — over the fallback
-defaults in `assets/js/config.js`. That file now holds only inert
-defaults plus `LANGUAGE_COLORS` (the repo-card language dot colors);
-you should rarely edit it — edit it only to change the shipped
-defaults themselves. Every key is reference-tabled in
+(`scripts/lib/portal-config.mjs`, same merge). There are **no
+defaults**: `PORTAL_CONFIG` starts empty and `_config.yml` is the
+sole source — a section it omits stays absent. Every key is
+reference-tabled in
 [Configuring Your Site](/docs/obsidian/configuring-your-site/); this
 guide covers how the runtime pieces behave.
 

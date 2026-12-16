@@ -237,6 +237,33 @@
   gap: 18px;
 }
 
+/* Category section heading inside the repo grid (spans the row;
+   the category's cards flow in the rows below it). */
+.repo-group-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.repo-group-heading:first-child {
+  margin-top: 0;
+}
+
+.repo-group-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.repo-group-count {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
 .repo-card,
 .feature-card {
   display: flex;

@@ -38,7 +38,7 @@ HELIX-Origin-Dev.github.io/          (repo root)
 │   ├── data/status.json             # CI-generated status snapshot (gitignored, never committed)
 │   ├── data/discussions.json        # CI-generated discussion threads + roles (gitignored, never committed)
 │   ├── assets/
-│   │   ├── js/                      # Modular ESM JS (engine + features/; config.js = inert defaults — _config.yml is authoritative)
+│   │   ├── js/                      # Modular ESM JS (engine + features/; _config.yml is the only config source — no defaults)
 │   │   │   └── vendor/              # Vendored js-yaml, DOMPurify, Mermaid (with LICENSE files)
 │   │   └── img/                     # Brand SVG logo + per-repo icons/previews
 │   └── scripts/
@@ -86,8 +86,8 @@ replaceable **site content**:
 - **Site content (replace with your own):** `_pages/`, collection dirs
   (`_guides/` here is example/dogfood content), `_config.yml` identity
   values + `collections:`, `_data/nav.yml`, `CNAME`, `assets/img/`
-  branding, and the site-data fields in `assets/js/config.js`
-  (`orgLogin`, `repoMeta`, giscus repo/category IDs).
+  branding, and the site-data fields in `_config.yml`
+  (`org:`, `catalog.repos`, giscus repo/category IDs).
 
 Reuse it with the bundled installer, which copies the engine into
 your site's `portal/` and scaffolds starter content only where you
@@ -110,4 +110,4 @@ are the installer or a git subtree of `portal/`.
 
 ## Adding Future Projects
 
-Any new public repository created in `HELIX-Origin-Dev` appears automatically. To add custom featured placement, icons, or documentation titles, add an entry in `assets/js/config.js` (`PORTAL_CONFIG.repoMeta`) and place a `256×256` icon at `assets/img/repos/<repo>.png`.
+Any new public repository created in `HELIX-Origin-Dev` appears automatically. To add custom featured placement, icons, or documentation titles, ship a `.github/hub.json` in that repo (display name, category, docs links, card image sources — the hub build converts them to card WebPs), or add a fallback entry under `catalog.repos` in `_config.yml`.

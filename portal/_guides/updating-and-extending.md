@@ -10,7 +10,7 @@ tags: [update, extend, develop, blocks]
 ## Updating the theme
 
 Your content (`_pages/`, collections, `_config.yml`,
-`assets/js/config.js` defaults if you edited them, `_data/nav.yml`,
+`_data/nav.yml`,
 `assets/img/`, `CNAME`, `custom/`) is never touched by an update.
 Engine files are replaced wholesale:
 
@@ -25,10 +25,10 @@ git subtree pull --prefix=portal <theme-repo-url> main --squash
 `portal/theme.json` holds the theme `version` — compare it before and
 after updating to see what you jumped. Breaking engine changes are
 called out in `portal/CHANGELOG.md` under `[Unreleased]`/release
-headings; content files you scaffolded (e.g. an older
-`assets/js/config.js`) are **not** migrated automatically — diff them
-against the new scaffold in `theme-scaffold/` when a version requires
-new config fields. After updating, rebuild and bump `ASSET_VERSION`
+headings; content files you scaffolded are **not** migrated
+automatically — diff them against the new scaffold in
+`theme-scaffold/` when a version requires new config fields.
+After updating, rebuild and bump `ASSET_VERSION`
 if you touched CSS/JS (see Building & Deploying).
 
 ## Extending: custom blocks

@@ -13,14 +13,14 @@ The build reads this file for page titles/descriptions, the header,
 canonical URLs, feature gates, and collection declarations. The
 runtime-relevant values are extracted **at build time** into a
 generated module (`assets/js/site-config.generated.js`) that the
-browser imports and merges over the defaults in
-`assets/js/config.js` — there is no runtime fetch or YAML parsing in
-the browser. The Node generator scripts read `_config.yml` directly
-through the same merge ([Site Data & Integrations](/docs/obsidian/site-data-and-integrations/)).
+browser imports — there is no runtime fetch or YAML parsing in
+the browser, and **no defaults**: `PORTAL_CONFIG` starts empty and
+is hydrated solely from `_config.yml`. The Node generator scripts
+read `_config.yml` directly through the same merge
+([Site Data & Integrations](/docs/obsidian/site-data-and-integrations/)).
 Editing `_config.yml` therefore requires a rebuild to take effect
 (true in CI anyway). `_config.yml` is the single configuration
-source for the site; `assets/js/config.js` holds only fallback
-defaults and language colors.
+source for the site.
 
 ### Identity & layout
 

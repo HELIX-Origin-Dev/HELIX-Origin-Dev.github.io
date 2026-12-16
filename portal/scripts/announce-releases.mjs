@@ -10,7 +10,9 @@
  * comments across those threads in the header notifications bell
  * and links release cards to the Releases thread.
  *
- * For every active org repo that is not excluded in assets/js/config.js,
+ * For every active org repo that ships a .github/hub.json and is not
+ * excluded by it (hub.json is authoritative; repos without one do
+ * not appear in the hub at all),
  * fetch its latest stable (non-draft, non-prerelease) GitHub release
  * and comment it into the Releases thread, unless already announced.
  *
@@ -36,7 +38,7 @@
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PORTAL_CONFIG } from '../assets/js/config.js';
+import { PORTAL_CONFIG } from '../assets/js/site-config.js';
 import { applySiteConfig } from './lib/portal-config.mjs';
 
 const DRY_RUN = process.argv.includes('--dry-run');
@@ -61,7 +63,7 @@ const API_BASE = 'https://api.github.com';
 // _config.yml is authoritative for org/discussions/features config.
 applySiteConfig(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const ORG = PORTAL_CONFIG.orgLogin;
-const EXCLUDED = new Set(PORTAL_CONFIG.excludedRepos.map((r) => r.toLowerCase()));
+const EXCLUDED = new Set((PORTAL_CONFIG.excludedRepos || []).map((r) => String(r).toLowerCase()));
 const SUMMARY_MAX = 220;
 
 if (PORTAL_CONFIG.releaseAnnouncements && PORTAL_CONFIG.releaseAnnouncements.enabled === false) {
@@ -623,8 +625,29 @@ async function main() {
     rawRepos.push(...(batch || []));
     if (!batch || batch.length < 100) break;
   }
+  // hub.json is authoritative (exclusion + inclusion): a repo with
+  // no .github/hub.json does not appear in the hub, so it gets no
+  // announcements either. Best-effort: if the config fetch is
+  // unavailable, fall back to the _config exclusion list alone.
+  let excludedNow = EXCLUDED;
+  let hubPresentSlugs = null;
+  try {
+    const { fetchHubRepoConfigs, applyHubConfigs } = await import('./lib/hub-repo-config.mjs');
+    const hubConfigs = await fetchHubRepoConfigs({ org: ORG, token: TOKEN });
+    if (hubConfigs.size) {
+      applyHubConfigs(PORTAL_CONFIG, hubConfigs);
+      excludedNow = new Set((PORTAL_CONFIG.excludedRepos || []).map((r) => String(r).toLowerCase()));
+      hubPresentSlugs = new Set([...hubConfigs.keys()].map((s) => String(s).toLowerCase()));
+    }
+  } catch (err) {
+    console.warn(`hub config overlay skipped (${err.message})`);
+  }
   const active = (rawRepos || []).filter(
-    (r) => !EXCLUDED.has(String(r.name).toLowerCase()) && !r.archived && !r.disabled
+    (r) =>
+      !excludedNow.has(String(r.name).toLowerCase()) &&
+      (!hubPresentSlugs || hubPresentSlugs.has(String(r.name).toLowerCase())) &&
+      !r.archived &&
+      !r.disabled
   );
 
   const candidates = [];

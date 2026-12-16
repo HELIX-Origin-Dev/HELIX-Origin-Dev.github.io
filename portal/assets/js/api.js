@@ -1,4 +1,4 @@
-import { PORTAL_CONFIG } from './config.js';
+import { PORTAL_CONFIG } from './site-config.js';
 
 const CACHE_KEY = 'helix_portal_live_cache_v2'; // v2: pre-fix caches may hold rate-limit-wiped nulls
 const API_BASE = 'https://api.github.com';
