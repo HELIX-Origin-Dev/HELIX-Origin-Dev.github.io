@@ -31,7 +31,7 @@ export const PORTAL_CONFIG = {
 
   // Meta repositories automatically hidden from the public project
   // catalog & CI matrix (site override: catalog.excluded_repos).
-  excludedRepos: ['.github'],
+  excludedRepos: ['.github', 'helix-origin-dev.github.io', 'helix-test-lab'],
 
   // Portal hostnames excluded from the Domain Health table
   // (site override: catalog.excluded_health_hosts).

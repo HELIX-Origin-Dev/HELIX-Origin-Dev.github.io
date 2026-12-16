@@ -28,6 +28,7 @@
     { "from": "theme-scaffold/custom/_includes/head_custom.html", "to": "custom/_includes/head_custom.html" },
     { "from": "theme-scaffold/custom/_sass/custom.scss", "to": "custom/_sass/custom.scss" },
     { "from": "assets/img/logo.svg", "to": "assets/img/logo.svg" },
+    { "from": "assets/img/logo-light.svg", "to": "assets/img/logo-light.svg" },
     { "from": "assets/img/favicon.ico", "to": "assets/img/favicon.ico" }
   ],
   "contentPaths": [
