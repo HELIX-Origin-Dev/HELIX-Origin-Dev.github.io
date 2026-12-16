@@ -97,7 +97,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version: lts/*
 
       # After Checkout/Setup: job defaults.run.working-directory is
       # portal/, which only exists once the repo is checked out.

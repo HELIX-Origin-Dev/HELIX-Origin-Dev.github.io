@@ -37,7 +37,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version: lts/*
 
       # Fail fast with a named error instead of silently degraded
       # data (missing role badges / empty discussions) when the
@@ -68,6 +68,11 @@ jobs:
         uses: actions/configure-pages@v6
         with:
           token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+
+      # Card-image conversion (per-repo .github/hub.json sources ->
+      # WebP) uses sharp; build-pages degrades to PNG copies without it.
+      - name: Install image converter (sharp)
+        run: npm install --no-save --no-package-lock sharp
 
       - name: Assemble clean site directory
         # build-pages.mjs is self-contained: it also copies CNAME,
