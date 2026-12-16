@@ -418,6 +418,15 @@ async function announceStandalone() {
   if (MODE === 'docs') {
     const repoName = ONLY_REPO;
     if (!repoName) throw new Error('docs mode requires ANNOUNCE_REPO.');
+    // Guard against sender workflows that never substituted their
+    // repo slug (the __REPO_NAME__ template placeholder posted
+    // literal "REPO_NAME documentation updated" titles): require a
+    // plain repo slug, never placeholder or owner/repo forms.
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(repoName)) {
+      throw new Error(
+        `docs mode: ANNOUNCE_REPO "${repoName}" is not a plain repo slug — the sender workflow likely left its REPO_NAME placeholder unsubstituted.`
+      );
+    }
     const sha = String(process.env.ANNOUNCE_SHA || '').trim();
     const meta = PORTAL_CONFIG.repoMeta[repoName] || {};
     const displayName = meta.displayName || repoName;
