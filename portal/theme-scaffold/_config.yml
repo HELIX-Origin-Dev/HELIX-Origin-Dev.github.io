@@ -47,7 +47,9 @@ discussions:
   # Optional overrides (no defaults exist — absent means absent):
   # threads: [{key: announcements, category: Announcements, listAll: true, limit: 20}]
   # topics: [{name: Help & Support, keywords: [help, question]}]
-  # seeded_threads: [{category: General, title: Instructions}]
+  # Seeded/mandatory threads are derived live (purpose titles +
+  # "Welcome to …" intros); seeded_threads: [{category, title}] is
+  # an optional legacy fallback only.
 
 announcements:
   category: Announcements

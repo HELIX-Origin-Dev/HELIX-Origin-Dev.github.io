@@ -60,7 +60,10 @@ features:
 # host repository is configured — runtime, generator, and announcer
 # all derive owner/repo from here (site-config.js keeps fallback defaults).
 # Optional overrides: threads (key/category/listAll/limit list),
-# topics (name/keywords), seeded_threads (category/title list).
+# topics (name/keywords). Seeded/mandatory threads are derived live
+# by the generator (Announcements purpose titles + "Welcome to …"
+# intro posts) — this site config carries no seeded-discussion list;
+# the posts live only in the discussions-host repo.
 discussions:
   repo: HELIX-Origin-Dev/.github
   repo_id: R_kgDOWCsWNg
@@ -88,21 +91,13 @@ discussions:
       keywords: [troubleshoot, bug, crash, error, broken, failed, failure, problem, issue, fix]
     - name: Feature Requests
       keywords: [feature request, feature, suggestion, idea, enhancement, roadmap, request]
-  seeded_threads:
-    - { category: 'Q&A', title: "Welcome to Q&A — how to ask a good question" }
-    - { category: General, title: "Welcome to General — start here" }
-    - { category: Ideas, title: "Welcome to Ideas — suggest features and improvements" }
-    - { category: Polls, title: "Welcome to Polls — community votes and questions" }
-    - { category: Show and tell, title: "Welcome to Show and tell — share what you've made" }
-    - { category: Announcements, title: Releases }
-    - { category: Announcements, title: Docs }
-    - { category: Announcements, title: General }
   comment_badges:
     enabled: true
 
 # Release announcer settings (category/limit; the on/off switch is
-# features.announcements above). Purpose threads are the seeded
-# Announcements threads named in seeded_threads.
+# features.announcements above). Purpose threads are the standing
+# Announcements threads (Releases/Docs/General) in the discussions
+# host — resolved live by title, not from this config.
 announcements:
   category: Announcements
   limit: 20
