@@ -1,4 +1,5 @@
-name: Rewrite Announcements (Summary Format)
+name: Announce Rewrite
+run-name: "Announce Rewrite · ${{ github.event_name }} · ${{ github.ref_name }}"
 
 # Companion to announce-releases.yml: regenerates every already-posted
 # release announcement comment in the Releases purpose thread

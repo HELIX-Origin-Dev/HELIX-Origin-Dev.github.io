@@ -1,4 +1,5 @@
-name: Weekly Project Docs Refresh
+name: Weekly Docs Refresh
+run-name: "Weekly Docs Refresh · ${{ github.event_name }} · ${{ github.ref_name }}"
 
 # Guaranteed weekly rebuild of the hub so its mirrored copies of
 # project documentation (/guides/project-docs/<repo>/…, imported
