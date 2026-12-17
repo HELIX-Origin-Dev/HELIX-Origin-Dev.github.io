@@ -37,7 +37,7 @@ The merged result is `PORTAL_CONFIG`, with fields mapped as follows:
 | `repoMeta` | Per-repo curation from `catalog.repos` (below) |
 | `features.*` | Toggles from `features:` (anything not exactly `false` is on; `releaseAnnouncements.enabled` is additionally forced off when discussions or announcements are off) |
 | `giscus.*` | Comment-box identity from `discussions:` (below) |
-| `discussionThreads`, `discussionTopics` | Discussion model from `discussions.threads`/`topics` (seeded/mandatory threads are derived live by the generator — site config carries no seeded-discussion list) |
+| `discussionThreads`, `discussionTopics`, `seededThreads` | Discussion model from `discussions.threads`/`topics`/`seeded_threads` |
 | `releaseAnnouncements` | Announcer category + limit (`announcements:`), on/off via `features.announcements` |
 | `commentBadges.enabled` | Server-resolved author role pills (`discussions.comment_badges.enabled`) |
 
@@ -75,7 +75,7 @@ repo, then set in `_config.yml`:
 | `discussions.term` | Lookup term when mapping is `specific` (default `Instructions`) |
 | `discussions.threads[]` | `{key, category, listAll, limit}` — panel thread lists per category |
 | `discussions.topics[]` | `{name, keywords[]}` — classification rows for routing threads to topics |
-| _(derived live)_ | Seeded/mandatory threads are identified from the discussion data itself — Announcements purpose threads (Releases/Docs/General) and per-category “Welcome to …” intro posts. The posts live only in the discussions-host repo; site config carries no seeded list. A legacy `discussions.seeded_threads[]` list, if a site defines one, is still honored as a fallback. |
+| `discussions.seeded_threads[]` | `{category, title}` — standing threads the panel lists and the announcer posts into (e.g. Announcements → Releases/Docs/General) |
 | `discussions.comment_badges.enabled` | Render server-resolved role pills next to comment authors |
 
 If you don't want discussions at all, set `features.discussions:

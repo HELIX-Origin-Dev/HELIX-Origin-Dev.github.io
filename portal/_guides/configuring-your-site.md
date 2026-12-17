@@ -73,7 +73,7 @@ leaves `mermaid` unset or `true`.
 | `discussions.term` | Giscus lookup term for `specific` mapping (default `Instructions`) |
 | `discussions.threads[]` | Thread lists `{key, category, listAll, limit}` driving the discussions panel |
 | `discussions.topics[]` | Topic rows `{name, keywords[]}` used to route/classify threads |
-| _(derived live)_ | Seeded/mandatory threads (Announcements purpose threads + per-category “Welcome to …” intros) identified from discussion data — no seeded list in site config (optional legacy `discussions.seeded_threads[]` fallback still honored) |
+| `discussions.seeded_threads[]` | Standing threads `{category, title}` the panel lists and the announcer posts into |
 | `discussions.comment_badges.enabled` | Server-resolved author role pills on comments (needs `PAT_TOKEN` for fidelity) |
 | `announcements.category` / `announcements.limit` | Announcer target category + fetched-thread cap (on/off is `features.announcements`) |
 | `site.cache_ttl_ms` | Browser cache lifetime for live GitHub data (default 300000 = 5 min) |

@@ -448,25 +448,6 @@ function classifyAnnouncementPurpose(summary) {
   return 'General';
 }
 
-// Seeded/mandatory threads are derived live from the discussion
-// data itself — site _config.yml carries no seeded-discussion list
-// (the posts live only in the discussions-host repo; the seeder
-// there is the single source): Announcements purpose threads
-// (Releases/Docs/General) plus per-category intro posts
-// ("Welcome to … — …"). A legacy seeded_threads config list, when a
-// site still defines one, is honored as a fallback.
-const PURPOSE_TITLES = new Set(['Releases', 'Docs', 'General']);
-
-function isSeededThread(categoryName, title) {
-  const category = String(categoryName || '');
-  if (category === 'Announcements' && PURPOSE_TITLES.has(title)) return true;
-  if (category !== 'Announcements' && String(title || '').startsWith('Welcome to ')) return true;
-  return (PORTAL_CONFIG.seededThreads || []).some(
-    (s) =>
-      String(s.category || '').toLowerCase() === category.toLowerCase() && s.title === title
-  );
-}
-
 async function shapeThread(summary) {
   const comments = await fetchComments(summary.id);
   const shaped = [];
@@ -486,7 +467,11 @@ async function shapeThread(summary) {
     category: summary.category?.name || null,
     categoryId: summary.category?.id || null,
     categorySlug: summary.category?.slug || null,
-    seeded: isSeededThread(summary.category?.name, summary.title),
+    seeded: (PORTAL_CONFIG.seededThreads || []).some(
+      (s) =>
+        String(s.category || '').toLowerCase() === String(summary.category?.name || '').toLowerCase() &&
+        s.title === summary.title
+    ),
     bodyHTML: stripBadgeFromHtml(String(summary.bodyHTML || '')),
     // Site-side purpose subcategory for Announcements threads
     // (Releases/Documentation/News/General); for other primaries
@@ -561,15 +546,17 @@ async function main() {
       const filtered = all.filter((d) =>
         wantedCategories.has(String(d.category?.name || '').toLowerCase())
       );
-      // Mandatory threads (seeded intros + standing purpose
+      // Mandatory threads (seeded explainers + standing purpose
       // threads) are ALWAYS kept, then newest-first fills the rest
       // of the limit. Previously slice(-limit) could push the
       // oldest purpose threads out once enough newer discussions
       // existed, silently emptying the notifications dropdown.
       const limit = def.limit || ANNOUNCEMENTS_LIMIT;
+      const seeded = PORTAL_CONFIG.seededThreads || [];
       const isSeeded = (d) =>
-        wantedCategories.has(String(d.category?.name || '').toLowerCase()) &&
-        isSeededThread(d.category?.name, d.title);
+        seeded.some(
+          (s) => wantedCategories.has(String(s.category || '').toLowerCase()) && s.title === d.title
+        );
       const mandatory = filtered.filter(isSeeded);
       if (mandatory.length > limit) {
         console.warn(`WARN: ${mandatory.length} seeded/purpose threads exceed limit ${limit} for ${def.key} — keeping all mandatory threads.`);
