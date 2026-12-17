@@ -89,11 +89,11 @@ discussions:
     - name: Feature Requests
       keywords: [feature request, feature, suggestion, idea, enhancement, roadmap, request]
   seeded_threads:
-    - { category: 'Q&A', title: Instructions }
-    - { category: General, title: Instructions }
-    - { category: Ideas, title: Instructions }
-    - { category: Polls, title: Instructions }
-    - { category: Show and tell, title: Instructions }
+    - { category: 'Q&A', title: "Welcome to Q&A — how to ask a good question" }
+    - { category: General, title: "Welcome to General — start here" }
+    - { category: Ideas, title: "Welcome to Ideas — suggest features and improvements" }
+    - { category: Polls, title: "Welcome to Polls — community votes and questions" }
+    - { category: Show and tell, title: "Welcome to Show and tell — share what you've made" }
     - { category: Announcements, title: Releases }
     - { category: Announcements, title: Docs }
     - { category: Announcements, title: General }
