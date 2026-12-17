@@ -10,9 +10,14 @@ name: Rewrite Announcements (Summary Format)
 # update-status.yml so the hub site's announcements panel matches the
 # rewritten Discussions comments.
 #
-# Manual dispatch only. dry_run defaults to true (report only).
+# Manual dispatch defaults to dry-run (report only); the weekly
+# schedule runs for real — the rewrite is idempotent, so scheduled
+# runs only ever repair comments that drifted from the current
+# unified format (e.g. slug-titled docs announcements).
 
 on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
   workflow_dispatch:
     inputs:
       dry_run:
@@ -56,15 +61,30 @@ jobs:
             exit 1
           fi
 
-      - name: Rewrite announcement comments to summary format
+      # Scheduled runs rewrite for real; manual dispatch honors the
+      # dry_run input (default true). inputs.* is empty on schedule
+      # events, so compute the effective mode once into GITHUB_ENV.
+      - name: Compute run mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DRY_RUN_INPUT: ${{ inputs.dry_run }}
+          HAS_PAT: ${{ secrets.PAT_TOKEN != '' }}
+        run: |
+          if [ "$EVENT_NAME" = "schedule" ] || [ "$DRY_RUN_INPUT" = "false" ]; then
+            echo "DRY_RUN=false" >> "$GITHUB_ENV"
+          else
+            echo "DRY_RUN=true" >> "$GITHUB_ENV"
+          fi
+          echo "HAS_PAT=$HAS_PAT" >> "$GITHUB_ENV"
+
+      - name: Rewrite announcement comments to unified format
         env:
           PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
           ANNOUNCE_MODE: release
           ANNOUNCE_REWRITE: "1"
-          DRY_RUN_INPUT: ${{ inputs.dry_run }}
         run: |
-          if [ "$DRY_RUN_INPUT" = "true" ]; then
+          if [ "$DRY_RUN" = "true" ]; then
             node scripts/announce-releases.mjs --dry-run
           else
             node scripts/announce-releases.mjs
@@ -74,8 +94,7 @@ jobs:
       # portal data + redeploy so the hub site panel reflects the
       # rewritten comments. Skipped on dry runs (nothing changed).
       - name: Refresh Portal After Rewrite
-        if: ${{ always() && inputs.dry_run == false && env.HAS_PAT == 'true' }}
+        if: ${{ always() && env.DRY_RUN == 'false' && env.HAS_PAT == 'true' }}
         env:
-          HAS_PAT: ${{ secrets.PAT_TOKEN != '' }}
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
         run: gh workflow run update-status.yml --repo "$GITHUB_REPOSITORY"
