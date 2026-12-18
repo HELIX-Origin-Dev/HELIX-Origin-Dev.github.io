@@ -83,10 +83,10 @@ entry bundle importing, in cascade order, `color-schemes/dark` +
 (container/sections, including the wider `entry` container),
 `navigation` (header, floating menu, buttons, footer), `content`
 (page components), and `responsive` (breakpoints at `980px` /
-`640px` / `480px`). `_sass/vendor/` holds the vendored giscus theme
-bases (consumed by the builder to *generate* the per-scheme giscus
-CSS from the tokens + `_sass/giscus/overrides.template.css`); any
-other vendor sheet is copied to `assets/css/` individually. The
+`640px` / `480px`). Vendor sheets in `_sass/vendor/` are copied to
+`assets/css/` individually. (The giscus comment widget, when a site
+enables discussions, uses giscus's built-in themes — no locally
+generated giscus CSS is produced any more.) The
 builder concatenates the bundle into `assets/css/obsidian.css`
 with `custom/_sass/custom.scss` last. Prefer token changes
 (full token reference in

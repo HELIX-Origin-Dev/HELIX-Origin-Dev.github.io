@@ -21,10 +21,8 @@ node scripts/serve-local.mjs         # PORT=8080 node scripts/serve-local.mjs to
 The output-dir argument is safety-checked: the builder refuses to
 wipe the site root, a filesystem root, or any parent of the site
 root. `serve-local.mjs` is a tiny static server for built output
-that adds `Access-Control-Allow-Origin: *` — required for the
-giscus widget iframe to fetch its theme CSS from your local origin
-(a plain `python -m http.server` leaves the comment box unthemed
-locally). It binds `0.0.0.0` (LAN-accessible); port via `PORT`
+that adds `Access-Control-Allow-Origin: *` for local preview.
+It binds `0.0.0.0` (LAN-accessible); port via `PORT`
 (default 8137).
 
 The build cleans the output dir, discovers `_pages/` and collection
@@ -37,8 +35,6 @@ rebases canonical URLs per page depth, and emits:
 - `assets/css/obsidian.css` — the `_sass/obsidian.scss` bundle
   (entry `@import` order = cascade order, shadow modules resolved
   through `custom/_sass/` first, `custom/_sass/custom.scss` last),
-- generated `assets/css/giscus-dark_dimmed.css` / `giscus-light.css`
-  (vendored Primer bases + token overrides from the color schemes),
 - copies of any other `_sass/vendor/*` and unused `custom/_sass/*`
   modules as individual CSS files,
 - the Mermaid vendor runtime **only when configured/used**
@@ -50,8 +46,8 @@ rebases canonical URLs per page depth, and emits:
 
 It fails loudly on: missing front matter, unknown block types,
 unknown collection sources/books, missing layouts, layouts without
-`{{CONTENT}}`, duplicate output paths, unresolved layout tokens or
-giscus `%%TOKEN%%` placeholders, duplicated document structure,
+`{{CONTENT}}`, duplicate output paths, unresolved layout tokens,
+duplicated document structure,
 unresolvable SCSS `@import`s, unsafe output dirs, and cache-bust
 version drift between `ASSET_VERSION` in the builder and `theme.js`.
 

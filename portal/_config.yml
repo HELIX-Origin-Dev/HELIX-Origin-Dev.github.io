@@ -18,7 +18,7 @@
 #   custom/            your overrides (shadow files + hooks + custom.scss)
 
 title: HELIX Origin
-description: Official organization hub for HELIX Origin — live GitHub Actions CI status, open-source project catalog, multi-OS releases, documentation, and community discussions.
+description: Official organization hub for HELIX Origin — live GitHub Actions CI status, open-source project catalog, multi-OS releases, documentation, and announcements.
 logo: /assets/img/logo.svg
 color_scheme: dark
 
@@ -50,7 +50,7 @@ portal:
 #   mermaid        — ship the 2.7MB Mermaid vendor runtime (when unset,
 #                    auto-detected from ```mermaid fences in built pages)
 features:
-  discussions: true
+  discussions: false
   announcements: true
   repo_catalog: true
   domain_health: true

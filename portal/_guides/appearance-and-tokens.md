@@ -32,11 +32,8 @@ codes through component rules.
 Both scheme files define the same token names with different values;
 a token missing from one scheme falls back to nothing (invalid at
 use site) — keep the sets in sync when shadowing a scheme. These
-same tokens feed the generated giscus comment themes: the builder
-maps `--bg-surface`, `--bg-elevated`, `--bg-input`, `--text-*`,
-`--border-*`, `--accent*`, and `--accent-alt` into the
-`%%TOKEN%%` placeholders of `_sass/giscus/overrides.template.css`
-(an unresolved placeholder fails the build).
+(The giscus comment widget uses giscus's built-in `light` /
+`dark_dimmed` themes; tokens no longer feed generated giscus CSS.)
 
 ## Overriding CSS (just-the-docs style)
 
@@ -102,11 +99,9 @@ tinted corners.
   resolves against the live media query (OS changes apply instantly),
   and the header toggle cycles dark → light → auto (◐ glyph) so
   visitors can always get back to device mode. `assets/js/theme.js`
-  owns the mode logic and keeps the giscus comment box and any
-  theme-sensitive diagrams (Mermaid) in sync via its themed
-  stylesheets (generated at build time from `_sass/vendor/giscus-*.css`
-  bases plus `_sass/giscus/overrides.template.css` filled from these
-  very tokens — see `scripts/build-pages.mjs`).
+  owns the mode logic and keeps the giscus comment box (built-in
+  `light` / `dark_dimmed` themes) and any theme-sensitive diagrams
+  (Mermaid) in sync.
 
 ## The acrylic floating menu
 

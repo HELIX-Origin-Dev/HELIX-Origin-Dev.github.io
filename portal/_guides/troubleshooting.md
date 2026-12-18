@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: Fixes for the common failures — blank dynamic sections, giscus darkness on localhost, stale builds, missing nav entries, and generator stalls.
+description: Fixes for the common failures — blank dynamic sections, stale builds, missing nav entries, and generator stalls.
 category: Developing
 weight: 11
 icon: /assets/img/logo.svg
@@ -90,7 +90,6 @@ who truly need a forced refresh can call
 | `expected exactly 1 "<header\|main\|footer>"` | Token substitution duplicated structure (often token syntax inside a comment) |
 | `cache-bust version … != ASSET_VERSION` | `theme.js` `?v=` strings drifted from `scripts/build-pages.mjs` — sync them |
 | `@import … did not resolve` | A `_sass/obsidian.scss` import (or your shadow edit of it) names a module missing from both `custom/_sass/` and `_sass/` |
-| `unresolved %%TOKEN%% … giscus` | A token referenced by `_sass/giscus/overrides.template.css` is missing/renamed in a color-scheme file |
 | `refusing to use unsafe output dir` | Build output dir is the site root, a filesystem root, or a parent of the site root — pass a normal dir like `_site` |
 
 ## Mermaid diagrams render as plain code
