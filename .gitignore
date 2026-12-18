@@ -1,40 +1,57 @@
-# Local untracked helpers
-init-repo.bat
-HANDOFF.md
+# ════════════════════════════════════════════════════════════════════════════
+#  Git ignore rules
+#
+#  Grouped by purpose (HELIX Origin grouped format). The Pages
+#  workflow assembles a fresh portal/_site/ at deploy time, and the
+#  site-side data files are generated at deploy time — stale copies
+#  would present outdated CI/domain-health data as current, so they
+#  are never committed.
+# ════════════════════════════════════════════════════════════════════════════
 
-# Local build output from portal/scripts/build-pages.mjs — never
-# tracked (the Pages workflow assembles a fresh portal/_site/ at
-# deploy time)
+# ── Dependencies ───────────────────────────────────────────────────────────
+node_modules/
+.npm-cache/
+
+# ── Build output ───────────────────────────────────────────────────────────
+# Assembled by portal/scripts/build-pages.mjs in the Pages workflows.
 /portal/_site/
 
-# Generated site-side at deploy time (never committed — stale copies would
-# present outdated CI/domain-health data as current)
-# portal/data/status.json  -> portal/scripts/update-status.mjs in Pages workflows
-# portal/data/discussions.json -> portal/scripts/generate-guestbook.mjs in Pages workflows
-# health            -> generated into portal/_site by workflow assemble steps
+# ── Generated data (deploy-time only) ──────────────────────────────────────
+# portal/data/status.json      -> portal/scripts/update-status.mjs
+# portal/data/discussions.json -> portal/scripts/generate-guestbook.mjs
+# health                       -> generated into portal/_site by assemble steps
 /portal/data/status.json
 /portal/data/discussions.json
 /portal/health
 /health
 
-node_modules/
-.npm-cache/
-
-# OS & editor artifacts
-.DS_Store
-Thumbs.db
-Desktop.ini
-.idea/
-.vscode/*
-!.vscode/extensions.json
+# ── Logs ───────────────────────────────────────────────────────────────────
 *.log
+
+# ── Secrets & credentials ──────────────────────────────────────────────────
+# Never commit certificates, keys or environment files.
 .env
 .env.*
 !.env.example
 
-# Local agent/tooling artifacts - never commit (HELIX standard)
+# ── Editors & tooling ──────────────────────────────────────────────────────
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# ── Agent artifacts ────────────────────────────────────────────────────────
+# Local agent/tooling artifacts — never commit (HELIX standard).
 /.opencode/
 AGENTS.md
 CLAUDE.md
 /.cursor/
 /.continue/
+HANDOFF.md
+
+# ── OS artifacts ───────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ── Scratch / temporary ────────────────────────────────────────────────────
+init-repo.bat
