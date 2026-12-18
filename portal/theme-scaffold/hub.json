@@ -1,6 +1,8 @@
 {
+  "$schema": "https://health.helix-origin.club/hub.schema.json",
   "exclude": false,
   "display_name": "My Project",
+  "abbreviation": "MP",
   "category": "Apps",
   "fallback_description": "What this project does.",
   "featured": false,

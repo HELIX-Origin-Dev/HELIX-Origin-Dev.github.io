@@ -209,7 +209,7 @@ catalog:
     xplat-lab:
       display_name: "XPlat Lab"
       abbreviation: "XPL"
-      category: "Node Tools"
+      category: "Developer Tools"
       fallback_description: "Fetchable, checksum-verified Linux test environments from any command line — QEMU VMs by default, containers on request, with named Ubuntu/Debian instances and a two-pane TUI."
       featured: false
       docs_title: "XPlat Lab Docs"
