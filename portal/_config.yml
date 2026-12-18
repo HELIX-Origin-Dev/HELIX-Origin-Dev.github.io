@@ -108,16 +108,132 @@ site:
 
 # Repository catalog. Every public org repo is discovered
 # automatically; per-repo curation lives in each repo's
-# .github/hub.json (see repos: {} below).
+# .github/hub.json. The entries below are the STATIC snapshot
+# (card images committed under assets/img/repos/ + metadata copied
+# from hub.json) so the site serves complete cards with zero API
+# calls; when the build can reach the API, hub.json overlays win
+# and card images are re-materialized fresh.
 catalog:
-  excluded_repos: [.github, helix-origin-dev.github.io]
+  excluded_repos: [.github, helix-origin-dev.github.io, helix-standards, helix-test-lab]  # standards/lab exclude via their own hub.json too
   excluded_health_hosts: [www.helix-origin.club, helix-origin.club, helix-origin-dev.github.io]
   # No hub-side per-repo defaults: catalog curation (display name,
   # category, description, docs links, card images, featured) lives
   # ONLY in each repo .github/hub.json, which the hub build overlays
   # authoritatively. A repo without hub.json appears with bare GitHub
   # API data until it ships one.
-  repos: {}
+  repos:
+    lz-launcher:
+      display_name: "LZ Launcher"
+      abbreviation: "LZL"
+      category: "Apps"
+      fallback_description: "Clean, account-free cross-platform desktop storefront, two-tier multi-host download manager, and game library for LewdZone."
+      featured: true
+      docs_title: "LZ Launcher Docs"
+      docs_url: "https://lz-launcher.helix-origin.club/"
+      platforms: ["Windows", "macOS", "Linux"]
+      topics: ["helix-origin", "electron", "react", "typescript", "game-launcher"]
+      icon: "/assets/img/repos/lz-launcher.webp"
+      icon_light: "/assets/img/repos/lz-launcher-light.webp"
+      preview_image: "/assets/img/repos/lz-launcher-preview.webp"
+      preview_image_light: "/assets/img/repos/lz-launcher-preview-light.webp"
+    nh-reader:
+      display_name: "NH Reader"
+      abbreviation: "NHR"
+      category: "Apps"
+      fallback_description: "Clean desktop doujin reader, two-layer hard-filtering catalog browser, Personal API Key account sync, and direct offline CBZ library for nhentai.net."
+      featured: true
+      docs_title: "NH Reader Docs"
+      docs_url: "https://nh-reader.helix-origin.club/"
+      platforms: ["Windows", "macOS", "Linux"]
+      topics: ["helix-origin", "electron", "react", "typescript", "nhentai", "doujin-reader", "cbz"]
+      icon: "/assets/img/repos/nh-reader.webp"
+      icon_light: "/assets/img/repos/nh-reader-light.webp"
+      preview_image: "/assets/img/repos/nh-reader-preview.webp"
+      preview_image_light: "/assets/img/repos/nh-reader-preview-light.webp"
+    r34v-player:
+      display_name: "R34V Player"
+      abbreviation: "R34VP"
+      category: "Apps"
+      fallback_description: "Ad-free cross-platform desktop client with an enhanced HTML5 video player, progressive stream proxy, two-layer hard-filtering, account sync, and offline MP4 library for rule34video.com."
+      featured: true
+      docs_title: "R34V Player Docs"
+      docs_url: "https://r34v-player.helix-origin.club/"
+      platforms: ["Windows", "macOS", "Linux"]
+      topics: ["helix-origin", "electron", "react", "typescript", "video-player", "adblock"]
+      icon: "/assets/img/repos/r34v-player.webp"
+      icon_light: "/assets/img/repos/r34v-player-light.webp"
+      preview_image: "/assets/img/repos/r34v-player-preview.webp"
+      preview_image_light: "/assets/img/repos/r34v-player-preview-light.webp"
+    windows-utility-manager:
+      display_name: "Windows Utility Manager"
+      abbreviation: "WUM"
+      category: "Windows Tools"
+      fallback_description: "Compact PowerShell 5.1 & 7+ TUI and CLI catalog for built-in Windows admin tools — native utilities, Sysinternals per-tool, PowerToys per-module, and Optional Features with safety gates plus explicit opt-in installs."
+      featured: true
+      docs_title: "Windows Utility Manager Docs"
+      docs_url: "https://windows-utility-manager.helix-origin.club/"
+      platforms: ["Windows", "PowerShell 5.1", "PowerShell 7+"]
+      topics: ["helix-origin", "windows", "powershell", "tui", "sysinternals", "powertoys", "winget"]
+      icon: "/assets/img/repos/windows-utility-manager.webp"
+      icon_light: "/assets/img/repos/windows-utility-manager-light.webp"
+      preview_image: "/assets/img/repos/windows-utility-manager-preview.webp"
+      preview_image_light: "/assets/img/repos/windows-utility-manager-preview-light.webp"
+    windows-cfa-manager:
+      display_name: "Windows CFA Manager"
+      abbreviation: "WCFAM"
+      category: "Windows Tools"
+      fallback_description: "Compact PowerShell 5.1 & 7+ TUI and CLI for safely bulk-managing Windows Defender Controlled Folder Access with multi-layer safety scanning and JSON rollback snapshots."
+      featured: false
+      docs_title: "Windows CFA Manager Docs"
+      docs_url: "https://windows-cfa-manager.helix-origin.club/"
+      platforms: ["Windows", "PowerShell 5.1", "PowerShell 7+"]
+      topics: ["helix-origin", "windows", "powershell", "tui", "windows-defender", "security", "cfa"]
+      icon: "/assets/img/repos/windows-cfa-manager.webp"
+      icon_light: "/assets/img/repos/windows-cfa-manager-light.webp"
+      preview_image: "/assets/img/repos/windows-cfa-manager-preview.webp"
+      preview_image_light: "/assets/img/repos/windows-cfa-manager-preview-light.webp"
+    windows-mklink-tui:
+      display_name: "Windows MKLink TUI"
+      abbreviation: "WMTUI"
+      category: "Windows Tools"
+      fallback_description: "Compact PowerShell 5.1 & 7+ TUI and CLI for native Windows mklink (Symlinks, Junctions, Hardlinks) with pre-flight NTFS validation, safe unlinking, and JSON manifests."
+      featured: false
+      docs_title: "Windows MKLink TUI Docs"
+      docs_url: "https://windows-mklink-tui.helix-origin.club/"
+      platforms: ["Windows", "PowerShell 5.1", "PowerShell 7+"]
+      topics: ["helix-origin", "windows", "powershell", "tui", "mklink", "symlinks", "ntfs"]
+      icon: "/assets/img/repos/windows-mklink-tui.webp"
+      icon_light: "/assets/img/repos/windows-mklink-tui-light.webp"
+      preview_image: "/assets/img/repos/windows-mklink-tui-preview.webp"
+      preview_image_light: "/assets/img/repos/windows-mklink-tui-preview-light.webp"
+    xplat-lab:
+      display_name: "XPlat Lab"
+      abbreviation: "XPL"
+      category: "Node Tools"
+      fallback_description: "Fetchable, checksum-verified Linux test environments from any command line — QEMU VMs by default, containers on request, with named Ubuntu/Debian instances and a two-pane TUI."
+      featured: false
+      docs_title: "XPlat Lab Docs"
+      docs_url: "https://xplat-lab.helix-origin.club/"
+      platforms: ["Windows", "macOS", "Linux"]
+      topics: ["helix-origin", "qemu", "docker", "linux", "testing", "cli", "nodejs"]
+      icon: "/assets/img/repos/xplat-lab.webp"
+      icon_light: "/assets/img/repos/xplat-lab-light.webp"
+      preview_image: "/assets/img/repos/xplat-lab-preview.webp"
+      preview_image_light: "/assets/img/repos/xplat-lab-preview-light.webp"
+    dynamic-drive-compaction-manager:
+      display_name: "Dynamic Drive Compaction Manager"
+      abbreviation: "DDCM"
+      category: "Windows Tools"
+      fallback_description: "Measured-benefit NTFS drive compaction reconciler: three-pane PowerShell TUI + CLI that samples files, simulates applies in DRY RUN, and reconciles native compression state with findings-cache resume and on-demand elevation."
+      featured: false
+      docs_title: "Dynamic Drive Compaction Manager Docs"
+      docs_url: "https://dynamic-drive-compaction-manager.helix-origin.club/"
+      platforms: ["Windows", "PowerShell 5.1", "PowerShell 7+"]
+      topics: ["helix-origin", "windows", "powershell", "tui", "ntfs", "compaction"]
+      icon: "/assets/img/repos/dynamic-drive-compaction-manager.webp"
+      icon_light: "/assets/img/repos/dynamic-drive-compaction-manager-light.webp"
+      preview_image: "/assets/img/repos/dynamic-drive-compaction-manager-preview.webp"
+      preview_image_light: "/assets/img/repos/dynamic-drive-compaction-manager-preview-light.webp"
 
 # External documentation sites (org projects' GitHub Pages docs —
 # Obsidian, mdBook, MkDocs, Jekyll, Hugo, …), catalogued on /docs/
