@@ -10,6 +10,7 @@
     "HELIX",
     "Origin"
   ],
+  "titleOneLine": true,
   "tagline": "Every HELIX Origin Project \u2014 Releases, Docs, CI & Community",
   "socialLines": [
     "One portal for every HELIX Origin",
