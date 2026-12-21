@@ -573,7 +573,7 @@ export function renderDomainHealth(domainHealth) {
 
   for (const site of sites) {
     const tr = el('tr');
-    tr.appendChild(el('td', '', site.label || site.host));
+    tr.appendChild(el('td', '', site.displayName || site.label || site.host));
 
     const tdHost = el('td');
     tdHost.appendChild(safeExternalLink(`https://${site.host}/`, 'ci-link mono', site.host));
