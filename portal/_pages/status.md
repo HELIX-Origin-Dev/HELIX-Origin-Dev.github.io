@@ -21,7 +21,7 @@ hero:
 blocks:
   - type: table
     id: domain-health
-    title: Domain &amp; Edge Health (*.helix-origin.club)
+    title: Domain &amp; Edge Health
     subtitle: Powered live by the `helix-health` Cloudflare Worker.
     subtitle_id: domain-health-sub
     action:
