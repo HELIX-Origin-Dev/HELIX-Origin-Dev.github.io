@@ -286,7 +286,7 @@ export function renderStatusKpis(payload) {
   const sites = getFilteredHealthSites(payload.domainHealth);
   const okSites = sites.filter((s) => s.ok).length;
   const unhealthySites = sites.length - okSites;
-  const latencies = sites.map((s) => s.latencyMs).filter((ms) => typeof ms === 'number' && ms >= 0);
+  const latencies = sites.map((s) => s.latencyMs ?? s.ms).filter((ms) => typeof ms === 'number' && ms >= 0);
   const avgMs = latencies.length ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length) : null;
 
   kpiWrap.textContent = '';
@@ -555,10 +555,11 @@ export function renderDomainHealth(domainHealth) {
 
   const sites = getFilteredHealthSites(domainHealth);
 
-  if (sub && domainHealth?.checkedAt) {
+  const checkedAt = domainHealth?.checkedAt || domainHealth?.generated;
+  if (sub && checkedAt) {
     const allOk = sites.length > 0 && sites.every((s) => s.ok);
     const stateLabel = allOk ? 'Operational' : domainHealth.status === 'ok' ? 'Operational' : domainHealth.status || 'Checked';
-    sub.textContent = `Cloudflare Worker (${domainHealth.host || 'health.helix-origin.club'}) • Overall: ${stateLabel} • Checked ${formatRelativeTime(domainHealth.checkedAt)}`;
+    sub.textContent = `Cloudflare Worker (${domainHealth.host || 'health.helix-origin.club'}) • Overall: ${stateLabel} • Checked ${formatRelativeTime(checkedAt)}`;
   }
 
   if (sites.length === 0) {
@@ -583,7 +584,7 @@ export function renderDomainHealth(domainHealth) {
     tr.appendChild(tdSt);
 
     tr.appendChild(el('td', 'mono', site.status ? `HTTP ${site.status}` : 'ERR'));
-    tr.appendChild(el('td', 'mono', typeof site.latencyMs === 'number' ? `${site.latencyMs} ms` : '—'));
+    tr.appendChild(el('td', 'mono', typeof (site.latencyMs ?? site.ms) === 'number' ? `${site.latencyMs ?? site.ms} ms` : '—'));
     tbody.appendChild(tr);
   }
 }

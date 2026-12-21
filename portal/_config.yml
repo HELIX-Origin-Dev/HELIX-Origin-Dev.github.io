@@ -36,7 +36,7 @@ portal:
   # this theme (per-project docs sites point these at the hub);
   # on the hub itself they stay root-relative.
   hub_url: https://www.helix-origin.club
-  health_worker_url: https://health.helix-origin.club/health
+  health_worker_url: https://health.helix-origin.club/sites.json
   health_dashboard_url: https://health.helix-origin.club/
   wildcard_docs_base: helix-origin.club
 
