@@ -122,16 +122,30 @@ catalog:
   # authoritatively. A repo without hub.json appears with bare GitHub
   # API data until it ships one.
   repos:
+    taurifier:
+      display_name: "Taurifier"
+      abbreviation: "TF"
+      category: "Developer Tools"
+      fallback_description: "Turn websites into native desktop apps with Tauri v2 — the maintained revival of Nativefier, with the same CLI usage and a native-webview engine."
+      featured: true
+      docs_title: "Taurifier Docs"
+      docs_url: "https://taurifier.helix-origin.club/"
+      platforms: ["Windows", "macOS", "Linux", "Android", "iOS"]
+      topics: ["helix-origin", "tauri", "wrapper", "taurifier", "desktop-apps"]
+      icon: "/assets/img/repos/taurifier.webp"
+      icon_light: "/assets/img/repos/taurifier-light.webp"
+      preview_image: "/assets/img/repos/taurifier-preview.webp"
+      preview_image_light: "/assets/img/repos/taurifier-preview-light.webp"
     lz-launcher:
       display_name: "LZ Launcher"
       abbreviation: "LZL"
       category: "Apps"
-      fallback_description: "Clean, account-free cross-platform desktop storefront, two-tier multi-host download manager, and game library for LewdZone."
+      fallback_description: "Cross-platform desktop storefront, two-tier multi-host download manager, and game library for LewdZone."
       featured: true
       docs_title: "LZ Launcher Docs"
       docs_url: "https://lz-launcher.helix-origin.club/"
-      platforms: ["Windows", "macOS", "Linux"]
-      topics: ["helix-origin", "electron", "react", "typescript", "game-launcher"]
+      platforms: ["Windows", "macOS", "Linux", "Android"]
+      topics: ["helix-origin", "tauri", "react", "typescript", "rust", "game-launcher"]
       icon: "/assets/img/repos/lz-launcher.webp"
       icon_light: "/assets/img/repos/lz-launcher-light.webp"
       preview_image: "/assets/img/repos/lz-launcher-preview.webp"
@@ -255,7 +269,7 @@ catalog:
 docs_sites:
   - repo: lz-launcher
     format: obsidian
-    framework: Electron · React
+    framework: Tauri · React
     mirror: true
   - repo: nh-reader
     format: obsidian
