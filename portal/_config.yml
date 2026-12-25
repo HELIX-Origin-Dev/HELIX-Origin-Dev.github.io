@@ -114,7 +114,7 @@ site:
 # calls; when the build can reach the API, hub.json overlays win
 # and card images are re-materialized fresh.
 catalog:
-  excluded_repos: [.github, helix-origin-dev.github.io, helix-standards, helix-test-lab]  # standards/lab exclude via their own hub.json too
+  excluded_repos: [.github, helix-origin-dev.github.io, helix-standards, helix-forge]  # standards/lab exclude via their own hub.json too
   excluded_health_hosts: [www.helix-origin.club, helix-origin.club, helix-origin-dev.github.io]
   # No hub-side per-repo defaults: catalog curation (display name,
   # category, description, docs links, card images, featured) lives
@@ -299,7 +299,7 @@ docs_sites:
     format: obsidian
     framework: Node.js
     mirror: true
-  - repo: helix-test-lab
+  - repo: helix-forge
     format: obsidian
     framework: Node.js
     mirror: true
