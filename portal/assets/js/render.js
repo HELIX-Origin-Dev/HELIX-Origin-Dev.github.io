@@ -455,7 +455,7 @@ export function renderRepoGrid(repos, onOpenRelease) {
 
     const top = el('div', 'repo-card-top');
     const ident = el('div', 'repo-ident');
-    const avatar = el('div', 'repo-avatar');
+    const avatar = el('div', repo.icon ? 'repo-avatar has-icon' : 'repo-avatar');
     const mono = (repo.abbreviation || (repo.displayName || repo.name || '?').slice(0, 2)).toUpperCase();
     avatar.appendChild(el('span', 'repo-avatar-mono', mono));
     if (repo.icon) {
@@ -469,6 +469,15 @@ export function renderRepoGrid(repos, onOpenRelease) {
         lazy: true,
       });
       avatar.appendChild(pic);
+      // Broken icon (404/removed asset): drop the img and the
+      // has-icon state so the monogram box returns cleanly instead
+      // of showing a broken-image glyph over hidden fallback text.
+      for (const img of avatar.querySelectorAll('img')) {
+        img.addEventListener('error', () => {
+          img.remove();
+          if (!avatar.querySelector('img')) avatar.classList.remove('has-icon');
+        });
+      }
     }
     ident.appendChild(avatar);
 
