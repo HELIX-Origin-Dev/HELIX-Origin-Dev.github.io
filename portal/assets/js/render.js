@@ -443,59 +443,46 @@ export function renderRepoGrid(repos, onOpenRelease) {
     return;
   }
 
-  // Projects are organized into category sections (each repo's
-  // catalog category): full-width headings with counts, categories
-  // containing featured projects first, then alphabetical. Card
-  // order within a category preserves the caller's filtered/sorted
-  // order, and empty categories simply vanish under search/filter.
-  const groups = new Map();
-  for (const repo of repos) {
-    const key = repo.category || 'Projects';
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(repo);
-  }
-  const orderedGroups = [...groups.entries()].sort((a, b) => {
-    const aFeatured = a[1].some((r) => r.featured) ? 0 : 1;
-    const bFeatured = b[1].some((r) => r.featured) ? 0 : 1;
-    if (aFeatured !== bFeatured) return aFeatured - bFeatured;
-    return a[0].localeCompare(b[0]);
+  // Unified Health-style grid: featured projects first, preserving the
+  // caller's filtered/sorted order within featured vs non-featured.
+  const ordered = [...repos].sort((a, b) => {
+    if (Boolean(a.featured) !== Boolean(b.featured)) return a.featured ? -1 : 1;
+    return 0;
   });
 
-  for (const [category, items] of orderedGroups) {
-    // Each category is its own auto-fit sub-grid so cards adaptively
-    // fill the row (a one-project section stretches intentionally
-    // instead of leaving a ragged partial row in a shared grid).
-    const group = el('div', 'repo-group');
-    if (orderedGroups.length > 1) {
-      const heading = el('div', 'repo-group-heading');
-      heading.appendChild(el('h3', 'repo-group-title', category));
-      heading.appendChild(el('span', 'repo-group-count', `${items.length} project${items.length === 1 ? '' : 's'}`));
-      group.appendChild(heading);
-    }
-    const groupGrid = el('div', 'repo-group-grid');
-    group.appendChild(groupGrid);
-    grid.appendChild(group);
-    for (const repo of items) {
-    const card = el('article', 'repo-card');
+  for (const repo of ordered) {
+    const card = el('article', repo.featured ? 'repo-card is-featured' : 'repo-card');
 
     const top = el('div', 'repo-card-top');
     const ident = el('div', 'repo-ident');
+    const avatar = el('div', 'repo-avatar');
+    const mono = (repo.abbreviation || (repo.displayName || repo.name || '?').slice(0, 2)).toUpperCase();
+    avatar.appendChild(el('span', 'repo-avatar-mono', mono));
     if (repo.icon) {
-      ident.appendChild(
-        themedImages({
-          dark: repo.icon,
-          light: repo.iconLight,
-          alt: `${repo.displayName} icon`,
-          className: 'repo-icon',
-          width: 256,
-          height: 256,
-          lazy: true,
-        })
-      );
+      const pic = themedImages({
+        dark: repo.icon,
+        light: repo.iconLight,
+        alt: `${repo.displayName} icon`,
+        className: 'repo-avatar-img',
+        width: 256,
+        height: 256,
+        lazy: true,
+      });
+      avatar.appendChild(pic);
     }
-    const nameWrap = el('div');
-    nameWrap.appendChild(el('h3', 'repo-name', repo.displayName + (repo.abbreviation ? ' (' + repo.abbreviation + ')' : '')));
-    nameWrap.appendChild(el('div', 'repo-category', repo.category));
+    ident.appendChild(avatar);
+
+    const nameWrap = el('div', 'repo-id-wrap');
+    nameWrap.appendChild(el('h3', 'repo-name', repo.displayName || repo.name));
+    let subLabel = repo.fullName || repo.name;
+    if (repo.docsUrl) {
+      try {
+        subLabel = new URL(repo.docsUrl).hostname;
+      } catch {
+        subLabel = repo.fullName || repo.name;
+      }
+    }
+    nameWrap.appendChild(el('div', 'repo-subhost', subLabel));
     ident.appendChild(nameWrap);
     top.appendChild(ident);
 
@@ -506,27 +493,26 @@ export function renderRepoGrid(repos, onOpenRelease) {
     card.appendChild(el('p', 'repo-desc', repo.description));
 
     const tags = el('div', 'tag-row');
-    if (repo.latestRelease) {
-      tags.appendChild(el('span', 'tag-pill is-accent', repo.latestRelease.tagName));
+    if (repo.featured) {
+      tags.appendChild(el('span', 'tag-pill is-featured-chip', 'Featured'));
+    } else if (repo.category) {
+      tags.appendChild(el('span', 'tag-pill is-accent', repo.category));
     }
-    for (const topic of (repo.topics || []).slice(0, 6)) {
+    for (const topic of (repo.topics || []).slice(0, 3)) {
       tags.appendChild(el('span', 'tag-pill', topic));
     }
     card.appendChild(tags);
 
-    const metrics = el('div', 'repo-metrics');
-    if (repo.language && repo.language !== 'Unknown') {
-      const langSpan = el('span');
-      const dot = el('span', 'lang-dot');
-      dot.style.background = LANGUAGE_COLORS[repo.language] || '#94a3b8';
-      langSpan.appendChild(dot);
-      langSpan.appendChild(document.createTextNode(repo.language));
-      metrics.appendChild(langSpan);
-    }
-    metrics.appendChild(el('span', '', `★ ${repo.stars}`));
-    metrics.appendChild(el('span', '', `Forks ${repo.forks}`));
-    if (repo.license) metrics.appendChild(el('span', '', repo.license));
-    metrics.appendChild(el('span', '', `Updated ${formatRelativeTime(repo.updatedAt)}`));
+    const metrics = el('div', 'repo-health-metrics');
+    const addMetric = (label, value, cls = '') => {
+      const cell = el('div', 'repo-health-metric');
+      cell.appendChild(el('div', 'mk', label));
+      cell.appendChild(el('div', cls ? `mv ${cls}` : 'mv', value));
+      metrics.appendChild(cell);
+    };
+    addMetric('Version', repo.latestRelease ? repo.latestRelease.tagName : '—', repo.latestRelease ? 'is-ok' : '');
+    addMetric('Language', repo.language && repo.language !== 'Unknown' ? repo.language : '—');
+    addMetric('Updated', formatRelativeTime(repo.updatedAt));
     card.appendChild(metrics);
 
     const actions = el('div', 'repo-actions');
@@ -535,15 +521,14 @@ export function renderRepoGrid(repos, onOpenRelease) {
       actions.appendChild(safeExternalLink(repo.docsUrl, 'btn btn-sm', 'Docs'));
     }
     if (repo.latestRelease) {
-      const relBtn = el('button', 'btn btn-sm', `Release ${repo.latestRelease.tagName}`);
+      const relBtn = el('button', 'btn btn-sm', 'Release');
       relBtn.type = 'button';
       relBtn.addEventListener('click', (e) => onOpenRelease(repo, e.currentTarget));
       actions.appendChild(relBtn);
     }
     card.appendChild(actions);
 
-    groupGrid.appendChild(card);
-    }
+    grid.appendChild(card);
   }
 }
 

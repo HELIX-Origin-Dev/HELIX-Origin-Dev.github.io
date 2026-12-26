@@ -127,6 +127,17 @@ function applyConfig(yaml) {
   }
 }
 
+export function lookupRepoMeta(repoName) {
+  const table = PORTAL_CONFIG.repoMeta || {};
+  if (!repoName) return {};
+  if (table[repoName]) return table[repoName];
+  const lowered = String(repoName).toLowerCase();
+  for (const [key, value] of Object.entries(table)) {
+    if (key.toLowerCase() === lowered) return value;
+  }
+  return {};
+}
+
 export async function loadSiteConfig() {
   if (loadPromise) return loadPromise;
   loadPromise = (async () => {

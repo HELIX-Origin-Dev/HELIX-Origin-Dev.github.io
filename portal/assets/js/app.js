@@ -11,7 +11,7 @@ import {
   renderStatusKpis,
 } from './render.js';
 import { initThemeToggle } from './theme.js';
-import { loadSiteConfig } from './site-config.js';
+import { loadSiteConfig, lookupRepoMeta } from './site-config.js';
 import { initNavMenu } from './features/nav-menu.js';
 import { initDocsNav } from './features/docs-nav.js';
 import { initViewportRecovery } from './features/viewport.js';
@@ -176,7 +176,18 @@ async function bootstrap() {
   // 1. Instant first paint from `data/status.json` snapshot
   const snap = await snapshotPromise;
   if (snap && Array.isArray(snap.repos)) {
-    currentPayload = { ...snap, source: 'snapshot' };
+    const hydratedRepos = snap.repos.map((repo) => {
+      const meta = lookupRepoMeta(repo.name);
+      return {
+        ...repo,
+        icon: repo.icon || meta.icon || null,
+        iconLight: repo.iconLight || meta.iconLight || null,
+        previewImage: repo.previewImage || meta.previewImage || null,
+        previewImageLight: repo.previewImageLight || meta.previewImageLight || null,
+        featured: typeof meta.featured === 'boolean' ? meta.featured : Boolean(repo.featured),
+      };
+    });
+    currentPayload = { ...snap, repos: hydratedRepos, source: 'snapshot' };
     renderAll();
     snapshotRendered = true;
   }

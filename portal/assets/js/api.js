@@ -1,4 +1,4 @@
-import { PORTAL_CONFIG } from './site-config.js';
+import { PORTAL_CONFIG, lookupRepoMeta } from './site-config.js';
 
 const CACHE_KEY = 'helix_portal_live_cache_v2'; // v2: pre-fix caches may hold rate-limit-wiped nulls
 const API_BASE = 'https://api.github.com';
@@ -379,7 +379,7 @@ export async function fetchLiveOrgStatus({ force = false, signal, fallbackRepos 
   };
 
   const enriched = await mapWithConcurrency(activeRepos, 4, async (repo) => {
-      const meta = (PORTAL_CONFIG.repoMeta || {})[repo.name] || {};
+      const meta = lookupRepoMeta(repo.name);
       let workflows = [];
       let latestRelease = null;
 
