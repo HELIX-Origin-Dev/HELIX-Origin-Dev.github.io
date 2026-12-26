@@ -113,7 +113,9 @@
   transform: translateY(-2px);
 }
 
-.spotlight-grid.is-single .spotlight-card {
+.spotlight-grid.is-single .spotlight-card,
+.spotlight-grid > .spotlight-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 28px;

@@ -8,7 +8,8 @@
   }
 
   .spotlight-grid,
-  .spotlight-grid.is-single .spotlight-card {
+  .spotlight-grid.is-single .spotlight-card,
+  .spotlight-grid > .spotlight-card:last-child:nth-child(odd) {
     grid-template-columns: minmax(0, 1fr);
   }
 
