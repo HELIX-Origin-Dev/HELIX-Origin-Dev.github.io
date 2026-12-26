@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PORTAL_CONFIG } from '../assets/js/site-config.js';
+import { PORTAL_CONFIG, lookupRepoMeta, titleCaseRepoName } from '../assets/js/site-config.js';
 import { applySiteConfig } from './lib/portal-config.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -145,7 +145,7 @@ async function main() {
 
   const repos = [];
   for (const repo of active) {
-    const meta = (PORTAL_CONFIG.repoMeta || {})[repo.name] || {};
+    const meta = lookupRepoMeta(repo.name);
     let workflows = [];
     let latestRelease = null;
 
@@ -188,13 +188,16 @@ async function main() {
 
     repos.push({
       name: repo.name,
-      displayName: meta.displayName || repo.name,
+      displayName: meta.displayName || titleCaseRepoName(repo.name),
+      abbreviation: meta.abbreviation || null,
       fullName: repo.full_name,
       description: repo.description || meta.fallbackDescription || 'Open-source project by HELIX Origin.',
       category: meta.category || 'Open-Source Project',
       featured: Boolean(meta.featured),
       icon: meta.icon || null,
+      iconLight: meta.iconLight || null,
       previewImage: meta.previewImage || null,
+      previewImageLight: meta.previewImageLight || null,
       platforms: meta.platforms || [],
       htmlUrl: repo.html_url,
       docsUrl,

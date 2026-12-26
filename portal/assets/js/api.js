@@ -1,4 +1,4 @@
-import { PORTAL_CONFIG, lookupRepoMeta } from './site-config.js';
+import { PORTAL_CONFIG, lookupRepoMeta, titleCaseRepoName } from './site-config.js';
 
 const CACHE_KEY = 'helix_portal_live_cache_v2'; // v2: pre-fix caches may hold rate-limit-wiped nulls
 const API_BASE = 'https://api.github.com';
@@ -331,6 +331,18 @@ export function mergeRepoFallback(repos, fallbackRepos) {
     if (!fb) return repo;
     return {
       ...repo,
+      // A rate-limited live fetch must never strip card identity the
+      // snapshot already resolved from hub.json: slug-like display
+      // names and null icons fall back to the snapshot values.
+      displayName:
+        !repo.displayName || repo.displayName === repo.name
+          ? fb.displayName || repo.displayName
+          : repo.displayName,
+      abbreviation: repo.abbreviation || fb.abbreviation || null,
+      icon: repo.icon || fb.icon || null,
+      iconLight: repo.iconLight || fb.iconLight || null,
+      previewImage: repo.previewImage || fb.previewImage || null,
+      previewImageLight: repo.previewImageLight || fb.previewImageLight || null,
       latestRelease: repo.latestRelease || fb.latestRelease || null,
       workflows:
         Array.isArray(repo.workflows) && repo.workflows.length ? repo.workflows : fb.workflows || [],
@@ -429,7 +441,8 @@ export async function fetchLiveOrgStatus({ force = false, signal, fallbackRepos 
 
       return {
         name: repo.name,
-        displayName: meta.displayName || repo.name,
+        displayName: meta.displayName || titleCaseRepoName(repo.name),
+        abbreviation: meta.abbreviation || null,
         fullName: repo.full_name,
         description: repo.description || meta.fallbackDescription || 'Open-source project by HELIX Origin.',
         category: meta.category || 'Open-Source Project',

@@ -180,6 +180,14 @@ async function bootstrap() {
       const meta = lookupRepoMeta(repo.name);
       return {
         ...repo,
+        // hub.json (via generated repoMeta) is authoritative: fill any
+        // identity the snapshot lacks or carries as a raw repo slug.
+        displayName:
+          meta.displayName && (!repo.displayName || repo.displayName === repo.name)
+            ? meta.displayName
+            : repo.displayName,
+        abbreviation: repo.abbreviation || meta.abbreviation || null,
+        category: repo.category && repo.category !== 'Open-Source Project' ? repo.category : meta.category || repo.category,
         icon: repo.icon || meta.icon || null,
         iconLight: repo.iconLight || meta.iconLight || null,
         previewImage: repo.previewImage || meta.previewImage || null,

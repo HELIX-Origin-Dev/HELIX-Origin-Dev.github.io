@@ -110,6 +110,7 @@ function applyConfig(yaml) {
         if (v) out[key] = v;
       };
       str('displayName', 'display_name');
+      str('abbreviation', 'abbreviation');
       str('fallbackDescription', 'fallback_description');
       str('docsTitle', 'docs_title');
       str('docsUrl', 'docs_url');
@@ -125,6 +126,19 @@ function applyConfig(yaml) {
     }
     if (Object.keys(converted).length) PORTAL_CONFIG.repoMeta = converted;
   }
+}
+
+/** Title Case fallback for a repo slug when no hub.json display_name
+ *  exists: "taurifier-crates" -> "Taurifier Crates". All-caps tokens
+ *  (initialisms like LZ/R34V) and internal capitals (XPlat) survive. */
+export function titleCaseRepoName(repoName) {
+  return String(repoName || '')
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((token) =>
+      /^[A-Z0-9]+$/.test(token) ? token : token.charAt(0).toUpperCase() + token.slice(1)
+    )
+    .join(' ');
 }
 
 export function lookupRepoMeta(repoName) {

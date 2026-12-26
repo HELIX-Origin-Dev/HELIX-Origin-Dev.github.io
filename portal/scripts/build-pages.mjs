@@ -51,7 +51,7 @@ const OUT_DIR = path.resolve(process.argv[2] || path.join(ROOT_DIR, '_site'));
 // Bump manually whenever CSS/JS assets change (cache-busting ?v=).
 // theme.js hardcodes the matching ?v= for the giscus CSS URLs —
 // keep the two strings in sync (build fails if they diverge).
-const ASSET_VERSION = '20261221a';
+const ASSET_VERSION = '20261226a';
 
 // Refuse to clean arbitrary directories: only ever wipe an output
 // dir inside (or explicitly named _site under) the site root.

@@ -121,26 +121,36 @@ export function applyHubConfigs(portalConfig, configs) {
   for (const [slug, entry] of configs) {
     const cfg = entry?.config ?? entry;
     if (!cfg || typeof cfg !== 'object') continue;
-    if (cfg.exclude === true) excluded.add(slug.toLowerCase());
-    else if (cfg.exclude === false) excluded.delete(slug.toLowerCase());
-    const meta = { ...(portalConfig.repoMeta[slug] ?? {}) };
+    // GitHub repo names are case-preserving ("Taurifier", "LZ-Launcher")
+    // while _config.yml catalog keys are lowercase; canonicalize every
+    // key to lowercase or the overlay orphans the fallback entry (and
+    // its icon) under a second, capitalised key.
+    const key = slug.toLowerCase();
+    if (cfg.exclude === true) excluded.add(key);
+    else if (cfg.exclude === false) excluded.delete(key);
+    const meta = { ...(portalConfig.repoMeta[key] ?? {}) };
     for (const [from, to] of META_FIELDS) {
       if (typeof cfg[from] === 'string' && cfg[from].trim()) meta[to] = cfg[from];
     }
     if (typeof cfg.featured === 'boolean') meta.featured = cfg.featured;
     if (Array.isArray(cfg.platforms)) meta.platforms = cfg.platforms.map(String);
     if (Array.isArray(cfg.topics)) meta.topics = cfg.topics.map(String);
-    for (const { cfgKey, metaKey } of HUB_IMAGE_FIELDS) {
-      const v = cfg[cfgKey];
+    for (const field of HUB_IMAGE_FIELDS) {
+      const v = cfg[field.cfgKey];
       if (typeof v !== 'string' || !v.trim()) continue;
       if (v.startsWith('/')) {
-        meta[metaKey] = v;
-        delete meta[`${metaKey}Source`];
+        meta[field.metaKey] = v;
+        delete meta[`${field.metaKey}Source`];
       } else {
-        meta[`${metaKey}Source`] = v;
+        meta[`${field.metaKey}Source`] = v;
+        // Preset the materialized hub path (lowercase slug, the same
+        // filename materializeCardImages writes at build time) so
+        // consumers that never materialize (update-status.mjs) still
+        // resolve the icon instead of null.
+        meta[field.metaKey] = `/assets/img/repos/${field.out(key)}`;
       }
     }
-    portalConfig.repoMeta[slug] = meta;
+    portalConfig.repoMeta[key] = meta;
   }
   portalConfig.excludedRepos = [...excluded];
   return portalConfig;
@@ -161,20 +171,25 @@ export function mergeHubConfigsIntoCatalog(catalog, configs) {
   for (const [slug, entry] of configs) {
     const cfg = entry?.config ?? entry;
     if (!cfg || typeof cfg !== 'object') continue;
-    if (cfg.exclude === true) excludedLower.add(slug.toLowerCase());
-    else if (cfg.exclude === false) excludedLower.delete(slug.toLowerCase());
-    const merged = { ...(catalog.repos[slug] ?? {}) };
+    const key = slug.toLowerCase(); // canonical key (see applyHubConfigs)
+    if (cfg.exclude === true) excludedLower.add(key);
+    else if (cfg.exclude === false) excludedLower.delete(key);
+    const merged = { ...(catalog.repos[key] ?? {}) };
     for (const [from] of META_FIELDS) {
       if (typeof cfg[from] === 'string' && cfg[from].trim()) merged[from] = cfg[from];
     }
     if (typeof cfg.featured === 'boolean') merged.featured = cfg.featured;
     if (Array.isArray(cfg.platforms)) merged.platforms = cfg.platforms.map(String);
     if (Array.isArray(cfg.topics)) merged.topics = cfg.topics.map(String);
-    for (const { cfgKey } of HUB_IMAGE_FIELDS) {
-      const v = cfg[cfgKey];
-      if (typeof v === 'string' && v.startsWith('/')) merged[cfgKey] = v;
+    for (const field of HUB_IMAGE_FIELDS) {
+      const v = cfg[field.cfgKey];
+      if (typeof v !== 'string' || !v.trim()) continue;
+      // Relative hub.json sources materialize to the lowercase-slug
+      // filename at build time; preset it so generated config points
+      // at the file that will exist in _site.
+      merged[field.cfgKey] = v.startsWith('/') ? v : `/assets/img/repos/${field.out(key)}`;
     }
-    catalog.repos[slug] = merged;
+    catalog.repos[key] = merged;
   }
   catalog.excluded_repos = [...excludedLower];
   for (const slug of excludedLower) excluded.add(slug);
@@ -210,6 +225,7 @@ export async function materializeCardImages({
   for (const [slug, entry] of configs) {
     const cfg = entry?.config ?? entry;
     const branch = entry?.defaultBranch || 'main';
+    const key = slug.toLowerCase(); // canonical materialized filename stem
     if (!cfg || typeof cfg !== 'object') continue;
     const applied = {};
     for (const field of HUB_IMAGE_FIELDS) {
@@ -219,7 +235,7 @@ export async function materializeCardImages({
       const url = `https://api.github.com/repos/${encodeURIComponent(org)}/${encodeURIComponent(slug)}/contents/${rel.split('/').map(encodeURIComponent).join('/')}`;
       try {
         const bytes = await fetchRawWithRef(url, branch, token);
-        const outName = field.out(slug);
+        const outName = field.out(key);
         const outPath = path.join(outReposDir, outName);
         fs.mkdirSync(outReposDir, { recursive: true });
         if (sharp) {
@@ -235,7 +251,7 @@ export async function materializeCardImages({
         warn(`hub config: card image ${slug} ${field.cfgKey} (${rel}) unavailable (${err.message}) — keeping fallback`);
       }
     }
-    if (Object.keys(applied).length) results.set(slug, applied);
+    if (Object.keys(applied).length) results.set(key, applied);
   }
   return results;
 }
